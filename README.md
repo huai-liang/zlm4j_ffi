@@ -5,10 +5,7 @@
 java22 对ffm api的完善，让本项目接近原生调用，远高于jna
 
 #### 软件架构
-软件架构说明
-
-
-
+jdk25
 
 #### 使用说明
 
@@ -111,6 +108,9 @@ public class MK_PROXY_PLAYER_Test {
 
 
 #### 感谢
-https://gitee.com/aizuda/zlm4j
-https://github.com/ZLMediaKit/ZLMediaKit
+
+- https://gitee.com/aizuda/zlm4j
+- 
+- https://github.com/ZLMediaKit/ZLMediaKit
+
 
