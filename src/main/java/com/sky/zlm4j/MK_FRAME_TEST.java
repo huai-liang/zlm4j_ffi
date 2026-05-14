@@ -1,6 +1,5 @@
 package com.sky.zlm4j;
 
-import com.sky.zlm4j.Util.ZLM_API;
 import com.sky.zlm4j.core.MK_FRAME;
 import com.sky.zlm4j.structure.*;
 

@@ -7,7 +7,7 @@ import java.lang.reflect.Method;
 
 import static com.sky.zlm4j.core.ZLMediaKit.mk_events_listen;
 
-public class MK_EVENTS implements AutoCloseable {
+public class MK_EVENTS  {
     public static final StructLayout MK_EVENTS_LAYOUT = MemoryLayout.structLayout(
             ValueLayout.ADDRESS.withName("on_mk_media_changed"),
             ValueLayout.ADDRESS.withName("on_mk_media_publish"),
@@ -35,7 +35,6 @@ public class MK_EVENTS implements AutoCloseable {
 
     private final MemorySegment ptr;
     private final Arena arena;
-    private boolean closed = false;
 
     // 回调字段
     public IMKStreamChangeCallBack on_mk_media_changed;
@@ -86,17 +85,9 @@ public class MK_EVENTS implements AutoCloseable {
         mk_events_listen.invoke(ptr);
     }
 
-
-
     public MemorySegment getPointer() {
         return ptr;
     }
 
-    @Override
-    public void close() {
-        if (!closed) {
-            arena.close();
-            closed = true;
-        }
-    }
+
 }
