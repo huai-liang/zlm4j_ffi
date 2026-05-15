@@ -33,22 +33,22 @@ zlm4j_FFI 是一个基于 Java FFM API（Project Panama）实现的 ZLMediaKit �
 ```
 src/main/java/com/sky/zlm4j/
 ├── core/                  # 核心 FFM 绑定
-│   ├── InitEnv.java      # 库加载与环境初始化
+│   ├── InitEnv.java       # 库加载与环境初始化
 │   └── ZLMediaKit.java   # ZLMediaKit C库函数绑定
 ├── structure/            # 数据结构封装
 │   ├── MK_CONFIG.java   # 配置结构
-│   ├── MK_EVENTS.java  # 事件回调结构
-│   ├── MK_FRAME.java  # 帧数据结构
-│   ├── MK_INI.java     # 配置文件操作
-│   ├── MK_MEDIA.java   # 媒体源管理
-│   ├── MK_PLAYER.java  # 播放器
+│   ├── MK_EVENTS.java   # 事件回调结构
+│   ├── MK_FRAME.java    # 帧数据结构
+│   ├── MK_INI.java      # 配置文件操作
+│   ├── MK_MEDIA.java    # 媒体源管理
+│   ├── MK_PLAYER.java   # 播放器
 │   ├── MK_PROXY_PLAYER.java  # 代理播放器
-│   ├── MK_TRACK.java   # 音视频轨道
-│   └── CodecArgs.java  # 编解码参数
-├── callback/             # 回调接口定义
+│   ├── MK_TRACK.java     # 音视频轨道
+│   └── CodecArgs.java   # 编解码参数
+├── callback/             # 回调接口定义 (60+ 回调接口)
 │   ├── IMKPlayCallBack.java
 │   ├── IMKPublishCallBack.java
-│   └── ... (60+ 回调接口)
+│   └── ...
 └── Util/                 # 工具类
     ├── Util.java
     └── ZLM_API.java
@@ -70,7 +70,7 @@ public class QuickStart {
         MK_CONFIG.mk_env_init(8, 1, 1, null, 0, 0, null, 0, null, null);
         
         // 2. 启动 RTMP 服务器
-        mk_rtmp_server_start(1935, false);
+        ZLM_API.mk_rtmp_server_start(1935, false);
         
         // 3. 创建代理播放器
         MK_INI option = MK_INI.mk_ini_default();
@@ -94,7 +94,7 @@ public class QuickStart {
             Thread.sleep(60000L);
         }
         
-        mk_stop_all_server.invoke();
+        ZLM_API.mk_stop_all_server();
     }
 }
 ```
@@ -163,7 +163,7 @@ events.on_mk_media_changed = (regist, sender) -> {
 // 无人观看回调
 events.on_mk_media_no_reader = sender -> {
     System.out.println("无人观看，关闭流");
-    mk_media_source_close.invoke(sender, 1);
+    ZLMediaKit.mk_media_source_close.invoke(sender, 1);
 };
 
 // 播放事件回调
