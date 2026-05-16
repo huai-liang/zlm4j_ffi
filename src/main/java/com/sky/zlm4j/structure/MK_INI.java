@@ -10,35 +10,30 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * INI 配置对象
  * 用于管理和操作配置项
  */
-public class MK_INI {
+public class MK_INI  extends Struct<MK_INI>{
     private static final Arena SHARED_ARENA = Arena.ofShared();
-    private final long ptr;
     private boolean isDefault = false;  // 标记是否为默认配置（不可释放）
 
     private MK_INI(long ptr) {
-        this.ptr = ptr;
+        super(ptr);
     }
 
     private MK_INI(long ptr, boolean isDefault) {
-        this.ptr = ptr;
+        super(ptr);
         this.isDefault = isDefault;
     }
 
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
-    }
+
 
     public static MK_INI of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_INI(ptr.address());
+        return of(ptr, MK_INI::new);
     }
 
     public static MK_INI of(long ptr) {
-        return ptr == 0 ? null : new MK_INI(ptr);
+        return of(ptr, MK_INI::new);
     }
 
-    public long getAddress() {
-        return ptr;
-    }
+
 
     // ==================== 创建与销毁 ====================
 

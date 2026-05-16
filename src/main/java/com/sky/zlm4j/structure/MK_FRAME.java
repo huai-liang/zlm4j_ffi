@@ -8,9 +8,9 @@ import java.lang.foreign.MemorySegment;
 import static com.sky.zlm4j.Util.Util.readCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
-public class MK_FRAME {
+public class MK_FRAME extends Struct<MK_FRAME>{
     private static final Arena SHARED_ARENA = Arena.ofShared();
-    private final long ptr;
+
 
     // 帧标志位常量
     public static final int FLAG_IS_KEY = 1 << 0;           // 关键帧
@@ -19,24 +19,18 @@ public class MK_FRAME {
     public static final int FLAG_NOT_DECODE_ABLE = 1 << 3;  // 不可单独解码的帧(多slice的非vcl帧)
 
     private MK_FRAME(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+        super(ptr);
     }
 
     public static MK_FRAME of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_FRAME(ptr.address());
+        return of(ptr, MK_FRAME::new);
     }
 
     public static MK_FRAME of(long ptr) {
-        return ptr == 0 ? null : new MK_FRAME(ptr);
+        return of(ptr, MK_FRAME::new);
     }
 
-    public long getAddress() {
-        return ptr;
-    }
+
 
     // ==================== 创建与销毁 ====================
 
