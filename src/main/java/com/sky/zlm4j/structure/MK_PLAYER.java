@@ -4,8 +4,9 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.util.Objects;
 
+import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
-import static com.sky.zlm4j.Util.Util.allocateString;
+
 
 /**
  * 负责管理播放器的生命周期和基本操作
@@ -49,8 +50,8 @@ public final class MK_PLAYER implements AutoCloseable {
         checkNotClosed();
         try (Arena tempArena = Arena.ofConfined()) {
             mk_player_set_option.invoke(ptr,
-                    allocateString(tempArena, key),
-                    allocateString(tempArena, value));
+                    writeCString(tempArena, key),
+                    writeCString(tempArena, value));
         } catch (Throwable e) {
             throw new IllegalStateException("Failed to set player option: " + key, e);
         }
@@ -67,7 +68,7 @@ public final class MK_PLAYER implements AutoCloseable {
         checkNotClosed();
         Objects.requireNonNull(url, "URL cannot be null");
         try (Arena tempArena = Arena.ofConfined()) {
-            mk_player_play.invoke(ptr, allocateString(tempArena, url));
+            mk_player_play.invoke(ptr, writeCString(tempArena, url));
         } catch (Throwable e) {
             throw new IllegalStateException("Failed to start play: " + url, e);
         }

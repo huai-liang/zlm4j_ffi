@@ -9,7 +9,7 @@ import java.lang.foreign.MemorySegment;
  * @author lidaofu
  * @since 2023/11/23
  **/
-public interface IMKRtpServerDetachCallBack {
+public interface IMKRtpServerDetachCallBack  extends BaseCallback{
 
     /**
      *  GB28181 RTP 服务器接收流超时时触发

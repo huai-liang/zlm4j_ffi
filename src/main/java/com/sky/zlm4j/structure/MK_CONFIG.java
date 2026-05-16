@@ -1,9 +1,10 @@
 package com.sky.zlm4j.structure;
 import java.lang.foreign.*;
 import java.nio.charset.StandardCharsets;
+
+import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.mk_env_init;
 import static com.sky.zlm4j.core.ZLMediaKit.mk_env_init2;
-import static com.sky.zlm4j.Util.Util.allocateString;
 
 
 /**
@@ -98,8 +99,8 @@ public class MK_CONFIG  {
         try (Arena arena = Arena.ofConfined()) {
             mk_env_init2.invoke(
                     thread_num, log_level, log_mask,
-                    allocateString(arena, log_file_path), log_file_days, ini_is_path,
-                    allocateString(arena, ini), ssl_is_path,  allocateString(arena,ssl), allocateString(arena,ssl_pwd)
+                    writeCString(arena, log_file_path), log_file_days, ini_is_path,
+                    writeCString(arena, ini), ssl_is_path,  writeCString(arena,ssl), writeCString(arena,ssl_pwd)
             );
         } catch (Throwable e) {
             throw new RuntimeException("配置异常"+e);

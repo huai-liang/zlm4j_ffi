@@ -6,7 +6,7 @@ import java.lang.foreign.MemorySegment;
 /**
  * 打包器输出回调函数
  */
-public interface IMKMpegMuxerFrameCallBack  {
+public interface IMKMpegMuxerFrameCallBack  extends BaseCallback {
     /**
      * mpeg-ps/ts 打包器输出回调函数
      *

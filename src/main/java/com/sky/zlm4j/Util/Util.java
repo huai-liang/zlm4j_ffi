@@ -2,22 +2,30 @@ package com.sky.zlm4j.Util;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
+import java.lang.invoke.MethodHandle;
 import java.nio.charset.StandardCharsets;
 
 public class Util {
 
-    public static MemorySegment allocateString(Arena arena, String str) {
-        if (str == null) return MemorySegment.NULL;
+    public static MemorySegment writeCString(Arena arena, String str) {
         return arena.allocateFrom(str + "\0", StandardCharsets.UTF_8);
     }
+
+    private static final long DEFAULT_MAX = 4096;   // 默认 4KB
+    private static final long EXTENDED_MAX = 65536; // 扩展 64KB
     public static String readCString(MemorySegment segment) {
-        if (segment == null || segment.address() == 0) {
-            return null;
-        }
         try {
-            return segment.getString(0, StandardCharsets.UTF_8);
-        } catch (IndexOutOfBoundsException e) {
-            return "";
+            if (segment == null || segment.address() == 0) return null;
+            // 先用默认大小尝试
+            try {
+                return segment.reinterpret(DEFAULT_MAX).getString(0, StandardCharsets.UTF_8);
+            } catch (IndexOutOfBoundsException e) {
+                // 字符串比预期长，使用扩展大小
+                MemorySegment expanded = segment.reinterpret(EXTENDED_MAX);
+                return expanded.getString(0, StandardCharsets.UTF_8);
+            }
+        } catch (Throwable e) {
+            return null;
         }
     }
 }

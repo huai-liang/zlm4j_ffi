@@ -9,7 +9,7 @@ import java.lang.foreign.MemorySegment;
  * @author lidaofu
  * @since 2023/11/23
  **/
-public interface IMKPublishCallBack  {
+public interface IMKPublishCallBack extends BaseCallback  {
     /**
      * 收到rtsp/rtmp推流事件广播，通过该事件控制推流鉴权
      *
@@ -18,5 +18,6 @@ public interface IMKPublishCallBack  {
      * @param sender   该tcp客户端相关信息
      * @see mk_publish_auth_invoker_do
      */
+
     public void invoke(MemorySegment url_info, MemorySegment invoker, MemorySegment sender);
 }

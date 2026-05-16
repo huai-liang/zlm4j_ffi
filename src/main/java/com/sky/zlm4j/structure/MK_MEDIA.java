@@ -1,11 +1,10 @@
 package com.sky.zlm4j.structure;
 
 import com.sky.zlm4j.callback.*;
-import com.sky.zlm4j.core.MK_FRAME;
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
-import static com.sky.zlm4j.Util.Util.allocateString;
+import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
 public class MK_MEDIA {
@@ -33,9 +32,9 @@ public class MK_MEDIA {
         try {
             Arena arena = Arena.ofShared();
             MemorySegment ptr = (MemorySegment) mk_media_create.invoke(
-                    allocateString(arena, vhost),
-                    allocateString(arena, app),
-                    allocateString(arena, stream),
+                    writeCString(arena, vhost),
+                    writeCString(arena, app),
+                    writeCString(arena, stream),
                     duration,
                     hls_enabled,
                     mp4_enabled
@@ -60,9 +59,9 @@ public class MK_MEDIA {
         try {
             Arena arena = Arena.ofShared();
             MemorySegment ptr = (MemorySegment) mk_media_create2.invoke(
-                    allocateString(arena, vhost),
-                    allocateString(arena, app),
-                    allocateString(arena, stream),
+                    writeCString(arena, vhost),
+                    writeCString(arena, app),
+                    writeCString(arena, stream),
                     duration,
                     option.getPointer()
             );
@@ -238,9 +237,9 @@ public class MK_MEDIA {
         Arena arena = Arena.ofConfined();
         try {
             mk_media_start_send_rtp.invoke(ptr,
-                    allocateString(arena, dstUrl),
+                    writeCString(arena, dstUrl),
                     dstPort,
-                    allocateString(arena, ssrc),
+                    writeCString(arena, ssrc),
                     conType,
                     cb,
                     userData);
@@ -253,9 +252,9 @@ public class MK_MEDIA {
         Arena arena = Arena.ofConfined();
         try {
             mk_media_start_send_rtp2.invoke(ptr,
-                    allocateString(arena, dstUrl),
+                    writeCString(arena, dstUrl),
                     dstPort,
-                    allocateString(arena, ssrc),
+                    writeCString(arena, ssrc),
                     conType,
                     cb,
                     userData,
@@ -269,9 +268,9 @@ public class MK_MEDIA {
         Arena arena = Arena.ofConfined();
         try {
             mk_media_start_send_rtp3.invoke(ptr,
-                    allocateString(arena, dstUrl),
+                    writeCString(arena, dstUrl),
                     dstPort,
-                    allocateString(arena, ssrc),
+                    writeCString(arena, ssrc),
                     conType,
                     options.getPointer(),
                     cb,
@@ -285,9 +284,9 @@ public class MK_MEDIA {
         Arena arena = Arena.ofConfined();
         try {
             mk_media_start_send_rtp4.invoke(ptr,
-                    allocateString(arena, dstUrl),
+                    writeCString(arena, dstUrl),
                     dstPort,
-                    allocateString(arena, ssrc),
+                    writeCString(arena, ssrc),
                     conType,
                     options.getPointer(),
                     cb,
@@ -312,7 +311,7 @@ public class MK_MEDIA {
      */
     public MK_THREAD mk_media_get_owner_thread() throws Throwable {
         MemorySegment threadPtr = (MemorySegment) mk_media_get_owner_thread.invoke(ptr);
-        return new MK_THREAD(threadPtr, sharedArena);
+        return MK_THREAD.of(threadPtr);
     }
 
     /**

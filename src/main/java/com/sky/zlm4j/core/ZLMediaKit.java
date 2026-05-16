@@ -1,9 +1,8 @@
 package com.sky.zlm4j.core;
 
+import com.sky.zlm4j.callback.*;
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
-import java.util.Optional;
-
 import static com.sky.zlm4j.core.InitEnv.loadLibrary;
 import static java.lang.foreign.ValueLayout.*;
 
@@ -12,41 +11,26 @@ import static java.lang.foreign.ValueLayout.*;
  * MediaKit C API 的 Java FFI 绑定
  */
 public final class ZLMediaKit {
-    public static final ValueLayout C_CHAR = JAVA_BYTE;
     public static final ValueLayout C_INT = JAVA_INT;
-    public static final ValueLayout C_LONG = JAVA_LONG;      // 64位系统上long是8字节
     public static final ValueLayout C_LONG_LONG = JAVA_LONG; // long long也是8字节
     public static final ValueLayout C_SHORT = JAVA_SHORT;
     public static final ValueLayout C_FLOAT = JAVA_FLOAT;
-    public static final ValueLayout C_DOUBLE = JAVA_DOUBLE;
     public static final AddressLayout C_POINTER = ADDRESS;
-
-    // 无符号类型（使用相同大小的有符号类型，调用时需注意）
-    public static final ValueLayout C_UINT = JAVA_INT;
-    public static final ValueLayout C_ULONG = JAVA_LONG;
-    public static final ValueLayout C_ULONG_LONG = JAVA_LONG;
-    public static final ValueLayout C_USHORT = JAVA_SHORT;
-    private static final SymbolLookup LIB;
-    private static final Linker LINKER = Linker.nativeLinker();
-    public static final int LOG_CONSOLE = 1;
+    private static final SymbolLookup LIB = SymbolLookup.loaderLookup();
+    public static final Linker LINKER = Linker.nativeLinker();
     static {
         loadLibrary();
-        LIB = SymbolLookup.loaderLookup();
     }
-    private static MemorySegment getSymbolSegment(String name) {
-        Optional<MemorySegment> opt = LIB.find(name);
-        if (opt.isEmpty()) {
-            throw new RuntimeException("Symbol not found: " + name);
-        }
-        return opt.get();
-    }
-
     private static MethodHandle getHandle(String name, FunctionDescriptor descriptor) {
         try {
-            return LINKER.downcallHandle(getSymbolSegment(name), descriptor);
+            return LINKER.downcallHandle(findSymbol(name), descriptor);
         } catch (Throwable e) {
             throw new RuntimeException("Failed to get handle for: " + name, e);
         }
+    }
+    private static MemorySegment findSymbol(String name) {
+        return LIB.find(name)
+                .orElseThrow(() -> new RuntimeException("Symbol not found: " + name));
     }
     // ==================== mk_common.h ====================
     /**
@@ -1909,6 +1893,147 @@ public final class ZLMediaKit {
      */
     public static final MethodHandle mk_webrtc_list_rooms = getHandle("mk_webrtc_list_rooms", FunctionDescriptor.ofVoid(C_POINTER));
 
+
+
+    //======================================================回调=================================================
+//    private static MethodHandle createInvokeHandle(Class<?> targetClass, String methodName,
+//                                                   Class<?> returnType, Class<?>... paramTypes) {
+//        try {
+//            return MethodHandles.lookup().findVirtual(targetClass, methodName,MethodType.methodType(returnType, paramTypes));
+//        } catch (NoSuchMethodException | IllegalAccessException e) {
+//            throw new RuntimeException("Failed to create MethodHandle for " + methodName, e);
+//        }
+//    }
+//    /**
+//     * 通用回调转换方法
+//     * @param callback 回调实例
+//     * @param methodHandle 对应的 MethodHandle
+//     * @param paramTypes 参数类型数组
+//     * @param arena 内存作用域
+//     * @return Native 函数指针
+//     */
+//    public static MemorySegment toNativeCallback(Object callback, MethodHandle methodHandle,
+//                                                 Class<?>[] paramTypes, Arena arena) {
+//        if (callback == null) {
+//            return MemorySegment.NULL;
+//        }
+//        MethodHandle boundHandle = methodHandle.bindTo(callback);
+//        FunctionDescriptor descriptor = descriptorOf(void.class, paramTypes);
+//        return LINKER.upcallStub(boundHandle, descriptor, arena);
+//    }
+
+
+//    /**
+//     * 带返回值的通用回调转换方法
+//     */
+//    public static MemorySegment toNativeCallbackWithReturn(Object callback, MethodHandle methodHandle,
+//                                                           Class<?> returnType, Class<?>[] paramTypes, Arena arena) {
+//        if (callback == null) {
+//            return MemorySegment.NULL;
+//        }
+//        MethodHandle boundHandle = methodHandle.bindTo(callback);
+//        FunctionDescriptor descriptor = descriptorOf(returnType, paramTypes);
+//        return LINKER.upcallStub(boundHandle, descriptor, arena);
+//    }
+//
+//    public static FunctionDescriptor descriptorOf(Class<?> returnType, Class<?>... paramTypes) {
+//        SequenceLayout addressLayout = MemoryLayout.sequenceLayout(0, ValueLayout.ADDRESS);
+//        MemoryLayout[] paramLayouts = new MemoryLayout[paramTypes.length];
+//        for (int i = 0; i < paramTypes.length; i++) {
+//            if (paramTypes[i] == MemorySegment.class) {
+//                paramLayouts[i] = ValueLayout.ADDRESS;
+//            } else if (paramTypes[i] == int.class) {
+//                paramLayouts[i] = ValueLayout.JAVA_INT;
+//            } else if (paramTypes[i] == long.class) {
+//                paramLayouts[i] = ValueLayout.JAVA_LONG;
+//            } else if (paramTypes[i] == short.class) {
+//                paramLayouts[i] = ValueLayout.JAVA_SHORT;
+//            } else if (paramTypes[i] == byte.class) {
+//                paramLayouts[i] = ValueLayout.JAVA_BYTE;
+//            } else if (paramTypes[i] == float.class) {
+//                paramLayouts[i] = ValueLayout.JAVA_FLOAT;
+//            } else if (paramTypes[i] == double.class) {
+//                paramLayouts[i] = ValueLayout.JAVA_DOUBLE;
+//            } else if (paramTypes[i] == boolean.class) {
+//                paramLayouts[i] = ValueLayout.JAVA_BOOLEAN;
+//            } else {
+//                // String 或其他引用类型 -> 转为 ADDRESS (C 字符串指针)
+//                paramLayouts[i] = ValueLayout.ADDRESS;
+//            }
+//        }
+//
+//        MemoryLayout returnLayout;
+//        if (returnType == void.class) {
+//            return FunctionDescriptor.ofVoid(paramLayouts);
+//        } else if (returnType == int.class) {
+//            return FunctionDescriptor.of(ValueLayout.JAVA_INT, paramLayouts);
+//        } else if (returnType == long.class) {
+//            return FunctionDescriptor.of(ValueLayout.JAVA_LONG, paramLayouts);
+//        } else if (returnType == short.class) {
+//            return FunctionDescriptor.of(ValueLayout.JAVA_SHORT, paramLayouts);
+//        } else if (returnType == byte.class) {
+//            return FunctionDescriptor.of(ValueLayout.JAVA_BYTE, paramLayouts);
+//        } else if (returnType == float.class) {
+//            return FunctionDescriptor.of(ValueLayout.JAVA_FLOAT, paramLayouts);
+//        } else if (returnType == double.class) {
+//            return FunctionDescriptor.of(ValueLayout.JAVA_DOUBLE, paramLayouts);
+//        } else if (returnType == boolean.class) {
+//            return FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, paramLayouts);
+//        } else {
+//            return FunctionDescriptor.of(ValueLayout.ADDRESS, paramLayouts);
+//        }
+//    }
+//
+//    private static final MethodHandle IMKCloseEventCallBack = createInvokeHandle(IMKCloseEventCallBack.class, "invoke", void.class, MemorySegment.class);
+//    private static final MethodHandle IMKFlowReportCallBack = createInvokeHandle(IMKFlowReportCallBack.class, "invoke", void.class, MemorySegment.class, long.class, long.class, int.class, MemorySegment.class);
+//    private static final MethodHandle IMKFrameDataRelease = createInvokeHandle(IMKFrameDataRelease.class, "invoke", void.class, MemorySegment.class, MemorySegment.class);
+//    private static final MethodHandle IMKFrameMergerCallBack = createInvokeHandle(IMKFrameMergerCallBack.class, "invoke", void.class, MemorySegment.class, long.class, long.class, MemorySegment.class, int.class);
+//    private static final MethodHandle IMKFrameOutCallBack = createInvokeHandle(IMKFrameOutCallBack.class, "invoke", void.class, MemorySegment.class, MemorySegment.class);
+//    private static final MethodHandle IMKFreeUserDataCallBack = createInvokeHandle(IMKFreeUserDataCallBack.class, "invoke", void.class, MemorySegment.class);
+//    private static final MethodHandle IMKGetStatisticCallBack = createInvokeHandle(IMKGetStatisticCallBack.class, "invoke", void.class, MemorySegment.class, MemorySegment.class);
+//    private static final MethodHandle IMKH264SplitterFrame = createInvokeHandle(IMKH264SplitterFrame.class, "invoke", void.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, int.class);
+//    private static final MethodHandle IMKHttpAccessCallBack = createInvokeHandle(IMKHttpAccessCallBack.class, "invoke", void.class, MemorySegment.class, String.class, int.class, MemorySegment.class, MemorySegment.class);
+//    private static final MethodHandle IMKHttpBeforeAccessCallBack = createInvokeHandle(IMKHttpBeforeAccessCallBack.class, "invoke", void.class, MemorySegment.class, String.class, MemorySegment.class);
+//    private static final MethodHandle IMKHttpRequestCallBack = createInvokeHandle(IMKHttpRequestCallBack.class, "invoke", void.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class);
+//    private static final MethodHandle IMKLogCallBack = createInvokeHandle(IMKLogCallBack.class, "invoke", void.class, int.class, String.class, int.class, String.class, String.class);
+//    private static final MethodHandle IMKMediaCloseCallBack = createInvokeHandle(IMKMediaCloseCallBack.class, "invoke", void.class, MemorySegment.class);
+//    private static final MethodHandle IMKMpegMuxerFrameCallBack = createInvokeHandle(IMKMpegMuxerFrameCallBack.class, "invoke", void.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, long.class, long.class, int.class);
+//    private static final MethodHandle IMKNoFoundCallBack = createInvokeHandle(IMKNoFoundCallBack.class, "invoke", int.class, MemorySegment.class, MemorySegment.class);
+//    private static final MethodHandle IMKNoReaderCallBack = createInvokeHandle(IMKNoReaderCallBack.class, "invoke", void.class, MemorySegment.class);
+//    private static final MethodHandle IMKParserHeaderCallBack = createInvokeHandle(IMKParserHeaderCallBack.class, "invoke", void.class, MemorySegment.class, MemorySegment.class);
+//    private static final MethodHandle IMKPauseEventCallBack = createInvokeHandle(IMKPauseEventCallBack.class, "invoke", void.class, MemorySegment.class, int.class);
+//    private static final MethodHandle IMKPlayCallBack = createInvokeHandle(IMKPlayCallBack.class, "invoke", void.class, MemorySegment.class, MemorySegment.class, MemorySegment.class);
+//    private static final MethodHandle IMKPlayEventCallBack = createInvokeHandle(IMKPlayEventCallBack.class, "invoke", void.class, MemorySegment.class, int.class, String.class, MemorySegment.class, int.class);
+//    private static final MethodHandle IMKProxyPlayerCallBack = createInvokeHandle(IMKProxyPlayerCallBack.class, "invoke", void.class, MemorySegment.class, int.class, MemorySegment.class, int.class);
+//    private static final MethodHandle IMKPsDecoderFrameCallBack = createInvokeHandle(IMKPsDecoderFrameCallBack.class, "invoke", void.class, MemorySegment.class, int.class, int.class, int.class, long.class, long.class, MemorySegment.class, long.class);
+//    private static final MethodHandle IMKPsDecoderStreamCallBack = createInvokeHandle(IMKPsDecoderStreamCallBack.class, "invoke", void.class, MemorySegment.class, int.class, int.class, MemorySegment.class, long.class, int.class);
+//    private static final MethodHandle IMKPublishCallBack = createInvokeHandle(IMKPublishCallBack.class, "invoke", void.class, MemorySegment.class, MemorySegment.class, MemorySegment.class);
+//    private static final MethodHandle IMKPushEventCallBack = createInvokeHandle(IMKPushEventCallBack.class, "invoke", void.class, MemorySegment.class, int.class, String.class);
+//    private static final MethodHandle IMKRecordMp4CallBack = createInvokeHandle(IMKRecordMp4CallBack.class, "invoke", void.class, MemorySegment.class);
+//    private static final MethodHandle IMKRecordTsCallBack = createInvokeHandle(IMKRecordTsCallBack.class, "invoke", void.class, MemorySegment.class);
+//    private static final MethodHandle IMKRtcSctpClosed = createInvokeHandle(IMKRtcSctpClosed.class, "invoke", void.class, MemorySegment.class);
+//    private static final MethodHandle IMKRtcSctpConnected = createInvokeHandle(IMKRtcSctpConnected.class, "invoke", void.class, MemorySegment.class);
+//    private static final MethodHandle IMKRtcSctpConnecting = createInvokeHandle(IMKRtcSctpConnecting.class, "invoke", void.class, MemorySegment.class);
+//    private static final MethodHandle IMKRtcSctpFailed = createInvokeHandle(IMKRtcSctpFailed.class, "invoke", void.class, MemorySegment.class);
+//    private static final MethodHandle IMKRtcSctpReceived = createInvokeHandle(IMKRtcSctpReceived.class, "invoke", void.class, MemorySegment.class, short.class, int.class, byte.class, long.class);
+//    private static final MethodHandle IMKRtcSctpSend = createInvokeHandle(IMKRtcSctpSend.class, "invoke", void.class, MemorySegment.class, byte.class, long.class);
+//    private static final MethodHandle IMKRtpGetInfoCallBack = createInvokeHandle(IMKRtpGetInfoCallBack.class, "invoke", void.class, int.class, String.class, short.class, String.class, short.class, String.class);
+//    private static final MethodHandle IMKRtpServerConnectedCallBack = createInvokeHandle(IMKRtpServerConnectedCallBack.class, "invoke", void.class, MemorySegment.class, int.class, String.class, int.class);
+//    private static final MethodHandle IMKRtpServerDetachCallBack = createInvokeHandle(IMKRtpServerDetachCallBack.class, "invoke", void.class, MemorySegment.class);
+//    private static final MethodHandle IMKRtspAuthCallBack = createInvokeHandle(IMKRtspAuthCallBack.class, "invoke", void.class, MemorySegment.class, String.class, String.class, int.class, MemorySegment.class, MemorySegment.class);
+//    private static final MethodHandle IMKRtspGetRealmCallBack = createInvokeHandle(IMKRtspGetRealmCallBack.class, "invoke", void.class, MemorySegment.class, String.class, String.class, int.class, MemorySegment.class, MemorySegment.class);
+//    private static final MethodHandle IMKSeekEventCallBack = createInvokeHandle(IMKSeekEventCallBack.class, "invoke", int.class, MemorySegment.class, int.class);
+//    private static final MethodHandle IMKSendRtpStopCallBack = createInvokeHandle(IMKSendRtpStopCallBack.class, "invoke", void.class, String.class, String.class, String.class, String.class, int.class, String.class);
+//    private static final MethodHandle IMKShellLoginCallBack = createInvokeHandle(IMKShellLoginCallBack.class, "invoke", void.class, String.class, String.class, MemorySegment.class, MemorySegment.class);
+//    private static final MethodHandle IMKSourceFindCallBack = createInvokeHandle(IMKSourceFindCallBack.class, "invoke", void.class, MemorySegment.class, MemorySegment.class);
+//    private static final MethodHandle IMKSourceRegisterEventCallBack = createInvokeHandle(IMKSourceRegisterEventCallBack.class, "invoke", void.class, MemorySegment.class, MemorySegment.class, int.class);
+//    private static final MethodHandle IMKSourceSendRtpResultCallBack = createInvokeHandle(IMKSourceSendRtpResultCallBack.class, "invoke", void.class, MemorySegment.class, short.class, int.class, String.class);
+//    private static final MethodHandle IMKSpeedEventCallBack = createInvokeHandle(IMKSpeedEventCallBack.class, "invoke", void.class, MemorySegment.class, float.class);
+//    private static final MethodHandle IMKStreamChangeCallBack = createInvokeHandle(IMKStreamChangeCallBack.class, "invoke", void.class, int.class, MemorySegment.class);
+//    private static final MethodHandle IMKWebRtcGetAnwerSdpCallBack = createInvokeHandle(IMKWebRtcGetAnwerSdpCallBack.class, "invoke", void.class, MemorySegment.class, String.class, String.class);
+//    private static final MethodHandle IMKWebRtcGetProxyPlayerInfoCallBack = createInvokeHandle(IMKWebRtcGetProxyPlayerInfoCallBack.class, "invoke", void.class, String.class, String.class);
+//    private static final MethodHandle IMKWebRtcRoomKeeperDataCallBack = createInvokeHandle(IMKWebRtcRoomKeeperDataCallBack.class, "invoke", void.class, String.class);
+//    private static final MethodHandle IMKWebRtcRoomKeeperInfoCallBack = createInvokeHandle(IMKWebRtcRoomKeeperInfoCallBack.class, "invoke", void.class, MemorySegment.class, String.class, String.class);
 
 
 }

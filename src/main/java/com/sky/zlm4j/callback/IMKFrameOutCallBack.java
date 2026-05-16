@@ -6,7 +6,7 @@ import java.lang.foreign.MemorySegment;
 /**
  * 输出frame回调
  */
-public interface IMKFrameOutCallBack {
+public interface IMKFrameOutCallBack extends BaseCallback{
     /**
      * 输出frame回调
      */

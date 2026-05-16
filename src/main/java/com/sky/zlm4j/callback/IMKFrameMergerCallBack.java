@@ -13,7 +13,7 @@ import java.lang.foreign.MemorySegment;
  * @param have_key_frame 合并后数据中是否包含关键帧
  *                       [AUTO-TRANSLATED:ff78df4f]
  */
-public interface IMKFrameMergerCallBack   {
+public interface IMKFrameMergerCallBack extends BaseCallback  {
 
     /**
      * 合并帧回调函数

@@ -6,7 +6,7 @@ import java.lang.foreign.MemorySegment;
 /**
  * 请求头回调
  */
-public interface IMKParserHeaderCallBack  {
+public interface IMKParserHeaderCallBack  extends BaseCallback{
     /**
      * 请求头回调
      */

@@ -1,9 +1,7 @@
 package com.sky.zlm4j;
 
-import com.sky.zlm4j.structure.MK_CONFIG;
-import com.sky.zlm4j.structure.MK_EVENTS;
-import com.sky.zlm4j.structure.MK_INI;
-import com.sky.zlm4j.structure.MK_PROXY_PLAYER;
+import com.sky.zlm4j.callback.IMKProxyPlayerCallBack;
+import com.sky.zlm4j.structure.*;
 
 import java.lang.foreign.MemorySegment;
 
@@ -20,35 +18,38 @@ public class MK_PROXY_PLAYER_Test {
         MK_CONFIG.mk_env_init(8, 1, 1, null, 0, 0, null, 0, null, null);
         // 2. 启动 RTMP 服务器
         MK_INI mkIni = MK_INI.mk_ini_create();
-        mkIni.set("general.mediaServerId", "JMediaServer");
-        mkIni.set( "http.notFound", "<h1 style=\"text-align:center;\">Media Server V1.0 By LiDaoFu</h1>");
-        mkIni.setInt( "protocol.auto_close", 0);
-        mkIni.setInt( "general.streamNoneReaderDelayMS", 30000);
-        mkIni.setInt("general.maxStreamWaitMS", 30000);
-        mkIni.setInt( "protocol.enable_ts", 1);
-        mkIni.setInt("protocol.enable_hls", 1);
-        mkIni.setInt("protocol.enable_fmp4", 1);
-        mkIni.setInt("protocol.enable_rtsp", 1);
-        mkIni.setInt("protocol.enable_rtmp", 1);
-        mkIni.setInt("protocol.enable_mp4", 1);
-        mkIni.setInt("protocol.enable_hls_fmp4", 1);
-        mkIni.setInt("protocol.enable_audio", 1);
-        mkIni.setInt("protocol.mp4_as_player", 1);
-        mkIni.setInt("protocol.mp4_max_second", 3600);
-        mkIni.set( "http.rootPath", "D:/www");
-        mkIni.set("protocol.mp4_save_path", "D:/www");
-        mkIni.set("protocol.hls_save_path", "D:/www");
-        mkIni.setInt( "protocol.hls_demand", 0);
-        mkIni.setInt("protocol.rtsp_demand", 0);
-        mkIni.setInt("protocol.rtmp_demand", 0);
-        mkIni.setInt("protocol.ts_demand", 0);
-        mkIni.setInt("protocol.fmp4_demand", 0);
+        mkIni.mk_ini_set_option("general.mediaServerId", "JMediaServer");
+        mkIni.mk_ini_set_option( "http.notFound", "<h1 style=\"text-align:center;\">Media Server V1.0 By LiDaoFu</h1>");
+        mkIni.mk_ini_set_option_int( "protocol.auto_close", 0);
+        mkIni.mk_ini_set_option_int( "general.streamNoneReaderDelayMS", 30000);
+        mkIni.mk_ini_set_option_int("general.maxStreamWaitMS", 30000);
+        mkIni.mk_ini_set_option_int( "protocol.enable_ts", 1);
+        mkIni.mk_ini_set_option_int("protocol.enable_hls", 1);
+        mkIni.mk_ini_set_option_int("protocol.enable_fmp4", 1);
+        mkIni.mk_ini_set_option_int("protocol.enable_rtsp", 1);
+        mkIni.mk_ini_set_option_int("protocol.enable_rtmp", 1);
+        mkIni.mk_ini_set_option_int("protocol.enable_mp4", 1);
+        mkIni.mk_ini_set_option_int("protocol.enable_hls_fmp4", 1);
+        mkIni.mk_ini_set_option_int("protocol.enable_audio", 1);
+        mkIni.mk_ini_set_option_int("protocol.mp4_as_player", 1);
+        mkIni.mk_ini_set_option_int("protocol.mp4_max_second", 3600);
+        mkIni.mk_ini_set_option( "http.rootPath", "D:/www");
+        mkIni.mk_ini_set_option("protocol.mp4_save_path", "D:/www");
+        mkIni.mk_ini_set_option("protocol.hls_save_path", "D:/www");
+        mkIni.mk_ini_set_option_int( "protocol.hls_demand", 0);
+        mkIni.mk_ini_set_option_int("protocol.rtsp_demand", 0);
+        mkIni.mk_ini_set_option_int("protocol.rtmp_demand", 0);
+        mkIni.mk_ini_set_option_int("protocol.ts_demand", 0);
+        mkIni.mk_ini_set_option_int("protocol.fmp4_demand", 0);
         MK_EVENTS mkEvents=new MK_EVENTS();
         mkEvents.on_mk_media_changed = (regist, sender) -> {
             System.out.println("这里是流改变回调通知:" + regist);
-            System.out.println("app:" + mk_media_source_get_app.invoke(sender));
-            System.out.println("stream:" + mk_media_source_get_stream.invoke(sender));
-            System.out.println("schema:" + mk_media_source_get_schema.invoke(sender));
+            MK_MEDIA_SOURCE mkMediaSource = MK_MEDIA_SOURCE.of(sender);
+            System.out.println("状态: " + (regist==1 ? "注册" : "注销"));
+            System.out.println("app: " +  mkMediaSource.mk_media_source_get_app());
+            System.out.println("vhost: " +  mkMediaSource.mk_media_source_get_vhost());
+            System.out.println("stream: " +  mkMediaSource.mk_media_source_get_stream());
+            System.out.println("schema: " +mkMediaSource.mk_media_source_get_schema());
         };
         //无人观看回调
         mkEvents.on_mk_media_no_reader = sender -> {
@@ -61,46 +62,44 @@ public class MK_PROXY_PLAYER_Test {
         mk_rtmp_server_start(1935,false);
         mk_rtc_server_start(8000);
         MK_INI option = MK_INI.mk_ini_default();
-        option.setInt( "enable_mp4", 0);
-        option.setInt( "enable_audio", 0);
-        option.setInt( "enable_fmp4", 0);
-        option.setInt( "enable_ts", 0);
-        option.setInt( "enable_hls", 0);
-        option.setInt( "enable_rtsp", 1);
-        option.setInt( "enable_rtmp", 1);
-        option.setInt( "mp4_max_second", 3600);
-        option.setInt( "add_mute_audio", 0);
-        option.setInt( "auto_close", 0);  // 改为 0
+        option.mk_ini_set_option_int( "enable_mp4", 0);
+        option.mk_ini_set_option_int( "enable_audio", 0);
+        option.mk_ini_set_option_int( "enable_fmp4", 1);
+        option.mk_ini_set_option_int( "enable_ts", 1);
+        option.mk_ini_set_option_int( "enable_hls", 1);
+        option.mk_ini_set_option_int( "enable_rtsp", 1);
+        option.mk_ini_set_option_int( "enable_rtmp", 1);
+        option.mk_ini_set_option_int( "mp4_max_second", 3600);
+        option.mk_ini_set_option_int( "add_mute_audio", 0);
+        option.mk_ini_set_option_int( "auto_close", 0);  // 改为 0
         // 创建代理播放器，将远程 RTSP 流转为本地流
-        try (MK_PROXY_PLAYER proxy = MK_PROXY_PLAYER.mk_proxy_player_create2("__defaultVhost__","live","test_stream",option )) {
-            // 设置播放成功回调
-            proxy.mk_proxy_player_set_on_play_result((ptr, code, url, time) -> {
-                if (code == 0) {
-                    System.out.println("  本地流地址: rtmp://localhost:1935/live/test_stream");
-                } else {
-                    System.err.println("❌ 拉流失败，错误码: " + code);
-                }
-            },MemorySegment.NULL,null);
+        MK_PROXY_PLAYER proxy = MK_PROXY_PLAYER.mk_proxy_player_create2("__defaultVhost__","live","test_stream",option );
+        IMKProxyPlayerCallBack imkProxyPlayerCallBack = ( pUser,  err,  what,  sys_err)-> {
+            if (err == 0){
+                System.out.println("代理播放成功");
+            }else{
+                System.out.println("代理播放失败："+what);
+            }
+        };
+        // 设置播放成功回调
+        proxy.mk_proxy_player_set_on_play_result(imkProxyPlayerCallBack,MemorySegment.NULL,null);
+        IMKProxyPlayerCallBack imkProxyPlayerCallBack1=( pUser,  err,  what,  sys_err) -> {
+            System.out.println("🔴 拉流连接已关闭 ");
+            proxy.mk_proxy_player_release();
+        };
+        // 设置关闭回调
+        proxy.mk_proxy_player_set_on_close(imkProxyPlayerCallBack1,MemorySegment.NULL);
 
-            // 设置关闭回调
-            proxy.mk_proxy_player_set_on_close((ptr, code, url, time) -> {
-                System.out.println("🔴 拉流连接已关闭，错误码: " + code);
-            },MemorySegment.NULL,null);
+        // 开始拉取远程 RTSP 流
+        String sourceUrl = "rtmp://liteavapp.qcloud.com/live/liteavdemoplayerstreamid";
+        proxy.mk_proxy_player_play(sourceUrl);
+        // 模拟程序运行 60 秒
+        Thread.sleep(60000L);
 
-            // 开始拉取远程 RTSP 流
-            String sourceUrl = "rtmp://liteavapp.qcloud.com/live/liteavdemoplayerstreamid";
-            proxy.mk_proxy_player_play(sourceUrl);
+        // 查看统计信息
+        System.out.println("读者数量: " + proxy.mk_proxy_player_total_reader_count());
+        mk_stop_all_server();
 
-            // 模拟程序运行 60 秒
-            Thread.sleep(60000L);
-            proxy.close();
-
-            // 查看统计信息
-            System.out.println("读者数量: " + proxy.mk_proxy_player_total_reader_count());
-            mk_stop_all_server.invoke();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
     }
 
 
