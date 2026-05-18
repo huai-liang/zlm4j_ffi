@@ -7,29 +7,18 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
 /**
  * TCP会话强引用对象
  */
-public class MK_TCP_SESSION_REF {
-    private final long ptr;
-
+public class MK_TCP_SESSION_REF extends  Struct<MK_TCP_SESSION_REF>{
     private MK_TCP_SESSION_REF(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+        super(ptr);
     }
 
     public static MK_TCP_SESSION_REF of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_TCP_SESSION_REF(ptr.address());
+        return of(ptr, MK_TCP_SESSION_REF::new);
     }
 
     public static MK_TCP_SESSION_REF of(long ptr) {
-        return ptr == 0 ? null : new MK_TCP_SESSION_REF(ptr);
+        return of(ptr, MK_TCP_SESSION_REF::new);
     }
-
-    public long getAddress() {
-        return ptr;
-    }
-
     /**
      * 删除强引用
      */

@@ -15,9 +15,9 @@ public class MK_PROXY_PLAYER_Test {
     static void main(String[] args) throws Throwable {
         // 1. 初始化环境
         //MK_CONFIG.mk_env_init2(8, 1, 1, null, 0, 0, null, 0, null, null);
-        MK_CONFIG.mk_env_init(8, 1, 1, null, 0, 0, null, 0, null, null);
+        MK_CONFIG.mk_env_init2(8, 1, 1, null, 0, 0, null, 0, null, null);
         // 2. 启动 RTMP 服务器
-        MK_INI mkIni = MK_INI.mk_ini_create();
+        MK_INI mkIni = MK_INI.mk_ini_default();
         mkIni.mk_ini_set_option("general.mediaServerId", "JMediaServer");
         mkIni.mk_ini_set_option( "http.notFound", "<h1 style=\"text-align:center;\">Media Server V1.0 By LiDaoFu</h1>");
         mkIni.mk_ini_set_option_int( "protocol.auto_close", 0);
@@ -41,7 +41,8 @@ public class MK_PROXY_PLAYER_Test {
         mkIni.mk_ini_set_option_int("protocol.rtmp_demand", 0);
         mkIni.mk_ini_set_option_int("protocol.ts_demand", 0);
         mkIni.mk_ini_set_option_int("protocol.fmp4_demand", 0);
-        MK_EVENTS mkEvents=new MK_EVENTS();
+        System.out.println(mkIni.dumpString());
+        MK_EVENTS mkEvents =new MK_EVENTS();
         mkEvents.on_mk_media_changed = (regist, sender) -> {
             System.out.println("这里是流改变回调通知:" + regist);
             MK_MEDIA_SOURCE mkMediaSource = MK_MEDIA_SOURCE.of(sender);
@@ -61,7 +62,7 @@ public class MK_PROXY_PLAYER_Test {
         mk_rtsp_server_start(554,false);
         mk_rtmp_server_start(1935,false);
         mk_rtc_server_start(8000);
-        MK_INI option = MK_INI.mk_ini_default();
+        MK_INI option = MK_INI.mk_ini_create();
         option.mk_ini_set_option_int( "enable_mp4", 0);
         option.mk_ini_set_option_int( "enable_audio", 0);
         option.mk_ini_set_option_int( "enable_fmp4", 1);
@@ -72,6 +73,7 @@ public class MK_PROXY_PLAYER_Test {
         option.mk_ini_set_option_int( "mp4_max_second", 3600);
         option.mk_ini_set_option_int( "add_mute_audio", 0);
         option.mk_ini_set_option_int( "auto_close", 0);  // 改为 0
+        System.out.println(option.dumpString());
         // 创建代理播放器，将远程 RTSP 流转为本地流
         MK_PROXY_PLAYER proxy = MK_PROXY_PLAYER.mk_proxy_player_create2("__defaultVhost__","live","test_stream",option );
         IMKProxyPlayerCallBack imkProxyPlayerCallBack = ( pUser,  err,  what,  sys_err)-> {

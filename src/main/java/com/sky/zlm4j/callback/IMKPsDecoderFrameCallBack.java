@@ -9,5 +9,5 @@ public interface IMKPsDecoderFrameCallBack  extends BaseCallback{
      * ps帧回调可选
      */
 
-    public void invoke(MemorySegment user_data, int stream, int codecid, int flags, long pts, long dts, MemorySegment data, long bytes);
+    void invokeExact(MemorySegment user_data, int stream, int codecid, int flags, long pts, long dts, MemorySegment data, long bytes);
 }

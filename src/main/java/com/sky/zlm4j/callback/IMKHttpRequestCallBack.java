@@ -13,5 +13,5 @@ public interface IMKHttpRequestCallBack  {
      * @param consumed 置1则说明我们要处理该事件
      * @param sender http客户端相关信息
      */
-    public void invoke(MemorySegment parser, MemorySegment invoker, MemorySegment consumed, MemorySegment sender);
+     void invoke(MemorySegment parser, MemorySegment invoker, MemorySegment consumed, MemorySegment sender);
 }

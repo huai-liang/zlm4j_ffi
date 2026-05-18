@@ -12,33 +12,17 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * GB28181 RTP 服务器
  * 用于接收 GB28181 的 RTP 推流
  */
-public class MK_RTP_SERVER {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-    private final long ptr;
-
-    // TCP 模式常量
-    public static final int TCP_MODE_NONE = 0;      // 不监听端口
-    public static final int TCP_MODE_LISTEN = 1;    // 监听端口（被动模式）
-    public static final int TCP_MODE_ACTIVE = 2;    // 主动连接到服务端
-
+public class MK_RTP_SERVER extends  Struct<MK_RTP_SERVER>{
     private MK_RTP_SERVER(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+        super(ptr);
     }
 
     public static MK_RTP_SERVER of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_RTP_SERVER(ptr.address());
+        return of(ptr, MK_RTP_SERVER::new);
     }
 
     public static MK_RTP_SERVER of(long ptr) {
-        return ptr == 0 ? null : new MK_RTP_SERVER(ptr);
-    }
-
-    public long getAddress() {
-        return ptr;
+        return of(ptr, MK_RTP_SERVER::new);
     }
 
     // ==================== 创建服务器 ====================

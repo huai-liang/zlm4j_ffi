@@ -7,7 +7,5 @@ import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
 
 public interface IMKAsyncCallback extends BaseCallback {
-    void invoke(MemorySegment userData);
-
-
+    void invokeExact(MemorySegment userData);
 }

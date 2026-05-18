@@ -10,28 +10,17 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * H264/H265 分帧器
  * 用于从H264/H265码流中提取完整的一帧数据
  */
-public class MK_H264_SPLITTER {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-    private final long ptr;
-
+public class MK_H264_SPLITTER  extends  Struct<MK_H264_SPLITTER>{
     private MK_H264_SPLITTER(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+        super(ptr);
     }
 
     public static MK_H264_SPLITTER of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_H264_SPLITTER(ptr.address());
+        return of(ptr, MK_H264_SPLITTER::new);
     }
 
     public static MK_H264_SPLITTER of(long ptr) {
-        return ptr == 0 ? null : new MK_H264_SPLITTER(ptr);
-    }
-
-    public long getAddress() {
-        return ptr;
+        return of(ptr, MK_H264_SPLITTER::new);
     }
 
     // ==================== 创建与销毁 ====================

@@ -9,29 +9,19 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
 /**
  * MPEG-PS/TS 打包器
  */
-public class MK_MPEG_MUXER {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-    private final long ptr;
-
+public class MK_MPEG_MUXER extends  Struct<MK_MPEG_MUXER> {
     private MK_MPEG_MUXER(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+        super(ptr);
     }
 
     public static MK_MPEG_MUXER of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_MPEG_MUXER(ptr.address());
+        return of(ptr, MK_MPEG_MUXER::new);
     }
 
     public static MK_MPEG_MUXER of(long ptr) {
-        return ptr == 0 ? null : new MK_MPEG_MUXER(ptr);
+        return of(ptr, MK_MPEG_MUXER::new);
     }
 
-    public long getAddress() {
-        return ptr;
-    }
 
     /**
      * 创建MPEG-PS/TS打包器

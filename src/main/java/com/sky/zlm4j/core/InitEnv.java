@@ -1,8 +1,6 @@
 package com.sky.zlm4j.core;
 
 import java.io.*;
-import java.net.URISyntaxException;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 
@@ -25,19 +23,19 @@ public final class InitEnv {
      */
     public static void loadLibrary() {
         try {
+            //System.loadLibrary("mk_api");
             String os = getOsName();
             String arch = getArchitecture();
             String resourcePath = getLibraryResourcePath(os, arch);
-
-            System.out.println("Loading library: " + resourcePath);
             Path tempLib = extractLibraryToTemp(resourcePath);
             System.load(tempLib.toAbsolutePath().toString());
-
             System.out.println("Library loaded successfully");
         } catch (Exception e) {
             throw new RuntimeException("Failed to load ZLMediaKit library", e);
         }
     }
+
+
 
     /**
      * 获取操作系统名称（标准化）

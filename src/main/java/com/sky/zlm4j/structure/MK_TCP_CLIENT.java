@@ -10,29 +10,20 @@ import java.lang.foreign.MemorySegment;
 
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
-public class MK_TCP_CLIENT {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-    private final long ptr;
-
+public class MK_TCP_CLIENT extends  Struct<MK_TCP_CLIENT> {
     private MK_TCP_CLIENT(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+        super(ptr);
     }
 
     public static MK_TCP_CLIENT of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_TCP_CLIENT(ptr.address());
+        return of(ptr, MK_TCP_CLIENT::new);
     }
 
     public static MK_TCP_CLIENT of(long ptr) {
-        return ptr == 0 ? null : new MK_TCP_CLIENT(ptr);
+        return of(ptr, MK_TCP_CLIENT::new);
     }
 
-    public long getAddress() {
-        return ptr;
-    }
+
 
     // ==================== 创建客户端 ====================
 

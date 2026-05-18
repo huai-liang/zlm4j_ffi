@@ -1,6 +1,8 @@
 package com.sky.zlm4j.callback;
 
 
+import com.sky.zlm4j.structure.MK_MEDIA_SOURCE;
+
 import java.lang.foreign.MemorySegment;
 
 /**
@@ -15,5 +17,7 @@ public interface IMKStreamChangeCallBack  extends BaseCallback{
      * @param regist 注册为1，注销为0
      * @param sender 该MediaSource对象
      */
-    public void invoke(int regist, MemorySegment sender) throws Throwable;
+     void invokeExact(int regist, MemorySegment sender) throws Throwable;
+
 }
+

@@ -16,5 +16,5 @@ public interface IMKSendRtpStopCallBack  {
      * @param err    错误代码
      * @param msg    错误提示
      */
-    public void invoke(String vhost, String app, String stream, String ssrc, int err, String msg);
+     void invokeExact(String vhost, String app, String stream, String ssrc, int err, String msg);
 }

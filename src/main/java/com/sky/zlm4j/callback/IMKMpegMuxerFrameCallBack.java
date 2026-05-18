@@ -17,5 +17,5 @@ public interface IMKMpegMuxerFrameCallBack  extends BaseCallback {
      * @param timestamp 时间戳
      * @param key_pos   是否关键帧
      */
-    public void invoke(MemorySegment user_data, MemorySegment muxer, MemorySegment frame, long size, long timestamp, int key_pos);
+     void invoke(MemorySegment user_data, MemorySegment muxer, MemorySegment frame, long size, long timestamp, int key_pos);
 }

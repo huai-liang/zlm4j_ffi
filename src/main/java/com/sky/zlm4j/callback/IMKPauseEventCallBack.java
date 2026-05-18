@@ -12,5 +12,5 @@ public interface IMKPauseEventCallBack  {
      * @param user_data 用户数据指针,通过mk_media_set_on_pause设置
      * @param pause 1:暂停, 0: 恢复
      */
-    public void invoke(MemorySegment user_data, int pause);
+     void invoke(MemorySegment user_data, int pause);
 }

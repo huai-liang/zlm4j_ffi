@@ -11,15 +11,19 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
 /**
  * 负责管理播放器的生命周期和基本操作
  */
-public final class MK_PLAYER implements AutoCloseable {
-    private final MemorySegment ptr;
-    private final Arena playerArena;
-    private volatile boolean closed = false;
+public final class MK_PLAYER extends  Struct<MK_PLAYER> {
 
-    // 私有构造器，禁止外部直接实例化
-    private MK_PLAYER(MemorySegment ptr, Arena arena) {
-        this.ptr = Objects.requireNonNull(ptr, "Player pointer cannot be null");
-        this.playerArena = Objects.requireNonNull(arena, "Arena cannot be null");
+
+    private MK_PLAYER(long ptr) {
+        super(ptr);
+    }
+
+    public static MK_PLAYER of(MemorySegment ptr) {
+        return of(ptr, MK_PLAYER::new);
+    }
+
+    public static MK_PLAYER of(long ptr) {
+        return of(ptr, MK_PLAYER::new);
     }
 
     /**
@@ -30,9 +34,8 @@ public final class MK_PLAYER implements AutoCloseable {
      */
     public static MK_PLAYER mk_player_create() {
         try {
-            Arena arena = Arena.ofShared();
-            MemorySegment ptr = (MemorySegment) mk_player_create.invoke();
-            return new MK_PLAYER(ptr, arena);
+            MemorySegment ptr = (MemorySegment) mk_player_create.invokeExact();
+            return new MK_PLAYER(ptr.address());
         } catch (Throwable e) {
             throw new IllegalStateException("Failed to create player", e);
         }
@@ -47,9 +50,8 @@ public final class MK_PLAYER implements AutoCloseable {
      * @throws IllegalStateException 如果播放器已关闭或操作失败
      */
     public MK_PLAYER setOption(String key, String value) {
-        checkNotClosed();
         try (Arena tempArena = Arena.ofConfined()) {
-            mk_player_set_option.invoke(ptr,
+            mk_player_set_option.invokeExact(MemorySegment.ofAddress(ptr),
                     writeCString(tempArena, key),
                     writeCString(tempArena, value));
         } catch (Throwable e) {
@@ -65,10 +67,8 @@ public final class MK_PLAYER implements AutoCloseable {
      * @throws IllegalStateException 如果播放器已关闭或播放失败
      */
     public void play(String url) {
-        checkNotClosed();
-        Objects.requireNonNull(url, "URL cannot be null");
         try (Arena tempArena = Arena.ofConfined()) {
-            mk_player_play.invoke(ptr, writeCString(tempArena, url));
+            mk_player_play.invokeExact(MemorySegment.ofAddress(ptr), writeCString(tempArena, url));
         } catch (Throwable e) {
             throw new IllegalStateException("Failed to start play: " + url, e);
         }
@@ -81,9 +81,8 @@ public final class MK_PLAYER implements AutoCloseable {
      * @throws IllegalStateException 如果播放器已关闭或操作失败
      */
     public void setPaused(boolean pause) {
-        checkNotClosed();
         try {
-            mk_player_pause.invoke(ptr, pause ? 1 : 0);
+            mk_player_pause.invokeExact(MemorySegment.ofAddress(ptr), pause ? 1 : 0);
         } catch (Throwable e) {
             throw new IllegalStateException("Failed to pause/resume", e);
         }
@@ -96,16 +95,9 @@ public final class MK_PLAYER implements AutoCloseable {
      * @throws IllegalArgumentException 如果 speed 无效
      * @throws IllegalStateException    如果播放器已关闭或操作失败
      */
-    public void setSpeed(float speed) {
-        if (speed <= 0) {
-            throw new IllegalArgumentException("Speed must be positive, got: " + speed);
-        }
-        checkNotClosed();
-        try {
-            mk_player_speed.invoke(ptr, speed);
-        } catch (Throwable e) {
-            throw new IllegalStateException("Failed to set speed: " + speed, e);
-        }
+    public void setSpeed(float speed) throws Throwable {
+          mk_player_speed.invokeExact(MemorySegment.ofAddress(ptr), speed);
+
     }
 
     /**
@@ -115,16 +107,9 @@ public final class MK_PLAYER implements AutoCloseable {
      * @throws IllegalArgumentException 如果 progress 无效
      * @throws IllegalStateException    如果播放器已关闭或操作失败
      */
-    public void seekTo(float progress) {
-        if (progress < 0 || progress > 1.0f) {
-            throw new IllegalArgumentException("Progress must be between 0 and 1, got: " + progress);
-        }
-        checkNotClosed();
-        try {
-            mk_player_seekto.invoke(ptr, progress);
-        } catch (Throwable e) {
-            throw new IllegalStateException("Failed to seek to progress: " + progress, e);
-        }
+    public void seekTo(float progress) throws Throwable {
+         mk_player_seekto.invokeExact(MemorySegment.ofAddress(ptr), progress);
+
     }
 
     /**
@@ -134,16 +119,9 @@ public final class MK_PLAYER implements AutoCloseable {
      * @throws IllegalArgumentException 如果 seconds 为负数
      * @throws IllegalStateException    如果播放器已关闭或操作失败
      */
-    public void seekToPos(int seconds) {
-        if (seconds < 0) {
-            throw new IllegalArgumentException("Seconds cannot be negative: " + seconds);
-        }
-        checkNotClosed();
-        try {
-            mk_player_seekto_pos.invoke(ptr, seconds);
-        } catch (Throwable e) {
-            throw new IllegalStateException("Failed to seek to position: " + seconds, e);
-        }
+    public void seekToPos(int seconds) throws Throwable {
+        mk_player_seekto_pos.invokeExact(MemorySegment.ofAddress(ptr), seconds);
+
     }
 
     /**
@@ -151,13 +129,9 @@ public final class MK_PLAYER implements AutoCloseable {
      *
      * @return 总时长（秒），失败时返回 0
      */
-    public float getDuration() {
-        if (closed) return 0;
-        try {
-            return (float) mk_player_duration.invoke(ptr);
-        } catch (Throwable e) {
-            return 0f;
-        }
+    public float getDuration() throws Throwable {
+       return (float) mk_player_duration.invokeExact(MemorySegment.ofAddress(ptr));
+
     }
 
     /**
@@ -165,13 +139,9 @@ public final class MK_PLAYER implements AutoCloseable {
      *
      * @return 进度比例 [0.0, 1.0]，失败时返回 0
      */
-    public float getProgress() {
-        if (closed) return 0;
-        try {
-            return (float) mk_player_progress.invoke(ptr);
-        } catch (Throwable e) {
-            return 0f;
-        }
+    public float getProgress() throws Throwable {
+       return (float) mk_player_progress.invokeExact(ptr);
+
     }
 
     /**
@@ -179,13 +149,9 @@ public final class MK_PLAYER implements AutoCloseable {
      *
      * @return 当前时间（秒），失败时返回 0
      */
-    public int getProgressPos() {
-        if (closed) return 0;
-        try {
-            return (int) mk_player_progress_pos.invoke(ptr);
-        } catch (Throwable e) {
-            return 0;
-        }
+    public int getProgressPos() throws Throwable {
+       return (int) mk_player_progress_pos.invokeExact(MemorySegment.ofAddress(ptr));
+
     }
 
     /**
@@ -194,47 +160,10 @@ public final class MK_PLAYER implements AutoCloseable {
      * @param video true 获取视频流丢包率，false 获取音频流丢包率
      * @return 丢包率，失败时返回 0
      */
-    public float getLossRate(boolean video) {
-        if (closed) return 0;
-        try {
-            return (float) mk_player_loss_rate.invoke(ptr, video ? 0 : 1);
-        } catch (Throwable e) {
-            return 0f;
-        }
+    public float getLossRate(boolean video) throws Throwable {
+        return (float) mk_player_loss_rate.invokeExact(ptr, video ? 0 : 1);
+
     }
 
-    /**
-     * 检查播放器是否已关闭
-     *
-     * @return true 表示已关闭
-     */
-    public boolean isClosed() {
-        return closed;
-    }
 
-    /**
-     * 释放播放器资源
-     */
-    @Override
-    public void close() {
-        if (closed) return;
-        closed = true;
-        playerArena.close();
-    }
-
-    /**
-     * 获取原生指针（仅供内部使用）
-     *
-     * @return 原生 MemorySegment 指针
-     */
-    public MemorySegment getPointer() {
-        return ptr;
-    }
-
-    // 检查播放器是否已关闭
-    private void checkNotClosed() {
-        if (closed) {
-            throw new IllegalStateException("Player has already been closed");
-        }
-    }
 }

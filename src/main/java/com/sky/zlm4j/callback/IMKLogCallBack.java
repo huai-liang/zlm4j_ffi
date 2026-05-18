@@ -15,5 +15,5 @@ public interface IMKLogCallBack  {
      * @param function 源文件函数名
      * @param message  日志内容
      */
-    public void invoke(int level, String file, int line, String function, String message);
+     void invoke(int level, String file, int line, String function, String message);
 }

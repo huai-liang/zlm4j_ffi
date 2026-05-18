@@ -7,30 +7,18 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
 import static com.sky.zlm4j.core.ZLMediaKit.mk_publish_auth_invoker_do;
 import static com.sky.zlm4j.core.ZLMediaKit.mk_publish_auth_invoker_do2;
 
-public class MK_PUBLISH_AUTH_INVOKER {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-    private final long ptr;
-
+public class MK_PUBLISH_AUTH_INVOKER extends  Struct<MK_PUBLISH_AUTH_INVOKER>{
     private MK_PUBLISH_AUTH_INVOKER(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+        super(ptr);
     }
 
     public static MK_PUBLISH_AUTH_INVOKER of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_PUBLISH_AUTH_INVOKER(ptr.address());
+        return of(ptr, MK_PUBLISH_AUTH_INVOKER::new);
     }
 
     public static MK_PUBLISH_AUTH_INVOKER of(long ptr) {
-        return ptr == 0 ? null : new MK_PUBLISH_AUTH_INVOKER(ptr);
+        return of(ptr, MK_PUBLISH_AUTH_INVOKER::new);
     }
-
-    public long getAddress() {
-        return ptr;
-    }
-
     // ==================== Invoker 执行方法 ====================
 
     /**

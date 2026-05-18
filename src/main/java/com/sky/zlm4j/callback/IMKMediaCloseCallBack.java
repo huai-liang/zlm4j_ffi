@@ -16,5 +16,5 @@ public interface IMKMediaCloseCallBack  {
      *
      * @param pUser 用户数据指针，通过mk_media_set_on_close函数设置
      */
-    public void invoke(MemorySegment pUser);
+     void invoke(MemorySegment pUser);
 }

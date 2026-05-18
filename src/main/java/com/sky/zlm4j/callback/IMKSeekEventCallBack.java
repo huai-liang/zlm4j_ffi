@@ -13,5 +13,5 @@ public interface IMKSeekEventCallBack {
      * @param stamp_ms seek至的时间轴位置，单位毫秒
      * @return 1代表将处理seek请求，0代表忽略该请求
      */
-    public int invoke(MemorySegment user_data, int stamp_ms);
+     int invokeExact(MemorySegment user_data, int stamp_ms);
 }

@@ -18,5 +18,5 @@ public interface IMKPlayCallBack {
      * @param sender   播放客户端相关信息
      * @see mk_auth_invoker_do
      */
-    public void invoke(MemorySegment url_info, MemorySegment invoker, MemorySegment sender);
+     void invoke(MemorySegment url_info, MemorySegment invoker, MemorySegment sender);
 }

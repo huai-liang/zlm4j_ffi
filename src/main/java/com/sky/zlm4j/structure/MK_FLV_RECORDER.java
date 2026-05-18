@@ -5,28 +5,17 @@ import java.lang.foreign.MemorySegment;
 
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
-public class MK_FLV_RECORDER {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-    private final long ptr;
-
+public class MK_FLV_RECORDER extends  Struct<MK_FLV_RECORDER> {
     private MK_FLV_RECORDER(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+        super(ptr);
     }
 
     public static MK_FLV_RECORDER of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_FLV_RECORDER(ptr.address());
+        return of(ptr, MK_FLV_RECORDER::new);
     }
 
     public static MK_FLV_RECORDER of(long ptr) {
-        return ptr == 0 ? null : new MK_FLV_RECORDER(ptr);
-    }
-
-    public long getAddress() {
-        return ptr;
+        return of(ptr, MK_FLV_RECORDER::new);
     }
 
     // ==================== 创建与销毁 ====================

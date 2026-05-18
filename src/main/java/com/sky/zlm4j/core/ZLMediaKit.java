@@ -16,9 +16,10 @@ public final class ZLMediaKit {
     public static final ValueLayout C_SHORT = JAVA_SHORT;
     public static final ValueLayout C_FLOAT = JAVA_FLOAT;
     public static final AddressLayout C_POINTER = ADDRESS;
-    private static final SymbolLookup LIB = SymbolLookup.loaderLookup();
+    public static final SymbolLookup LIB = SymbolLookup.loaderLookup();
     public static final Linker LINKER = Linker.nativeLinker();
     static {
+
         loadLibrary();
     }
     private static MethodHandle getHandle(String name, FunctionDescriptor descriptor) {
@@ -52,6 +53,8 @@ public final class ZLMediaKit {
      *  ssl           ssl证书内容或路径，可以为NULL
      *  ssl_pwd       证书密码，可以为NULL
      */
+    //void mk_env_init2(int thread_num, int log_level, int log_mask, String log_file_path, int log_file_days, int ini_is_path, Pointer ini, int ssl_is_path, String ssl, String ssl_pwd);
+
     public static final MethodHandle mk_env_init2 = getHandle("mk_env_init2", FunctionDescriptor.ofVoid(C_INT, C_INT, C_INT, C_POINTER, C_INT, C_INT, C_POINTER, C_INT, C_POINTER, C_POINTER));
 
     /**
@@ -66,20 +69,20 @@ public final class ZLMediaKit {
      */
     public static final MethodHandle mk_set_log = getHandle("mk_set_log", FunctionDescriptor.ofVoid(C_INT, C_INT));
 
-    /**
-     * 设置配置项
-     *  key 配置项名
-     *  val 配置项值
-     * @deprecated 请使用mk_ini_set_option替代
-     */
-    public static final MethodHandle mk_set_option = getHandle("mk_set_option", FunctionDescriptor.ofVoid(C_POINTER, C_POINTER));
-
-    /**
-     * 获取配置项的值
-     *  key 配置项名
-     * @deprecated 请使用mk_ini_get_option替代
-     */
-    public static final MethodHandle mk_get_option = getHandle("mk_get_option", FunctionDescriptor.of(C_POINTER, C_POINTER));
+//    /**
+//     * 设置配置项
+//     *  key 配置项名
+//     *  val 配置项值
+//     * @deprecated 请使用mk_ini_set_option替代
+//     */
+//    public static final MethodHandle mk_set_option = getHandle("mk_set_option", FunctionDescriptor.ofVoid(C_POINTER, C_POINTER));
+//
+//    /**
+//     * 获取配置项的值
+//     *  key 配置项名
+//     * @deprecated 请使用mk_ini_get_option替代
+//     */
+//    public static final MethodHandle mk_get_option = getHandle("mk_get_option", FunctionDescriptor.of(C_POINTER, C_POINTER));
 
     /**
      * 创建http[s]服务器
@@ -1196,10 +1199,10 @@ public final class ZLMediaKit {
 
 //    public static final MethodHandle mk_decoder_create = getHandle("mk_decoder_create",
 //            FunctionDescriptor.of(C_POINTER, C_POINTER, C_INT));
-//
+
 //    public static final MethodHandle mk_decoder_create2 = getHandle("mk_decoder_create2",
 //            FunctionDescriptor.of(C_POINTER, C_POINTER, C_INT, C_POINTER));
-//
+
 //    public static final MethodHandle mk_decoder_release = getHandle("mk_decoder_release",
 //            FunctionDescriptor.ofVoid(C_POINTER, C_INT));
 //

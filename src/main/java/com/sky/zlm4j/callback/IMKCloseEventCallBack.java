@@ -10,5 +10,5 @@ public interface IMKCloseEventCallBack  {
     /**
      * 播放关闭回调
      */
-    public void invoke(MemorySegment user_data);
+    void invokeExact(MemorySegment user_data);
 }

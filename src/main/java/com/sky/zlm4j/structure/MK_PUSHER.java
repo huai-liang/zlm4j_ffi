@@ -14,28 +14,17 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * 推流器
  * 用于将本地媒体流推送到 RTMP/RTSP 服务器
  */
-public class MK_PUSHER {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-    private final long ptr;
-
+public class MK_PUSHER extends  Struct<MK_PUSHER>{
     private MK_PUSHER(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+        super(ptr);
     }
 
     public static MK_PUSHER of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_PUSHER(ptr.address());
+        return of(ptr, MK_PUSHER::new);
     }
 
     public static MK_PUSHER of(long ptr) {
-        return ptr == 0 ? null : new MK_PUSHER(ptr);
-    }
-
-    public long getAddress() {
-        return ptr;
+        return of(ptr, MK_PUSHER::new);
     }
 
     // ==================== 创建推流器 ====================

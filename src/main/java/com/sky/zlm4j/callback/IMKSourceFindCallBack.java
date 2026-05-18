@@ -7,5 +7,5 @@ import java.lang.foreign.MemorySegment;
 public interface IMKSourceFindCallBack extends BaseCallback  {
 
 
-    public void invoke(MemorySegment user_data, MemorySegment ctx);
+     void invokeExact(MemorySegment user_data, MemorySegment ctx);
 }

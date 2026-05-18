@@ -14,5 +14,5 @@ public interface IMKSourceRegisterEventCallBack {
      * @param sender    生成的MediaSource对象
      * @param regist    1为注册事件，0为注销事件
      */
-    public void invoke(MemorySegment user_data, MemorySegment sender, int regist);
+     void invokeExact(MemorySegment user_data, MemorySegment sender, int regist);
 }

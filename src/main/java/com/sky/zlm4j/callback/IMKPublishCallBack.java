@@ -18,6 +18,5 @@ public interface IMKPublishCallBack extends BaseCallback  {
      * @param sender   该tcp客户端相关信息
      * @see mk_publish_auth_invoker_do
      */
-
-    public void invoke(MemorySegment url_info, MemorySegment invoker, MemorySegment sender);
+     void invokeExact(MemorySegment url_info, MemorySegment invoker, MemorySegment sender);
 }

@@ -8,20 +8,20 @@ import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
 
-public final class MK_PROXY_PLAYER  {
-    // 静态共享 Arena（所有实例共享）
-    private static final Arena SHARED_ARENA = Arena.ofShared();
+public final class MK_PROXY_PLAYER  extends  Struct<MK_PROXY_PLAYER>{
 
-    // 使用 long 存储指针，避免 MemorySegment 对象
-    private final long ptr;
     private volatile boolean closed = false;
 
     private MK_PROXY_PLAYER(long ptr) {
-        this.ptr = ptr;
+        super(ptr);
     }
 
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+    public static MK_PROXY_PLAYER of(MemorySegment ptr) {
+        return of(ptr, MK_PROXY_PLAYER::new);
+    }
+
+    public static MK_PROXY_PLAYER of(long ptr) {
+        return of(ptr, MK_PROXY_PLAYER::new);
     }
 
     public boolean isAlive() {

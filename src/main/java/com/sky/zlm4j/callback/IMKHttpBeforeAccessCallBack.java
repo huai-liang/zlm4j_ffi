@@ -17,5 +17,5 @@ public interface IMKHttpBeforeAccessCallBack {
      * @param path   文件绝对路径,覆盖之可以重定向到其他文件
      * @param sender http客户端相关信息
      */
-    public void invoke(MemorySegment parser, String path, MemorySegment sender);
+     void invoke(MemorySegment parser, String path, MemorySegment sender);
 }

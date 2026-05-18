@@ -14,28 +14,17 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * 用于解析 MPEG-PS (Program Stream) 格式的数据，提取出视频和音频帧
  * 需要编译时启用 ENABLE_RTPPROXY 选项
  */
-public class MK_PS_DECODER {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-    private final long ptr;
-
+public class MK_PS_DECODER extends  Struct<MK_PS_DECODER>{
     private MK_PS_DECODER(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+        super(ptr);
     }
 
     public static MK_PS_DECODER of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_PS_DECODER(ptr.address());
+        return of(ptr, MK_PS_DECODER::new);
     }
 
     public static MK_PS_DECODER of(long ptr) {
-        return ptr == 0 ? null : new MK_PS_DECODER(ptr);
-    }
-
-    public long getAddress() {
-        return ptr;
+        return of(ptr, MK_PS_DECODER::new);
     }
 
     // ==================== 创建与销毁 ====================

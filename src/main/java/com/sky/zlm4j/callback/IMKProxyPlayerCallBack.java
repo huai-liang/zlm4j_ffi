@@ -12,5 +12,5 @@ public interface IMKProxyPlayerCallBack extends BaseCallback {
      *
      * @param pUser 用户数据指针，通过mk_proxy_player_set_on_close函数设置
      */
-    void invoke(MemorySegment pUser, int err, MemorySegment  what, int sys_err) throws Throwable;
+    void invokeExact(MemorySegment pUser, int err, MemorySegment  what, int sys_err) throws Throwable;
 }

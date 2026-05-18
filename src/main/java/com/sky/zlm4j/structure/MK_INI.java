@@ -11,7 +11,7 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * 用于管理和操作配置项
  */
 public class MK_INI  extends Struct<MK_INI>{
-    private static final Arena SHARED_ARENA = Arena.ofShared();
+    //private static final Arena SHARED_ARENA = Arena.ofShared();
     private boolean isDefault = false;  // 标记是否为默认配置（不可释放）
 
     private MK_INI(long ptr) {

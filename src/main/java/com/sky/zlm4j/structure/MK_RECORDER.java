@@ -10,9 +10,7 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * 用于 HLS/MP4 录制
  * 注意：FLV 录制请使用 MK_FLV_RECORDER
  */
-public class MK_RECORDER {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-
+public class MK_RECORDER extends  Struct<MK_RECORDER>{
     // 录制类型常量
     public static final int RECORD_TYPE_HLS_TS = 0;      // hls-ts 切片
     public static final int RECORD_TYPE_MP4 = 1;         // MP4 文件
@@ -20,8 +18,16 @@ public class MK_RECORDER {
     public static final int RECORD_TYPE_HTTP_FMP4 = 3;   // http-fmp4
     public static final int RECORD_TYPE_HTTP_TS = 4;     // http-ts
 
-    private MK_RECORDER() {
-        // 工具类，私有构造
+    private MK_RECORDER(long ptr) {
+        super(ptr);
+    }
+
+    public static MK_RECORDER of(MemorySegment ptr) {
+        return of(ptr, MK_RECORDER::new);
+    }
+
+    public static MK_RECORDER of(long ptr) {
+        return of(ptr, MK_RECORDER::new);
     }
 
     // ==================== 录制状态查询 ====================

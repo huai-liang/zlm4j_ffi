@@ -1,19 +1,14 @@
 package com.sky.zlm4j.structure;
 
 import com.sky.zlm4j.callback.*;
-
-import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
-
 import static com.sky.zlm4j.Util.Util.readCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
+import static com.sky.zlm4j.core.ZLMediaKit.mk_frame_get_flags;
 
 public class MK_FRAME extends Struct<MK_FRAME>{
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-
-
     // 帧标志位常量
-    public static final int FLAG_IS_KEY = 1 << 0;           // 关键帧
+    public static final int FLAG_IS_KEY = 1;           // 关键帧
     public static final int FLAG_IS_CONFIG = 1 << 1;        // 配置帧(sps/pps/vps等)
     public static final int FLAG_DROP_ABLE = 1 << 2;        // 可丢弃的帧(sei/aud)
     public static final int FLAG_NOT_DECODE_ABLE = 1 << 3;  // 不可单独解码的帧(多slice的非vcl帧)
@@ -45,7 +40,7 @@ public class MK_FRAME extends Struct<MK_FRAME>{
      * @param userData data指针free释放回调用户指针
      * @return frame对象
      */
-    public static MK_FRAME create(int codecId, long dts, long pts,
+    public static MK_FRAME mk_frame_create(int codecId, long dts, long pts,
                                   MemorySegment data, long size,
                                   IMKFrameDataRelease  cb, MemorySegment userData) throws Throwable {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
@@ -56,7 +51,7 @@ public class MK_FRAME extends Struct<MK_FRAME>{
     /**
      * 创建frame对象（带用户数据释放回调）
      */
-    public static MK_FRAME create2(int codecId, long dts, long pts,
+    public static MK_FRAME mk_frame_create2(int codecId, long dts, long pts,
                                    MemorySegment data, long size,
                                    IMKFrameDataRelease cb, MemorySegment userData,
                                    IMKFreeUserDataCallBack userDataFree) throws Throwable {
@@ -74,7 +69,7 @@ public class MK_FRAME extends Struct<MK_FRAME>{
      * @param data 数据字符串
      * @return frame对象
      */
-    public static MK_FRAME createFromString(int codecId, long dts, long pts, String data) throws Throwable {
+    public static MK_FRAME mk_frame_create(int codecId, long dts, long pts, String data) throws Throwable {
         MemorySegment dataSegment = SHARED_ARENA.allocateFrom(data);
         MemorySegment result = (MemorySegment) mk_frame_create.invokeExact(codecId, dts, pts, dataSegment, data.length(), MemorySegment.NULL, MemorySegment.NULL);
         return of(result);
@@ -97,7 +92,7 @@ public class MK_FRAME extends Struct<MK_FRAME>{
     /**
      * 减引用frame对象
      */
-    public void unref() throws Throwable {
+    public void mk_frame_unref() throws Throwable {
         mk_frame_unref.invokeExact(MemorySegment.ofAddress(ptr));
     }
 
@@ -105,7 +100,7 @@ public class MK_FRAME extends Struct<MK_FRAME>{
      * 引用frame对象
      * @return 新的对象引用
      */
-    public MK_FRAME ref() throws Throwable {
+    public MK_FRAME mk_frame_ref() throws Throwable {
         MemorySegment result = (MemorySegment) mk_frame_ref.invokeExact(MemorySegment.ofAddress(ptr));
         return of(result);
     }
@@ -115,14 +110,14 @@ public class MK_FRAME extends Struct<MK_FRAME>{
     /**
      * 获取frame编码codec类型
      */
-    public int codecId() throws Throwable {
+    public int mk_frame_codec_id() throws Throwable {
         return (int) mk_frame_codec_id.invokeExact(MemorySegment.ofAddress(ptr));
     }
 
     /**
      * 获取帧编码codec名称
      */
-    public String codecName() throws Throwable {
+    public String mk_frame_codec_name() throws Throwable {
         MemorySegment result = (MemorySegment) mk_frame_codec_name.invokeExact(MemorySegment.ofAddress(ptr));
         return result != null ? readCString(result) : null;
     }
@@ -131,21 +126,21 @@ public class MK_FRAME extends Struct<MK_FRAME>{
      * 帧是否为视频
      * @return 1:视频, 0:音频
      */
-    public int isVideo() throws Throwable {
+    public int mk_frame_is_video() throws Throwable {
         return (int) mk_frame_is_video.invokeExact(MemorySegment.ofAddress(ptr));
     }
 
     /**
      * 获取帧数据指针
      */
-    public MemorySegment getData() throws Throwable {
+    public MemorySegment mk_frame_get_data() throws Throwable {
         return (MemorySegment) mk_frame_get_data.invokeExact(MemorySegment.ofAddress(ptr));
     }
 
     /**
      * 获取帧数据指针长度
      */
-    public long getDataSize() throws Throwable {
+    public long mk_frame_get_data_size() throws Throwable {
         return (long) mk_frame_get_data_size.invokeExact(MemorySegment.ofAddress(ptr));
     }
 
@@ -153,8 +148,8 @@ public class MK_FRAME extends Struct<MK_FRAME>{
      * 获取帧数据字符串
      */
     public String getDataString() throws Throwable {
-        MemorySegment data = getData();
-        long size = getDataSize();
+        MemorySegment data = mk_frame_get_data();
+        long size = mk_frame_get_data_size();
         if (data == null || size == 0) return null;
         return data.getString(0);
     }
@@ -173,28 +168,28 @@ public class MK_FRAME extends Struct<MK_FRAME>{
      * 返回帧数据前缀长度
      * 譬如H264/H265前缀一般是0x00 00 00 01，本函数返回4
      */
-    public long getDataPrefixSize() throws Throwable {
+    public long mk_frame_get_data_prefix_size() throws Throwable {
         return (long) mk_frame_get_data_prefix_size.invokeExact(MemorySegment.ofAddress(ptr));
     }
 
     /**
      * 获取解码时间戳，单位毫秒
      */
-    public long getDts() throws Throwable {
+    public long mk_frame_get_dts() throws Throwable {
         return (long) mk_frame_get_dts.invokeExact(MemorySegment.ofAddress(ptr));
     }
 
     /**
      * 获取显示时间戳，单位毫秒
      */
-    public long getPts() throws Throwable {
+    public long mk_frame_get_pts() throws Throwable {
         return (long) mk_frame_get_pts.invokeExact(MemorySegment.ofAddress(ptr));
     }
 
     /**
      * 获取帧标志位
      */
-    public int getFlags() throws Throwable {
+    public int mk_frame_get_flags() throws Throwable {
         return (int) mk_frame_get_flags.invokeExact(MemorySegment.ofAddress(ptr));
     }
 
@@ -204,28 +199,28 @@ public class MK_FRAME extends Struct<MK_FRAME>{
      * 是否为关键帧
      */
     public boolean isKeyFrame() throws Throwable {
-        return (getFlags() & FLAG_IS_KEY) != 0;
+        return (mk_frame_get_flags() & FLAG_IS_KEY) != 0;
     }
 
     /**
      * 是否为配置帧（sps/pps/vps等）
      */
     public boolean isConfigFrame() throws Throwable {
-        return (getFlags() & FLAG_IS_CONFIG) != 0;
+        return (mk_frame_get_flags() & FLAG_IS_CONFIG) != 0;
     }
 
     /**
      * 是否可丢弃的帧（sei/aud）
      */
     public boolean isDropAble() throws Throwable {
-        return (getFlags() & FLAG_DROP_ABLE) != 0;
+        return (mk_frame_get_flags() & FLAG_DROP_ABLE) != 0;
     }
 
     /**
      * 是否不可单独解码的帧（多slice的非vcl帧）
      */
     public boolean isNotDecodeAble() throws Throwable {
-        return (getFlags() & FLAG_NOT_DECODE_ABLE) != 0;
+        return (mk_frame_get_flags() & FLAG_NOT_DECODE_ABLE) != 0;
     }
 
     // ==================== 便捷方法 ====================

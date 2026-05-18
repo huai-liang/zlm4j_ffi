@@ -10,30 +10,18 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * 对应 WebRtcTransport 对象的 C 映射
  * 用于 WebRTC 数据通道的发送和接收
  */
-public class MK_RTC_TRANSPORT {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-    private final long ptr;
-
+public class MK_RTC_TRANSPORT extends  Struct<MK_RTC_TRANSPORT>{
     private MK_RTC_TRANSPORT(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+        super(ptr);
     }
 
     public static MK_RTC_TRANSPORT of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_RTC_TRANSPORT(ptr.address());
+        return of(ptr, MK_RTC_TRANSPORT::new);
     }
 
     public static MK_RTC_TRANSPORT of(long ptr) {
-        return ptr == 0 ? null : new MK_RTC_TRANSPORT(ptr);
+        return of(ptr, MK_RTC_TRANSPORT::new);
     }
-
-    public long getAddress() {
-        return ptr;
-    }
-
     // ==================== 数据通道发送 ====================
 
     /**

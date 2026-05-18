@@ -9,21 +9,17 @@ import static com.sky.zlm4j.Util.Util.readCString;
 import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
-public class MK_MEDIA_SOURCE {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-
-    // 使用 long 存储指针，避免 MemorySegment 对象
-    private final long ptr;
-
+public class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
     private MK_MEDIA_SOURCE(long ptr) {
-        this.ptr = ptr;
+        super(ptr);
     }
 
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
-    }
     public static MK_MEDIA_SOURCE of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_MEDIA_SOURCE(ptr.address());
+        return of(ptr, MK_MEDIA_SOURCE::new);
+    }
+
+    public static MK_MEDIA_SOURCE of(long ptr) {
+        return of(ptr, MK_MEDIA_SOURCE::new);
     }
 
 

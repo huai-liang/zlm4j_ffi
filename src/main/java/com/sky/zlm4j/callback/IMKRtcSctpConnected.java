@@ -16,5 +16,5 @@ public interface IMKRtcSctpConnected {
      *
      * @param mkRtcTransport
      */
-    public void invoke(MemorySegment mkRtcTransport);
+     void invokeExact(MemorySegment mkRtcTransport);
 }

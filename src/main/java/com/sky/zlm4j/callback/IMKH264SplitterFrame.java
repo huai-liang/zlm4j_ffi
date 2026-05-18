@@ -13,5 +13,5 @@ public interface IMKH264SplitterFrame  {
      * @param frame 帧数据
      * @param size 帧数据长度
      */
-    public void invoke(MemorySegment user_data, MemorySegment splitter, MemorySegment frame, int size);
+     void invoke(MemorySegment user_data, MemorySegment splitter, MemorySegment frame, int size);
 }

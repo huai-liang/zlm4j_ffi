@@ -12,7 +12,7 @@ public interface IMKTimerCallback extends BaseCallback {
      * 定时器触发事件
      * @return 下一次触发延时(单位毫秒)，返回0则不再重复
      */
-    long IMKTimerCallback (MemorySegment userData);
+    long invokeExact (MemorySegment userData);
 
 
 }

@@ -13,5 +13,5 @@ public interface IMKRtspGetRealmCallBack {
      * @param invoker 执行invoker返回是否需要rtsp专属认证
      * @param sender rtsp客户端相关信息
      */
-    public void invoke(MemorySegment url_info, String realm, String user_name, int must_no_encrypt, MemorySegment invoker, MemorySegment sender);
+     void invokeExact(MemorySegment url_info, String realm, String user_name, int must_no_encrypt, MemorySegment invoker, MemorySegment sender);
 }

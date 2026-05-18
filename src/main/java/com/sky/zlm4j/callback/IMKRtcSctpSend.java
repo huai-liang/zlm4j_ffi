@@ -17,5 +17,5 @@ public interface IMKRtcSctpSend {
      *
      * @param mkRtcTransport
      */
-    public void invoke(MemorySegment mkRtcTransport, byte msg, long len);
+     void invokeExact(MemorySegment mkRtcTransport, byte msg, long len);
 }

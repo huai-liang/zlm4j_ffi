@@ -12,28 +12,17 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * HTTP Body 对象
  * 用于表示 HTTP 请求或响应的消息体
  */
-public class MK_HTTP_BODY {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-    private final long ptr;
-
+public class MK_HTTP_BODY extends  Struct<MK_HTTP_BODY>{
     private MK_HTTP_BODY(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+        super(ptr);
     }
 
     public static MK_HTTP_BODY of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_HTTP_BODY(ptr.address());
+        return of(ptr, MK_HTTP_BODY::new);
     }
 
     public static MK_HTTP_BODY of(long ptr) {
-        return ptr == 0 ? null : new MK_HTTP_BODY(ptr);
-    }
-
-    public long getAddress() {
-        return ptr;
+        return of(ptr, MK_HTTP_BODY::new);
     }
 
     // ==================== 创建 HttpBody ====================

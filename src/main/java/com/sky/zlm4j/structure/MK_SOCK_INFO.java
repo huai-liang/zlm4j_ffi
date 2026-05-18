@@ -11,28 +11,17 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * 对应 SockInfo 对象的 C 映射
  * 用于获取网络连接的相关信息（IP、端口等）
  */
-public class MK_SOCK_INFO {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-    private final long ptr;
-
+public class MK_SOCK_INFO extends  Struct<MK_SOCK_INFO> {
     private MK_SOCK_INFO(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+        super(ptr);
     }
 
     public static MK_SOCK_INFO of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_SOCK_INFO(ptr.address());
+        return of(ptr, MK_SOCK_INFO::new);
     }
 
     public static MK_SOCK_INFO of(long ptr) {
-        return ptr == 0 ? null : new MK_SOCK_INFO(ptr);
-    }
-
-    public long getAddress() {
-        return ptr;
+        return of(ptr, MK_SOCK_INFO::new);
     }
 
     // ==================== IP 地址获取 ====================

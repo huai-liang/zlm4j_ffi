@@ -15,10 +15,10 @@ public class MK_FRAME_TEST {
         // 1. 初始化环境
         MK_CONFIG.mk_env_init(8, 1, 1, null, 0, 0, null, 0, null, null);
         // 2. 配置服务器
-        MK_INI mkIni = MK_INI.mk_ini_create();
+        MK_INI mkIni = MK_INI.mk_ini_default();
         mkIni.mk_ini_set_option("general.mediaServerId", "TestServer");
-        mkIni.mk_ini_set_option_int("general.streamNoneReaderDelayMS", 30000);
-        mkIni.mk_ini_set_option_int("general.maxStreamWaitMS", 30000);
+        mkIni.mk_ini_set_option_int("general.streamNoneReaderDelayMS", 3000);
+        mkIni.mk_ini_set_option_int("general.maxStreamWaitMS", 3000);
         mkIni.mk_ini_set_option_int("protocol.enable_rtsp", 1);
         mkIni.mk_ini_set_option_int("protocol.enable_rtmp", 1);
         mkIni.mk_ini_set_option_int("protocol.enable_hls", 0);
@@ -26,19 +26,20 @@ public class MK_FRAME_TEST {
         // 3. 设置事件回调
         MK_EVENTS mkEvents = new MK_EVENTS();
         mkEvents.on_mk_media_changed = (regist, sender) -> {
-            System.out.println("=== 流状态改变 ===");
             MK_MEDIA_SOURCE mkMediaSource = MK_MEDIA_SOURCE.of(sender);
-
-
-
+            System.out.println("状态: " + (regist==1 ? "注册" : "注销"));
+            System.out.println("app: " +  mkMediaSource.mk_media_source_get_app());
+            System.out.println("vhost: " +  mkMediaSource.mk_media_source_get_vhost());
+            System.out.println("stream: " +  mkMediaSource.mk_media_source_get_stream());
+            System.out.println("schema: " +mkMediaSource.mk_media_source_get_schema());
         };
+
 
         mkEvents.on_mk_media_no_reader = sender -> {
             System.out.println("=== 无人观看，流将关闭 ===");
             mk_media_source_close.invoke(sender, 1);
         };
         mkEvents.mk_events_listen();
-
         // 4. 启动服务器
         mk_http_server_start(7788, false);
         mk_rtsp_server_start(554, false);
@@ -46,7 +47,7 @@ public class MK_FRAME_TEST {
         System.out.println("服务器启动完成，RTMP端口:1935，RTSP端口:554");
 
         // 5. 配置媒体选项
-        MK_INI option = MK_INI.mk_ini_default();
+        MK_INI option = MK_INI.mk_ini_create();
         option.mk_ini_set_option_int("enable_mp4", 0);
         option.mk_ini_set_option_int("enable_audio", 0);
         option.mk_ini_set_option_int("enable_hls", 0);
@@ -58,6 +59,7 @@ public class MK_FRAME_TEST {
         MK_MEDIA mkMedia = MK_MEDIA.mk_media_create2(
                 "__defaultVhost__", "live", "test_stream", 0, option
         );
+        option.mk_ini_release();
 
         // 7. 创建视频track (H264, 640x480, 25fps)
         CodecArgs videoArgs = new CodecArgs.Builder()

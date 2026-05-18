@@ -8,21 +8,17 @@ import java.lang.foreign.MemorySegment;
 
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
-public class MK_THREAD {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-    // 使用 long 存储指针，避免 MemorySegment 对象
-    private final long ptr;
-
+public class MK_THREAD  extends  Struct<MK_THREAD>{
     private MK_THREAD(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+        super(ptr);
     }
 
     public static MK_THREAD of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_THREAD(ptr.address());
+        return of(ptr, MK_THREAD::new);
+    }
+
+    public static MK_THREAD of(long ptr) {
+        return of(ptr, MK_THREAD::new);
     }
 
 

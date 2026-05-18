@@ -10,5 +10,5 @@ public interface IMKSpeedEventCallBack {
      * @param user_data 用户数据指针,通过mk_media_set_on_pause设置
      * @param speed 0.5 1.0 2.0
      */
-    public void invoke(MemorySegment user_data, float speed);
+     void invoke(MemorySegment user_data, float speed);
 }

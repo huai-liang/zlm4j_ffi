@@ -17,5 +17,5 @@ public interface IMKNoFoundCallBack  {
      * @return 1 直接关闭
      * 0 等待流注册
      */
-    public int invoke(MemorySegment url_info, MemorySegment sender);
+     int invoke(MemorySegment url_info, MemorySegment sender);
 }

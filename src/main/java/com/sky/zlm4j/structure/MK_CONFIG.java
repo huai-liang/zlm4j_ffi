@@ -87,7 +87,7 @@ public class MK_CONFIG  {
             } else {
                 configSegment.setAtIndex(ValueLayout.ADDRESS,SSL_PWD_OFFSET / 8, MemorySegment.NULL);
             }
-            mk_env_init.invoke(configSegment);
+            mk_env_init.invokeExact(configSegment);
         } catch (Throwable e) {
             throw new RuntimeException(e);
         }
@@ -97,7 +97,7 @@ public class MK_CONFIG  {
 
     public  static void  mk_env_init2(int thread_num, int log_level, int log_mask, String log_file_path, int log_file_days, int ini_is_path, String ini, int ssl_is_path, String ssl, String ssl_pwd) {
         try (Arena arena = Arena.ofConfined()) {
-            mk_env_init2.invoke(
+            mk_env_init2.invokeExact(
                     thread_num, log_level, log_mask,
                     writeCString(arena, log_file_path), log_file_days, ini_is_path,
                     writeCString(arena, ini), ssl_is_path,  writeCString(arena,ssl), writeCString(arena,ssl_pwd)

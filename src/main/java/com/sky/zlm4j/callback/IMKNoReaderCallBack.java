@@ -15,5 +15,5 @@ public interface IMKNoReaderCallBack  extends BaseCallback {
      * @param sender 该MediaSource对象
      */
 
-    public void invoke(MemorySegment sender) throws Throwable;
+     void invoke(MemorySegment sender) throws Throwable;
 }

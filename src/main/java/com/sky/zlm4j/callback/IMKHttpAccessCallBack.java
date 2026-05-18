@@ -14,5 +14,5 @@ public interface IMKHttpAccessCallBack  {
      * @param invoker 执行invoker返回本次访问文件的结果
      * @param sender http客户端相关信息
      */
-    public void invoke(MemorySegment parser, String path, int is_dir, MemorySegment invoker, MemorySegment sender);
+     void invoke(MemorySegment parser, String path, int is_dir, MemorySegment invoker, MemorySegment sender);
 }

@@ -10,33 +10,17 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * 帧合并器
  * 用于将多个帧合并成完整帧
  */
-public class MK_FRAME_MERGER {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-    private final long ptr;
-
-    // 起始头类型常量
-    public static final int TYPE_NONE = 0;           // none
-    public static final int TYPE_H264_PREFIX = 1;    // h264_prefix/AnnexB(0x00 00 00 01)
-    public static final int TYPE_MP4_NAL_SIZE = 2;   // mp4_nal_size(avcC)
-
+public class MK_FRAME_MERGER extends  Struct<MK_FRAME_MERGER>{
     private MK_FRAME_MERGER(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+        super(ptr);
     }
 
     public static MK_FRAME_MERGER of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_FRAME_MERGER(ptr.address());
+        return of(ptr, MK_FRAME_MERGER::new);
     }
 
     public static MK_FRAME_MERGER of(long ptr) {
-        return ptr == 0 ? null : new MK_FRAME_MERGER(ptr);
-    }
-
-    public long getAddress() {
-        return ptr;
+        return of(ptr, MK_FRAME_MERGER::new);
     }
 
     /**

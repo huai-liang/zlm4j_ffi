@@ -18,5 +18,5 @@ public interface IMKRtspAuthCallBack {
      * @param invoker         执行invoker返回rtsp专属认证的密码
      * @param sender          rtsp客户端信息
      */
-    public void invoke(MemorySegment url_info, String realm, String user_name, int must_no_encrypt, MemorySegment invoker, MemorySegment sender);
+     void invokeExact(MemorySegment url_info, String realm, String user_name, int must_no_encrypt, MemorySegment invoker, MemorySegment sender);
 }

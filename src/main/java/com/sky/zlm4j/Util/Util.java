@@ -8,7 +8,10 @@ import java.nio.charset.StandardCharsets;
 public class Util {
 
     public static MemorySegment writeCString(Arena arena, String str) {
-        return arena.allocateFrom(str + "\0", StandardCharsets.UTF_8);
+        if (str == null) {
+            return MemorySegment.NULL;
+        }
+        return arena.allocateFrom(str);
     }
 
     private static final long DEFAULT_MAX = 4096;   // 默认 4KB

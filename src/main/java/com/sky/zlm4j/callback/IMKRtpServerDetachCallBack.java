@@ -15,5 +15,5 @@ public interface IMKRtpServerDetachCallBack  extends BaseCallback{
      *  GB28181 RTP 服务器接收流超时时触发
      * @param user_data
      */
-    public void invoke(MemorySegment user_data);
+     void invokeExact(MemorySegment user_data);
 }

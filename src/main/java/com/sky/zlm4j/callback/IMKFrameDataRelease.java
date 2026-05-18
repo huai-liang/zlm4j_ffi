@@ -14,5 +14,5 @@ public interface IMKFrameDataRelease extends BaseCallback {
     /**
      * 用户自定义free回调函数
      */
-    public void invoke(MemorySegment user_data, MemorySegment ptr);
+    void invokeExact(MemorySegment user_data, MemorySegment ptr);
 }

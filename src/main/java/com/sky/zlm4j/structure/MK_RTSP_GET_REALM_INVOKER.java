@@ -7,28 +7,17 @@ import java.lang.foreign.MemorySegment;
 
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
-public class MK_RTSP_GET_REALM_INVOKER {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-    private final long ptr;
-
+public class MK_RTSP_GET_REALM_INVOKER extends  Struct<MK_RTSP_GET_REALM_INVOKER>{
     private MK_RTSP_GET_REALM_INVOKER(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+        super(ptr);
     }
 
     public static MK_RTSP_GET_REALM_INVOKER of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_RTSP_GET_REALM_INVOKER(ptr.address());
+        return of(ptr, MK_RTSP_GET_REALM_INVOKER::new);
     }
 
     public static MK_RTSP_GET_REALM_INVOKER of(long ptr) {
-        return ptr == 0 ? null : new MK_RTSP_GET_REALM_INVOKER(ptr);
-    }
-
-    public long getAddress() {
-        return ptr;
+        return of(ptr, MK_RTSP_GET_REALM_INVOKER::new);
     }
 
     /**

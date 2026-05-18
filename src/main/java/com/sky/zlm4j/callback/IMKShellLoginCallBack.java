@@ -13,5 +13,5 @@ public interface IMKShellLoginCallBack  {
     /**
      * shell登录鉴权
      */
-    public void invoke(String user_name, String passwd, MemorySegment invoker, MemorySegment sender);
+     void invokeExact(String user_name, String passwd, MemorySegment invoker, MemorySegment sender);
 }

@@ -17,5 +17,5 @@ public interface IMKRtcSctpReceived  {
      *
      * @param mkRtcTransport
      */
-    public void invoke(MemorySegment mkRtcTransport, short streamId, int ppid, byte msg, long len);
+     void invokeExact(MemorySegment mkRtcTransport, short streamId, int ppid, byte msg, long len);
 }

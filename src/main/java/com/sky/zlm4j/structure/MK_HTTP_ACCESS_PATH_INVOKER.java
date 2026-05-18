@@ -11,28 +11,17 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * 对应 HttpSession::HttpAccessPathInvoker
  * 用于控制HTTP文件服务器的目录访问权限
  */
-public class MK_HTTP_ACCESS_PATH_INVOKER {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-    private final long ptr;
-
+public class MK_HTTP_ACCESS_PATH_INVOKER extends  Struct<MK_HTTP_ACCESS_PATH_INVOKER>{
     private MK_HTTP_ACCESS_PATH_INVOKER(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+        super(ptr);
     }
 
     public static MK_HTTP_ACCESS_PATH_INVOKER of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_HTTP_ACCESS_PATH_INVOKER(ptr.address());
+        return of(ptr, MK_HTTP_ACCESS_PATH_INVOKER::new);
     }
 
     public static MK_HTTP_ACCESS_PATH_INVOKER of(long ptr) {
-        return ptr == 0 ? null : new MK_HTTP_ACCESS_PATH_INVOKER(ptr);
-    }
-
-    public long getAddress() {
-        return ptr;
+        return of(ptr, MK_HTTP_ACCESS_PATH_INVOKER::new);
     }
 
     // ==================== Invoker 执行方法 ====================

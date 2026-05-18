@@ -16,29 +16,19 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * 对应 Parser 对象的 C 映射
  * 用于解析 HTTP 请求，获取请求方法、URL、参数、头部等信息
  */
-public class MK_PARSER {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-    private final long ptr;
-
-    private MK_PARSER(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+public class MK_PARSER extends  Struct<MK_PARSER>{
+   private MK_PARSER(long ptr) {
+        super(ptr);
     }
 
     public static MK_PARSER of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_PARSER(ptr.address());
+        return of(ptr, MK_PARSER::new);
     }
 
     public static MK_PARSER of(long ptr) {
-        return ptr == 0 ? null : new MK_PARSER(ptr);
+        return of(ptr, MK_PARSER::new);
     }
 
-    public long getAddress() {
-        return ptr;
-    }
 
     // ==================== 请求基本信息 ====================
 

@@ -14,5 +14,5 @@ public interface IMKRtpGetInfoCallBack  {
      * @param local_port 本地端口
      * @param identifier 身份信息
      */
-    public void invoke(int exist, String peer_ip, short peer_port, String local_ip, short local_port, String identifier);
+     void invokeExact(int exist, String peer_ip, short peer_port, String local_ip, short local_port, String identifier);
 }

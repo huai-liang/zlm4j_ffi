@@ -5,28 +5,17 @@ import java.lang.foreign.MemorySegment;
 
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
-public class MK_THREAD_POOL {
-    private static final Arena SHARED_ARENA = Arena.ofShared();
-    private final long ptr;
-
+public class MK_THREAD_POOL extends  Struct<MK_THREAD_POOL>{
     private MK_THREAD_POOL(long ptr) {
-        this.ptr = ptr;
-    }
-
-    public MemorySegment getPointer() {
-        return MemorySegment.ofAddress(ptr);
+        super(ptr);
     }
 
     public static MK_THREAD_POOL of(MemorySegment ptr) {
-        return ptr == null || ptr.address() == 0 ? null : new MK_THREAD_POOL(ptr.address());
+        return of(ptr, MK_THREAD_POOL::new);
     }
 
     public static MK_THREAD_POOL of(long ptr) {
-        return ptr == 0 ? null : new MK_THREAD_POOL(ptr);
-    }
-
-    public long getAddress() {
-        return ptr;
+        return of(ptr, MK_THREAD_POOL::new);
     }
 
     /**
