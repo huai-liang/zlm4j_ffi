@@ -1,6 +1,7 @@
 package com.sky.zlm4j;
 
 import com.sky.zlm4j.callback.IMKProxyPlayerCallBack;
+import com.sky.zlm4j.callback.adapter.AdapterStreamChangeCallback;
 import com.sky.zlm4j.structure.*;
 
 import java.lang.foreign.MemorySegment;
@@ -43,14 +44,24 @@ public class MK_PROXY_PLAYER_Test {
         mkIni.mk_ini_set_option_int("protocol.fmp4_demand", 0);
         System.out.println(mkIni.dumpString());
         MK_EVENTS mkEvents =new MK_EVENTS();
-        mkEvents.on_mk_media_changed = (regist, sender) -> {
-            System.out.println("这里是流改变回调通知:" + regist);
-            MK_MEDIA_SOURCE mkMediaSource = MK_MEDIA_SOURCE.of(sender);
-            System.out.println("状态: " + (regist==1 ? "注册" : "注销"));
-            System.out.println("app: " +  mkMediaSource.mk_media_source_get_app());
-            System.out.println("vhost: " +  mkMediaSource.mk_media_source_get_vhost());
-            System.out.println("stream: " +  mkMediaSource.mk_media_source_get_stream());
-            System.out.println("schema: " +mkMediaSource.mk_media_source_get_schema());
+//        mkEvents.on_mk_media_changed = (regist, sender) -> {
+//            System.out.println("这里是流改变回调通知:" + regist);
+//            MK_MEDIA_SOURCE mkMediaSource = MK_MEDIA_SOURCE.of(sender);
+//            System.out.println("状态: " + (regist==1 ? "注册" : "注销"));
+//            System.out.println("app: " +  mkMediaSource.mk_media_source_get_app());
+//            System.out.println("vhost: " +  mkMediaSource.mk_media_source_get_vhost());
+//            System.out.println("stream: " +  mkMediaSource.mk_media_source_get_stream());
+//            System.out.println("schema: " +mkMediaSource.mk_media_source_get_schema());
+//        };
+        mkEvents.on_mk_media_changed=new AdapterStreamChangeCallback() {
+            @Override
+            public void onStreamChange(int regist, MK_MEDIA_SOURCE mkMediaSource) throws Throwable {
+                System.out.println("状态: " + (regist==1 ? "注册" : "注销"));
+                System.out.println("app: " +  mkMediaSource.mk_media_source_get_app());
+                System.out.println("vhost: " +  mkMediaSource.mk_media_source_get_vhost());
+                System.out.println("stream: " +  mkMediaSource.mk_media_source_get_stream());
+                System.out.println("schema: " +mkMediaSource.mk_media_source_get_schema());
+            }
         };
         //无人观看回调
         mkEvents.on_mk_media_no_reader = sender -> {

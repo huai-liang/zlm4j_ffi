@@ -14,5 +14,5 @@ public interface IMKFlowReportCallBack {
      * @param total_seconds 本次tcp会话时长，单位秒
      * @param is_player 客户端是否为播放器
      */
-    void invokeExact(MemorySegment url_info, long total_bytes, long total_seconds, int is_player, MemorySegment sender);
+    void invokeExact(MemorySegment url_info, long total_bytes, long total_seconds, int is_player, MemorySegment sender) throws Throwable;
 }
