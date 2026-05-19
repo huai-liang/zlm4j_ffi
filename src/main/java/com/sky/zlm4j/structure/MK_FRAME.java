@@ -42,7 +42,7 @@ public class MK_FRAME extends Struct<MK_FRAME>{
      */
     public static MK_FRAME mk_frame_create(int codecId, long dts, long pts,
                                   MemorySegment data, long size,
-                                  IMKFrameDataRelease  cb, MemorySegment userData) throws Throwable {
+                                  IMKFrameDataReleaseCallBack  cb, MemorySegment userData) throws Throwable {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
         MemorySegment result = (MemorySegment) mk_frame_create.invokeExact(codecId, dts, pts, data, size, cbSegment, userData);
         return of(result);
@@ -53,7 +53,7 @@ public class MK_FRAME extends Struct<MK_FRAME>{
      */
     public static MK_FRAME mk_frame_create2(int codecId, long dts, long pts,
                                    MemorySegment data, long size,
-                                   IMKFrameDataRelease cb, MemorySegment userData,
+                                   IMKFrameDataReleaseCallBack cb, MemorySegment userData,
                                    IMKFreeUserDataCallBack userDataFree) throws Throwable {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
         MemorySegment freeSegment = userDataFree != null ? userDataFree.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
@@ -74,6 +74,8 @@ public class MK_FRAME extends Struct<MK_FRAME>{
         MemorySegment result = (MemorySegment) mk_frame_create.invokeExact(codecId, dts, pts, dataSegment, data.length(), MemorySegment.NULL, MemorySegment.NULL);
         return of(result);
     }
+
+
 
     /**
      * 创建frame对象（自动拷贝字节数组）

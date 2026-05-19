@@ -2,8 +2,14 @@
 package com.sky.zlm4j.callback;
 
 
+import com.sky.zlm4j.structure.MK_HTTP_ACCESS_PATH_INVOKER;
+import com.sky.zlm4j.structure.MK_PARSER;
+import com.sky.zlm4j.structure.MK_SOCK_INFO;
+
 import javax.security.auth.callback.Callback;
 import java.lang.foreign.MemorySegment;
+
+import static com.sky.zlm4j.Util.Util.readCString;
 
 /**
  * 在http文件服务器中,收到http访问文件或目录前的广播,通过该事件可以控制http url到文件路径的映射
@@ -17,5 +23,19 @@ public interface IMKHttpBeforeAccessCallBack {
      * @param path   文件绝对路径,覆盖之可以重定向到其他文件
      * @param sender http客户端相关信息
      */
-     void invoke(MemorySegment parser, String path, MemorySegment sender);
+     void invoke(MemorySegment parser, MemorySegment path, MemorySegment sender);
+
+
+     static IMKHttpBeforeAccessCallBack of(AdapterFunction adapter) {
+        return (parser, path,sender) ->
+                adapter.accept(MK_PARSER.of(parser),readCString(path),MK_SOCK_INFO.of(sender));
+     }
+
+     @FunctionalInterface
+     interface AdapterFunction {
+        void accept(MK_PARSER parser, String path, MK_SOCK_INFO sender) ;
+     }
+
+
+
 }

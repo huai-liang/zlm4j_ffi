@@ -2,7 +2,7 @@ package com.sky.zlm4j.structure;
 
 
 import com.sky.zlm4j.callback.IMKFreeUserDataCallBack;
-import com.sky.zlm4j.callback.IMKTcpClientCallbacks;
+import com.sky.zlm4j.callback.IMKTcpClientCallBack;
 
 
 import java.lang.foreign.Arena;
@@ -33,7 +33,7 @@ public class MK_TCP_CLIENT extends  Struct<MK_TCP_CLIENT> {
      * @param type 客户端类型: 0=TCP, 1=SSL, 2=WS, 3=WSS
      * @return 客户端对象
      */
-    public static MK_TCP_CLIENT create(IMKTcpClientCallbacks events, int type) throws Throwable {
+    public static MK_TCP_CLIENT create(IMKTcpClientCallBack events, int type) throws Throwable {
         MemorySegment eventsSegment = events != null ? events.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
         MemorySegment result = (MemorySegment) mk_tcp_client_create.invokeExact(eventsSegment, type);
         return of(result);

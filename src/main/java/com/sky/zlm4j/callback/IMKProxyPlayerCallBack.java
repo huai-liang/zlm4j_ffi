@@ -3,7 +3,7 @@ package com.sky.zlm4j.callback;
 import java.lang.foreign.MemorySegment;
 
 
-public interface IMKProxyPlayerCallBack extends BaseCallback {
+public interface IMKProxyPlayerCallBack extends BaseCallBack {
     /**
      * MediaSource.close()回调事件
      * 在选择关闭一个关联的MediaSource时，将会最终触发到该回调

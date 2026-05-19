@@ -1,12 +1,25 @@
 package com.sky.zlm4j.callback;
 
 
+import com.sky.zlm4j.structure.MK_FRAME;
+import com.sky.zlm4j.structure.MK_MEDIA_SOURCE;
+
 import java.lang.foreign.MemorySegment;
 
 
-public interface IMKFrameOutCallBack extends BaseCallback{
+public interface IMKFrameOutCallBack extends BaseCallBack{
     /**
      * 输出frame回调
      */
      void invokeExact(MemorySegment user_data, MemorySegment frame) throws Throwable;
+
+    // 辅助方法：接收 MK_MEDIA_SOURCE 类型
+    static IMKFrameOutCallBack of(AdapterFunction adapter) {
+        return (user_data, frame) -> adapter.accept(user_data, MK_FRAME.of(frame));
+    }
+
+    @FunctionalInterface
+    interface AdapterFunction {
+        void accept(MemorySegment user_data, MK_FRAME frame) throws Throwable;
+    }
 }

@@ -4,7 +4,7 @@ import java.lang.foreign.MemorySegment;
 /**
  * 回调user_data回调函数
  */
-public interface IMKFreeUserDataCallBack extends BaseCallback{
+public interface IMKFreeUserDataCallBack extends BaseCallBack{
     /**
      * 回调user_data回调函数
      */

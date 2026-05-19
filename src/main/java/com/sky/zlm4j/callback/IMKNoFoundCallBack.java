@@ -1,5 +1,9 @@
 package com.sky.zlm4j.callback;
 
+import com.sky.zlm4j.structure.MK_MEDIA_INFO;
+import com.sky.zlm4j.structure.MK_MPEG_MUXER;
+import com.sky.zlm4j.structure.MK_SOCK_INFO;
+
 import java.lang.foreign.MemorySegment;
 
 /**
@@ -18,4 +22,18 @@ public interface IMKNoFoundCallBack  {
      * 0 等待流注册
      */
      int invoke(MemorySegment url_info, MemorySegment sender);
+
+
+    static IMKNoFoundCallBack of(AdapterFunction adapter) {
+        return (url_info, sender) ->
+                adapter.accept(MK_MEDIA_INFO.of(url_info), MK_SOCK_INFO.of(sender));
+    }
+
+    @FunctionalInterface
+    interface AdapterFunction {
+        int accept(MK_MEDIA_INFO url_info, MK_SOCK_INFO sender) ;
+    }
+
+
+
 }

@@ -3,7 +3,7 @@ package com.sky.zlm4j.callback;
 
 import java.lang.foreign.MemorySegment;
 
-public interface IMKPsDecoderStreamCallBack extends BaseCallback{
+public interface IMKPsDecoderStreamCallBack extends BaseCallBack{
 
     /**
      * ps流回调可选

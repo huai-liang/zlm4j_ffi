@@ -6,7 +6,7 @@ import java.lang.invoke.MethodHandle;
 
 import static com.sky.zlm4j.callback.CallbackType.*;
 import static com.sky.zlm4j.core.ZLMediaKit.LINKER;
-public interface BaseCallback {
+public interface BaseCallBack {
 
     /**
      * 根据接口类获取枚举值 - 使用 switch 表达式

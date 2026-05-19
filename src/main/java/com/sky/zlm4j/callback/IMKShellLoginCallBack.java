@@ -1,7 +1,12 @@
 package com.sky.zlm4j.callback;
 
 
+import com.sky.zlm4j.structure.MK_AUTH_INVOKER;
+import com.sky.zlm4j.structure.MK_SOCK_INFO;
+
 import java.lang.foreign.MemorySegment;
+
+import static com.sky.zlm4j.Util.Util.readCString;
 
 /**
  * shell登录鉴权
@@ -13,5 +18,19 @@ public interface IMKShellLoginCallBack  {
     /**
      * shell登录鉴权
      */
-     void invokeExact(String user_name, String passwd, MemorySegment invoker, MemorySegment sender);
+     void invokeExact(MemorySegment user_name, MemorySegment passwd, MemorySegment invoker, MemorySegment sender);
+
+
+    static IMKShellLoginCallBack of(AdapterFunction adapter) {
+        return ( user_name,passwd,invoker,sender) ->
+                adapter.accept(readCString(user_name),readCString(passwd),MK_AUTH_INVOKER.of(invoker),MK_SOCK_INFO.of(sender));
+    }
+
+    @FunctionalInterface
+    interface AdapterFunction {
+        void accept(String user_name, String passwd, MK_AUTH_INVOKER invoker, MK_SOCK_INFO sender) ;
+    }
+
+
+
 }

@@ -1,7 +1,7 @@
 //package com.sky.zlm4j;
 //
 //
-//import com.sky.zlm4j.callback.BaseCallback;
+//import com.sky.zlm4j.callback.BaseCallBack;
 //import com.sky.zlm4j.callback.adapter.AdapterStreamChangeCallback;
 //import com.sky.zlm4j.structure.MK_MEDIA_SOURCE;
 //
@@ -12,7 +12,7 @@
 //
 //    public static void main(String[] args) throws Exception {
 //        // 测试1：正常的适配器（您的代码）
-//        BaseCallback callback1 = new AdapterStreamChangeCallback() {
+//        BaseCallBack callback1 = new AdapterStreamChangeCallback() {
 //            @Override
 //            public void onStreamChange(int regist, MK_MEDIA_SOURCE sender) {
 //            }

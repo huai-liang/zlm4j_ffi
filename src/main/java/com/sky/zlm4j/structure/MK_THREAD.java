@@ -1,7 +1,9 @@
 package com.sky.zlm4j.structure;
 
-import com.sky.zlm4j.callback.IMKAsyncCallback;
-import com.sky.zlm4j.callback.IMKTimerCallback;
+
+
+import com.sky.zlm4j.callback.IMKAsyncCallBack;
+import com.sky.zlm4j.callback.IMKTimerCallBack;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
@@ -72,7 +74,7 @@ public class MK_THREAD  extends  Struct<MK_THREAD>{
      * @param cb 回调函数
      * @param userData 用户数据指针
      */
-    public void mk_async_do(IMKAsyncCallback cb, MemorySegment userData) throws Throwable {
+    public void mk_async_do(IMKAsyncCallBack cb, MemorySegment userData) throws Throwable {
         mk_async_do.invokeExact(MemorySegment.ofAddress(ptr), cb.toUpcall(SHARED_ARENA), userData);
     }
 
@@ -82,7 +84,7 @@ public class MK_THREAD  extends  Struct<MK_THREAD>{
      * @param cb 回调函数
      * @param userData 用户数据指针
      */
-    public void mk_async_do_delay(long ms, IMKAsyncCallback cb, MemorySegment userData) throws Throwable {
+    public void mk_async_do_delay(long ms, IMKAsyncCallBack cb, MemorySegment userData) throws Throwable {
         mk_async_do_delay.invokeExact(MemorySegment.ofAddress(ptr), ms, cb.toUpcall(SHARED_ARENA), userData);
     }
 
@@ -91,7 +93,7 @@ public class MK_THREAD  extends  Struct<MK_THREAD>{
      * @param cb 回调函数
      * @param userData 用户数据指针
      */
-    public void mk_sync_do(IMKAsyncCallback cb, MemorySegment userData) throws Throwable {
+    public void mk_sync_do(IMKAsyncCallBack cb, MemorySegment userData) throws Throwable {
         mk_sync_do.invokeExact(MemorySegment.ofAddress(ptr), cb.toUpcall(SHARED_ARENA), userData);
     }
 
@@ -104,7 +106,7 @@ public class MK_THREAD  extends  Struct<MK_THREAD>{
      * @param userData 用户数据指针
      * @return 定时器对象
      */
-    public MK_TIMER createTimer(long delayMs, IMKTimerCallback cb, MemorySegment userData) throws Throwable {
+    public MK_TIMER createTimer(long delayMs, IMKTimerCallBack cb, MemorySegment userData) throws Throwable {
         MemorySegment result = (MemorySegment) mk_timer_create.invokeExact(
                 MemorySegment.ofAddress(ptr), delayMs, cb.toUpcall(SHARED_ARENA), userData);
         return MK_TIMER.of(result);

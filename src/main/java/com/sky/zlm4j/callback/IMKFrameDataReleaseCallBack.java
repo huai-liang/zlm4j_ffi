@@ -9,7 +9,7 @@ import java.lang.foreign.MemorySegment;
  * @author lidaofu
  * @since 2023/12/12
  **/
-public interface IMKFrameDataRelease extends BaseCallback {
+public interface IMKFrameDataReleaseCallBack extends BaseCallBack {
 
     /**
      * 用户自定义free回调函数

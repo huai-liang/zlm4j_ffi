@@ -1,6 +1,8 @@
 package com.sky.zlm4j.structure;
 
-import com.sky.zlm4j.callback.IMKBufferFreeCallback;
+
+
+import com.sky.zlm4j.callback.IMKBufferFreeCallBack;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
@@ -38,7 +40,7 @@ public class MK_BUFFER extends  Struct<MK_BUFFER> {
      * @param freeCb 释放回调
      * @param userData 用户数据
      */
-    public static MK_BUFFER fromPointer(MemorySegment data, long len, IMKBufferFreeCallback freeCb, MemorySegment userData) throws Throwable {
+    public static MK_BUFFER fromPointer(MemorySegment data, long len, IMKBufferFreeCallBack freeCb, MemorySegment userData) throws Throwable {
         MemorySegment result = (MemorySegment) mk_buffer_from_char.invokeExact(data, len, freeCb.toUpcall(SHARED_ARENA), userData);
         return of(result);
     }

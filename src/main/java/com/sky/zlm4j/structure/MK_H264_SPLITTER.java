@@ -1,7 +1,8 @@
 package com.sky.zlm4j.structure;
 
 import com.sky.zlm4j.callback.IMKFreeUserDataCallBack;
-import com.sky.zlm4j.callback.IMKH264SplitterFrameCallback;
+import com.sky.zlm4j.callback.IMKH264SplitterFrameCallBack;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
@@ -32,7 +33,7 @@ public class MK_H264_SPLITTER  extends  Struct<MK_H264_SPLITTER>{
      * @param isH265 是否是H265（true: H265, false: H264）
      * @return 分帧器对象
      */
-    public static MK_H264_SPLITTER create(IMKH264SplitterFrameCallback cb, MemorySegment userData, int isH265) throws Throwable {
+    public static MK_H264_SPLITTER create(IMKH264SplitterFrameCallBack cb, MemorySegment userData, int isH265) throws Throwable {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
         MemorySegment result = (MemorySegment) mk_h264_splitter_create.invokeExact(cbSegment, userData, isH265);
         return of(result);
@@ -46,7 +47,7 @@ public class MK_H264_SPLITTER  extends  Struct<MK_H264_SPLITTER>{
      * @param isH265 是否是H265
      * @return 分帧器对象
      */
-    public static MK_H264_SPLITTER create2(IMKH264SplitterFrameCallback cb, MemorySegment userData,
+    public static MK_H264_SPLITTER create2(IMKH264SplitterFrameCallBack cb, MemorySegment userData,
                                            IMKFreeUserDataCallBack  userDataFree, int isH265) throws Throwable {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
         MemorySegment freeSegment = userDataFree != null ? userDataFree.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
@@ -57,14 +58,14 @@ public class MK_H264_SPLITTER  extends  Struct<MK_H264_SPLITTER>{
     /**
      * 创建H264分帧器（便捷方法）
      */
-    public static MK_H264_SPLITTER createH264(IMKH264SplitterFrameCallback cb, MemorySegment userData) throws Throwable {
+    public static MK_H264_SPLITTER createH264(IMKH264SplitterFrameCallBack cb, MemorySegment userData) throws Throwable {
         return create(cb, userData, 0);
     }
 
     /**
      * 创建H265分帧器（便捷方法）
      */
-    public static MK_H264_SPLITTER createH265(IMKH264SplitterFrameCallback cb, MemorySegment userData) throws Throwable {
+    public static MK_H264_SPLITTER createH265(IMKH264SplitterFrameCallBack cb, MemorySegment userData) throws Throwable {
         return create(cb, userData, 1);
     }
 

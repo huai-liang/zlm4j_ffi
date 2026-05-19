@@ -1,12 +1,16 @@
 package com.sky.zlm4j.callback;
 
 
+import com.sky.zlm4j.structure.MK_MPEG_MUXER;
+import com.sky.zlm4j.structure.MK_PARSER;
+import com.sky.zlm4j.structure.MK_SOCK_INFO;
+
 import java.lang.foreign.MemorySegment;
 
 /**
  * 打包器输出回调函数
  */
-public interface IMKMpegMuxerFrameCallBack  extends BaseCallback {
+public interface IMKMpegMuxerFrameCallBack  extends BaseCallBack {
     /**
      * mpeg-ps/ts 打包器输出回调函数
      *
@@ -18,4 +22,20 @@ public interface IMKMpegMuxerFrameCallBack  extends BaseCallback {
      * @param key_pos   是否关键帧
      */
      void invoke(MemorySegment user_data, MemorySegment muxer, MemorySegment frame, long size, long timestamp, int key_pos);
+
+
+    static IMKMpegMuxerFrameCallBack of(AdapterFunction adapter) {
+        return (user_data, muxer,frame,size,timestamp,key_pos) ->
+                adapter.accept(user_data,MK_MPEG_MUXER.of(muxer),frame,size,timestamp,key_pos);
+    }
+
+    @FunctionalInterface
+    interface AdapterFunction {
+        void accept(MemorySegment user_data, MK_MPEG_MUXER muxer, MemorySegment frame, long size, long timestamp, int key_pos) ;
+    }
+
+
+
+
+
 }

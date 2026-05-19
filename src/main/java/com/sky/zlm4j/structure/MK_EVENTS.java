@@ -80,12 +80,12 @@ public class MK_EVENTS  {
     public IMKFlowReportCallBack on_mk_flow_report;
     public IMKLogCallBack on_mk_log;
     public IMKSendRtpStopCallBack on_mk_media_send_rtp_stop;
-    public IMKRtcSctpConnecting on_mk_rtc_sctp_connecting;
-    public IMKRtcSctpConnected on_mk_rtc_sctp_connected;
-    public IMKRtcSctpFailed on_mk_rtc_sctp_failed;
-    public IMKRtcSctpClosed on_mk_rtc_sctp_closed;
-    public IMKRtcSctpSend on_mk_rtc_sctp_send;
-    public IMKRtcSctpReceived on_mk_rtc_sctp_received;
+    public IMKRtcSctpConnectingCallBack on_mk_rtc_sctp_connecting;
+    public IMKRtcSctpConnectedCallBack on_mk_rtc_sctp_connected;
+    public IMKRtcSctpFailedCallBack on_mk_rtc_sctp_failed;
+    public IMKRtcSctpClosedCallBack on_mk_rtc_sctp_closed;
+    public IMKRtcSctpSendCallBack on_mk_rtc_sctp_send;
+    public IMKRtcSctpReceivedCallBack on_mk_rtc_sctp_received;
 
     public MK_EVENTS() {
         this.arena = Arena.ofShared();

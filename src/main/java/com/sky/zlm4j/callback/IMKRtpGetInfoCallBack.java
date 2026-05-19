@@ -1,6 +1,11 @@
 package com.sky.zlm4j.callback;
 
 
+import com.sky.zlm4j.structure.MK_RTC_TRANSPORT;
+
+import java.lang.foreign.MemorySegment;
+
+import static com.sky.zlm4j.Util.Util.readCString;
 
 public interface IMKRtpGetInfoCallBack  {
 
@@ -14,5 +19,19 @@ public interface IMKRtpGetInfoCallBack  {
      * @param local_port 本地端口
      * @param identifier 身份信息
      */
-     void invokeExact(int exist, String peer_ip, short peer_port, String local_ip, short local_port, String identifier);
+     void invokeExact(int exist, MemorySegment peer_ip, short peer_port, MemorySegment local_ip, short local_port, MemorySegment identifier);
+
+
+
+    static IMKRtpGetInfoCallBack of(AdapterFunction adapter) {
+        return (exist,peer_ip,peer_port,local_ip,local_port,identifier) ->
+                adapter.accept(exist,readCString(peer_ip),peer_port,readCString(local_ip),local_port,readCString(identifier));
+    }
+
+    @FunctionalInterface
+    interface AdapterFunction {
+        void accept(int exist, String peer_ip, short peer_port, String local_ip, short local_port, String identifier) ;
+    }
+
+
 }

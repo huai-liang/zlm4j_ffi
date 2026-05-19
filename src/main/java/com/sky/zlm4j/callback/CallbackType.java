@@ -14,7 +14,7 @@ public enum CallbackType {
         CLOSE_EVENT(IMKCloseEventCallBack.class, void.class, MemorySegment.class),
         FLOW_REPORT(IMKFlowReportCallBack.class, void.class,
                 MemorySegment.class, long.class, long.class, int.class, MemorySegment.class),
-        FRAME_DATA_RELEASE(IMKFrameDataRelease.class, void.class,
+        FRAME_DATA_RELEASE(IMKFrameDataReleaseCallBack.class, void.class,
                 MemorySegment.class, MemorySegment.class),
         FRAME_MERGER(IMKFrameMergerCallBack.class, void.class,
                 MemorySegment.class, long.class, long.class, MemorySegment.class, int.class),
@@ -23,7 +23,7 @@ public enum CallbackType {
         FREE_USER_DATA(IMKFreeUserDataCallBack.class, void.class, MemorySegment.class),
         GET_STATISTIC(IMKGetStatisticCallBack.class, void.class,
                 MemorySegment.class, MemorySegment.class),
-        H264_SPLITTER(IMKH264SplitterFrame.class, void.class,
+        H264_SPLITTER(IMKH264SplitterFrameCallBack.class, void.class,
                 MemorySegment.class, MemorySegment.class, MemorySegment.class, int.class),
         HTTP_ACCESS(IMKHttpAccessCallBack.class, void.class,
                 MemorySegment.class, String.class, int.class, MemorySegment.class, MemorySegment.class),
@@ -59,13 +59,13 @@ public enum CallbackType {
                 MemorySegment.class, int.class, String.class),
         RECORD_MP4(IMKRecordMp4CallBack.class, void.class, MemorySegment.class),
         RECORD_TS(IMKRecordTsCallBack.class, void.class, MemorySegment.class),
-        RTC_SCTP_CLOSED(IMKRtcSctpClosed.class, void.class, MemorySegment.class),
-        RTC_SCTP_CONNECTED(IMKRtcSctpConnected.class, void.class, MemorySegment.class),
-        RTC_SCTP_CONNECTING(IMKRtcSctpConnecting.class, void.class, MemorySegment.class),
-        RTC_SCTP_FAILED(IMKRtcSctpFailed.class, void.class, MemorySegment.class),
-        RTC_SCTP_RECEIVED(IMKRtcSctpReceived.class, void.class,
+        RTC_SCTP_CLOSED(IMKRtcSctpClosedCallBack.class, void.class, MemorySegment.class),
+        RTC_SCTP_CONNECTED(IMKRtcSctpConnectedCallBack.class, void.class, MemorySegment.class),
+        RTC_SCTP_CONNECTING(IMKRtcSctpConnectingCallBack.class, void.class, MemorySegment.class),
+        RTC_SCTP_FAILED(IMKRtcSctpFailedCallBack.class, void.class, MemorySegment.class),
+        RTC_SCTP_RECEIVED(IMKRtcSctpReceivedCallBack.class, void.class,
                 MemorySegment.class, short.class, int.class, byte.class, long.class),
-        RTC_SCTP_SEND(IMKRtcSctpSend.class, void.class,
+        RTC_SCTP_SEND(IMKRtcSctpSendCallBack.class, void.class,
                 MemorySegment.class, byte.class, long.class),
         RTP_GET_INFO(IMKRtpGetInfoCallBack.class, void.class,
                 int.class, String.class, short.class, String.class, short.class, String.class),
@@ -151,7 +151,7 @@ public enum CallbackType {
          * 获取绑定特定实例后的 MethodHandle
          * 使用 MethodHandle.bindTo 快速绑定
          */
-        MethodHandle bindTo(BaseCallback instance) {
+        MethodHandle bindTo(BaseCallBack instance) {
             return rawMethodHandle.bindTo(instance);
         }
 

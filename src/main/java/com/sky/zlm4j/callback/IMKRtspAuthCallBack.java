@@ -1,7 +1,13 @@
 package com.sky.zlm4j.callback;
 
 
+import com.sky.zlm4j.structure.MK_MEDIA_INFO;
+import com.sky.zlm4j.structure.MK_RTSP_AUTH_INVOKER;
+import com.sky.zlm4j.structure.MK_SOCK_INFO;
+
 import java.lang.foreign.MemorySegment;
+
+import static com.sky.zlm4j.Util.Util.readCString;
 
 /**
  * 请求认证用户密码事件，user_name为用户名，must_no_encrypt如果为true，则必须提供明文密码(因为此时是base64认证方式),否则会导致认证失败
@@ -18,5 +24,19 @@ public interface IMKRtspAuthCallBack {
      * @param invoker         执行invoker返回rtsp专属认证的密码
      * @param sender          rtsp客户端信息
      */
-     void invokeExact(MemorySegment url_info, String realm, String user_name, int must_no_encrypt, MemorySegment invoker, MemorySegment sender);
+     void invokeExact(MemorySegment url_info, MemorySegment realm, MemorySegment user_name, int must_no_encrypt, MemorySegment invoker, MemorySegment sender);
+
+
+
+    static IMKRtspAuthCallBack of(AdapterFunction adapter) {
+        return ( url_info,realm,user_name,must_no_encrypt,invoker,sender) ->
+                adapter.accept(MK_MEDIA_INFO.of(url_info),readCString(realm),readCString(user_name),must_no_encrypt,MK_RTSP_AUTH_INVOKER.of(invoker),MK_SOCK_INFO.of(sender));
+    }
+
+    @FunctionalInterface
+    interface AdapterFunction {
+        void accept(MK_MEDIA_INFO url_info, String realm, String user_name, int must_no_encrypt, MK_RTSP_AUTH_INVOKER invoker, MK_SOCK_INFO sender) ;
+    }
+
+
 }

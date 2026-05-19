@@ -1,6 +1,11 @@
 package com.sky.zlm4j.callback;
 
 
+import com.sky.zlm4j.structure.MK_AUTH_INVOKER;
+import com.sky.zlm4j.structure.MK_FRAME;
+import com.sky.zlm4j.structure.MK_MEDIA_INFO;
+import com.sky.zlm4j.structure.MK_SOCK_INFO;
+
 import java.lang.foreign.MemorySegment;
 
 /**
@@ -19,4 +24,20 @@ public interface IMKPlayCallBack {
      * @see mk_auth_invoker_do
      */
      void invoke(MemorySegment url_info, MemorySegment invoker, MemorySegment sender);
+
+
+
+    static IMKPlayCallBack of(AdapterFunction adapter) {
+        return ( url_info,invoker,sender) ->
+                adapter.accept(MK_MEDIA_INFO.of(url_info),MK_AUTH_INVOKER.of(invoker) ,MK_SOCK_INFO.of(sender));
+    }
+
+    @FunctionalInterface
+    interface AdapterFunction {
+        void accept(MK_MEDIA_INFO url_info, MK_AUTH_INVOKER invoker, MK_SOCK_INFO sender) ;
+    }
+
+
+
+
 }

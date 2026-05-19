@@ -1,6 +1,8 @@
 package com.sky.zlm4j.callback;
 
 
+import com.sky.zlm4j.structure.MK_MEDIA_SOURCE;
+
 import java.lang.foreign.MemorySegment;
 
 /**
@@ -15,4 +17,16 @@ public interface IMKSourceRegisterEventCallBack {
      * @param regist    1为注册事件，0为注销事件
      */
      void invokeExact(MemorySegment user_data, MemorySegment sender, int regist);
+
+    static IMKSourceRegisterEventCallBack of(AdapterFunction adapter) {
+        return ( user_data,sender,regist) ->
+                adapter.accept(user_data,MK_MEDIA_SOURCE.of(sender),regist);
+    }
+
+    @FunctionalInterface
+    interface AdapterFunction {
+        void accept(MemorySegment user_data, MK_MEDIA_SOURCE sender, int regist) ;
+    }
+
+
 }
