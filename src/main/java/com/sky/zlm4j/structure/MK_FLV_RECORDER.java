@@ -1,5 +1,7 @@
 package com.sky.zlm4j.structure;
 
+import com.sky.zlm4j.core.ZLMediaKit;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
@@ -24,16 +26,25 @@ public class MK_FLV_RECORDER extends  Struct<MK_FLV_RECORDER> {
      * 创建FLV录制器
      * @return FLV录制器对象
      */
-    public static MK_FLV_RECORDER create() throws Throwable {
-        MemorySegment result = (MemorySegment) mk_flv_recorder_create.invokeExact();
+    public static MK_FLV_RECORDER mk_flv_recorder_create()  {
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) mk_flv_recorder_create.invokeExact();
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return of(result);
     }
 
     /**
      * 释放FLV录制器
      */
-    public void release() throws Throwable {
-        mk_flv_recorder_release.invokeExact(MemorySegment.ofAddress(ptr));
+    public void mk_flv_recorder_release()  {
+        try {
+            mk_flv_recorder_release.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     // ==================== 录制控制 ====================
@@ -46,28 +57,22 @@ public class MK_FLV_RECORDER extends  Struct<MK_FLV_RECORDER> {
      * @param filePath 文件存放地址
      * @return 0:开始成功，-1:失败（打开文件失败或该RtmpMediaSource不存在）
      */
-    public int start(String vhost, String app, String stream, String filePath) throws Throwable {
+    public int mk_flv_recorder_start(String vhost, String app, String stream, String filePath)  {
         MemorySegment vhostSegment = vhost != null ? SHARED_ARENA.allocateFrom(vhost) : MemorySegment.NULL;
         MemorySegment appSegment = app != null ? SHARED_ARENA.allocateFrom(app) : MemorySegment.NULL;
         MemorySegment streamSegment = stream != null ? SHARED_ARENA.allocateFrom(stream) : MemorySegment.NULL;
         MemorySegment filePathSegment = filePath != null ? SHARED_ARENA.allocateFrom(filePath) : MemorySegment.NULL;
 
-        return (int) mk_flv_recorder_start.invokeExact(
-                MemorySegment.ofAddress(ptr), vhostSegment, appSegment, streamSegment, filePathSegment);
+        try {
+            return (int) mk_flv_recorder_start.invokeExact(
+                    MemorySegment.ofAddress(ptr), vhostSegment, appSegment, streamSegment, filePathSegment);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
-    /**
-     * 开始录制FLV（使用默认vhost）
-     * @param app 绑定的RtmpMediaSource的app名
-     * @param stream 绑定的RtmpMediaSource的stream名
-     * @param filePath 文件存放地址
-     * @return 0:开始成功，-1:失败
-     */
-    public int start(String app, String stream, String filePath) throws Throwable {
-        return start("__defaultVhost__", app, stream, filePath);
-    }
 
-    // ==================== 便捷方法 ====================
+
 
     /**
      * 检查是否有效

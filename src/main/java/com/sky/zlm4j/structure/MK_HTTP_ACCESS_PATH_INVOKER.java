@@ -1,9 +1,12 @@
 package com.sky.zlm4j.structure;
 
 
+import com.sky.zlm4j.core.ZLMediaKit;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
+import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
 /**
@@ -32,11 +35,15 @@ public class MK_HTTP_ACCESS_PATH_INVOKER extends  Struct<MK_HTTP_ACCESS_PATH_INV
      * @param accessPath 允许或禁止访问的根目录，可以为null
      * @param cookieLifeSecond 鉴权cookie有效期（秒）
      */
-    public void doAuth(String errMsg, String accessPath, int cookieLifeSecond) throws Throwable {
-        MemorySegment errMsgSegment = errMsg != null ? SHARED_ARENA.allocateFrom(errMsg) : MemorySegment.NULL;
-        MemorySegment accessPathSegment = accessPath != null ? SHARED_ARENA.allocateFrom(accessPath) : MemorySegment.NULL;
-        mk_http_access_path_invoker_do.invokeExact(
-                MemorySegment.ofAddress(ptr), errMsgSegment, accessPathSegment, cookieLifeSecond);
+    public void doAuth(String errMsg, String accessPath, int cookieLifeSecond)  {
+        MemorySegment errMsgSegment = writeCString(SHARED_ARENA,errMsg) ;
+        MemorySegment accessPathSegment = writeCString(SHARED_ARENA,accessPath);
+        try {
+            mk_http_access_path_invoker_do.invokeExact(
+                    MemorySegment.ofAddress(ptr), errMsgSegment, accessPathSegment, cookieLifeSecond);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -44,7 +51,7 @@ public class MK_HTTP_ACCESS_PATH_INVOKER extends  Struct<MK_HTTP_ACCESS_PATH_INV
      * @param accessPath 允许访问的根目录
      * @param cookieLifeSecond 鉴权cookie有效期（秒）
      */
-    public void allow(String accessPath, int cookieLifeSecond) throws Throwable {
+    public void allow(String accessPath, int cookieLifeSecond)  {
         doAuth(null, accessPath, cookieLifeSecond);
     }
 
@@ -52,14 +59,14 @@ public class MK_HTTP_ACCESS_PATH_INVOKER extends  Struct<MK_HTTP_ACCESS_PATH_INV
      * 鉴权成功（允许访问，使用默认根目录）
      * @param cookieLifeSecond 鉴权cookie有效期（秒）
      */
-    public void allow(int cookieLifeSecond) throws Throwable {
+    public void allow(int cookieLifeSecond)  {
         doAuth(null, null, cookieLifeSecond);
     }
 
     /**
      * 鉴权成功（允许访问，永久有效）
      */
-    public void allow() throws Throwable {
+    public void allow()  {
         doAuth(null, null, 0);
     }
 
@@ -67,14 +74,14 @@ public class MK_HTTP_ACCESS_PATH_INVOKER extends  Struct<MK_HTTP_ACCESS_PATH_INV
      * 鉴权失败（禁止访问）
      * @param errMsg 错误提示信息
      */
-    public void deny(String errMsg) throws Throwable {
+    public void deny(String errMsg)  {
         doAuth(errMsg, null, 0);
     }
 
     /**
      * 鉴权失败（禁止访问，使用默认错误提示）
      */
-    public void deny() throws Throwable {
+    public void deny()  {
         deny("Access denied");
     }
 
@@ -83,7 +90,7 @@ public class MK_HTTP_ACCESS_PATH_INVOKER extends  Struct<MK_HTTP_ACCESS_PATH_INV
      * @param newAccessPath 新的访问路径
      * @param cookieLifeSecond cookie有效期
      */
-    public void redirect(String newAccessPath, int cookieLifeSecond) throws Throwable {
+    public void redirect(String newAccessPath, int cookieLifeSecond)  {
         doAuth(null, newAccessPath, cookieLifeSecond);
     }
 
@@ -95,16 +102,25 @@ public class MK_HTTP_ACCESS_PATH_INVOKER extends  Struct<MK_HTTP_ACCESS_PATH_INV
      * 如果是同步执行，则没必要克隆对象
      * @return 克隆后的对象
      */
-    public MK_HTTP_ACCESS_PATH_INVOKER mk_http_access_path_invoker_clone() throws Throwable {
-        MemorySegment result = (MemorySegment) mk_http_access_path_invoker_clone.invokeExact(MemorySegment.ofAddress(ptr));
+    public MK_HTTP_ACCESS_PATH_INVOKER mk_http_access_path_invoker_clone()  {
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_http_access_path_invoker_clone.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return of(result);
     }
 
     /**
      * 销毁堆上的克隆对象
      */
-    public void mk_http_access_path_invoker_clone_release() throws Throwable {
-        mk_http_access_path_invoker_clone_release.invokeExact(MemorySegment.ofAddress(ptr));
+    public void mk_http_access_path_invoker_clone_release()  {
+        try {
+            mk_http_access_path_invoker_clone_release.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     // ==================== 便捷方法 ====================

@@ -20,7 +20,11 @@ public class MK_TIMER extends  Struct<MK_TIMER>{
     /**
      * 销毁和取消定时器
      */
-    public void release() throws Throwable {
-        mk_timer_release.invokeExact(MemorySegment.ofAddress(ptr));
+    public void mk_timer_release()  {
+        try {
+            mk_timer_release.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 }

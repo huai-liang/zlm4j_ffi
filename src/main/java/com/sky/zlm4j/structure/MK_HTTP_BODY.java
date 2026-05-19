@@ -2,10 +2,13 @@ package com.sky.zlm4j.structure;
 
 
 
+import com.sky.zlm4j.core.ZLMediaKit;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 
+import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
 /**
@@ -32,10 +35,15 @@ public class MK_HTTP_BODY extends  Struct<MK_HTTP_BODY>{
      * @param str 字符串内容
      * @return HttpBody 对象
      */
-    public static MK_HTTP_BODY fromString(String str) throws Throwable {
-        MemorySegment strSegment = str != null ? SHARED_ARENA.allocateFrom(str) : MemorySegment.NULL;
+    public static MK_HTTP_BODY mk_http_body_from_string(String str)  {
+        MemorySegment strSegment = writeCString(SHARED_ARENA,str);
         long len = str != null ? str.length() : 0;
-        MemorySegment result = (MemorySegment) mk_http_body_from_string.invokeExact(strSegment, len);
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_http_body_from_string.invokeExact(strSegment, len);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return of(result);
     }
 
@@ -45,9 +53,14 @@ public class MK_HTTP_BODY extends  Struct<MK_HTTP_BODY>{
      * @param len 字符串长度（为0时使用strlen）
      * @return HttpBody 对象
      */
-    public static MK_HTTP_BODY fromString(String str, long len) throws Throwable {
-        MemorySegment strSegment = str != null ? SHARED_ARENA.allocateFrom(str) : MemorySegment.NULL;
-        MemorySegment result = (MemorySegment) mk_http_body_from_string.invokeExact(strSegment, len);
+    public static MK_HTTP_BODY mk_http_body_from_string(String str, long len)  {
+        MemorySegment strSegment = writeCString(SHARED_ARENA,str);
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_http_body_from_string.invokeExact(strSegment, len);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return of(result);
     }
 
@@ -56,8 +69,13 @@ public class MK_HTTP_BODY extends  Struct<MK_HTTP_BODY>{
      * @param buffer MK_BUFFER 对象
      * @return HttpBody 对象
      */
-    public static MK_HTTP_BODY fromBuffer(MK_BUFFER buffer) throws Throwable {
-        MemorySegment result = (MemorySegment) mk_http_body_from_buffer.invokeExact(buffer.getPointer());
+    public static MK_HTTP_BODY mk_http_body_from_buffer(MK_BUFFER buffer)  {
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_http_body_from_buffer.invokeExact(buffer.getPointer());
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return of(result);
     }
 
@@ -66,9 +84,14 @@ public class MK_HTTP_BODY extends  Struct<MK_HTTP_BODY>{
      * @param filePath 文件完整路径
      * @return HttpBody 对象
      */
-    public static MK_HTTP_BODY fromFile(String filePath) throws Throwable {
-        MemorySegment filePathSegment = filePath != null ? SHARED_ARENA.allocateFrom(filePath) : MemorySegment.NULL;
-        MemorySegment result = (MemorySegment) mk_http_body_from_file.invokeExact(filePathSegment);
+    public static MK_HTTP_BODY mk_http_body_from_file(String filePath)  {
+        MemorySegment filePathSegment = writeCString(SHARED_ARENA,filePath);
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) mk_http_body_from_file.invokeExact(filePathSegment);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return of(result);
     }
 
@@ -78,11 +101,16 @@ public class MK_HTTP_BODY extends  Struct<MK_HTTP_BODY>{
      * @param filePath 文件完整路径
      * @return HttpBody 对象
      */
-    public static MK_HTTP_BODY fromMultiForm(String[] keyVal, String filePath) throws Throwable {
+    public static MK_HTTP_BODY mk_http_body_from_multi_form(String[] keyVal, String filePath)  {
         // 构建 C 风格的字符串数组（以 NULL 结尾）
         MemorySegment keyValSegment = buildStringArray(keyVal, SHARED_ARENA);
-        MemorySegment filePathSegment = filePath != null ? SHARED_ARENA.allocateFrom(filePath) : MemorySegment.NULL;
-        MemorySegment result = (MemorySegment) mk_http_body_from_multi_form.invokeExact(keyValSegment, filePathSegment);
+        MemorySegment filePathSegment = writeCString(SHARED_ARENA,filePath);
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_http_body_from_multi_form.invokeExact(keyValSegment, filePathSegment);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return of(result);
     }
 
@@ -91,7 +119,7 @@ public class MK_HTTP_BODY extends  Struct<MK_HTTP_BODY>{
      * @param params 参数键值对
      * @return HttpBody 对象
      */
-    public static MK_HTTP_BODY fromFormData(java.util.Map<String, String> params) throws Throwable {
+    public static MK_HTTP_BODY fromFormData(java.util.Map<String, String> params)  {
         // 构建 key-value 数组
         String[] keyVal = new String[params.size() * 2 + 1];
         int i = 0;
@@ -100,7 +128,7 @@ public class MK_HTTP_BODY extends  Struct<MK_HTTP_BODY>{
             keyVal[i++] = entry.getValue();
         }
         keyVal[i] = null; // NULL 结尾
-        return fromMultiForm(keyVal, null);
+        return mk_http_body_from_multi_form(keyVal, null);
     }
 
     /**
@@ -109,7 +137,7 @@ public class MK_HTTP_BODY extends  Struct<MK_HTTP_BODY>{
      * @param filePath 文件路径
      * @return HttpBody 对象
      */
-    public static MK_HTTP_BODY fromFileUpload(java.util.Map<String, String> params, String filePath) throws Throwable {
+    public static MK_HTTP_BODY fromFileUpload(java.util.Map<String, String> params, String filePath)  {
         String[] keyVal = new String[params.size() * 2 + 1];
         int i = 0;
         for (java.util.Map.Entry<String, String> entry : params.entrySet()) {
@@ -117,7 +145,7 @@ public class MK_HTTP_BODY extends  Struct<MK_HTTP_BODY>{
             keyVal[i++] = entry.getValue();
         }
         keyVal[i] = null;
-        return fromMultiForm(keyVal, filePath);
+        return mk_http_body_from_multi_form(keyVal, filePath);
     }
 
     // ==================== 销毁 ====================
@@ -125,8 +153,12 @@ public class MK_HTTP_BODY extends  Struct<MK_HTTP_BODY>{
     /**
      * 销毁 HttpBody 对象
      */
-    public void release() throws Throwable {
-        mk_http_body_release.invokeExact(MemorySegment.ofAddress(ptr));
+    public void mk_http_body_release()  {
+        try {
+            mk_http_body_release.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     // ==================== 便捷方法 ====================

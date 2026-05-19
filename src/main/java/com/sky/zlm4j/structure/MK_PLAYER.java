@@ -49,14 +49,15 @@ public final class MK_PLAYER extends  Struct<MK_PLAYER> {
      * @return 当前播放器实例，支持链式调用
      * @throws IllegalStateException 如果播放器已关闭或操作失败
      */
-    public MK_PLAYER setOption(String key, String value) {
-        try (Arena tempArena = Arena.ofConfined()) {
+    public MK_PLAYER mk_player_set_option(String key, String value) {
+        try {
             mk_player_set_option.invokeExact(MemorySegment.ofAddress(ptr),
-                    writeCString(tempArena, key),
-                    writeCString(tempArena, value));
-        } catch (Throwable e) {
-            throw new IllegalStateException("Failed to set player option: " + key, e);
+                    writeCString(SHARED_ARENA, key),
+                    writeCString(SHARED_ARENA, value));
+        } catch (Throwable ex) {
+            throw new RuntimeException(ex);
         }
+
         return this;
     }
 
@@ -66,7 +67,7 @@ public final class MK_PLAYER extends  Struct<MK_PLAYER> {
      * @param url 媒体流地址
      * @throws IllegalStateException 如果播放器已关闭或播放失败
      */
-    public void play(String url) {
+    public void mk_player_play(String url) {
         try (Arena tempArena = Arena.ofConfined()) {
             mk_player_play.invokeExact(MemorySegment.ofAddress(ptr), writeCString(tempArena, url));
         } catch (Throwable e) {
@@ -80,7 +81,7 @@ public final class MK_PLAYER extends  Struct<MK_PLAYER> {
      * @param pause true 暂停，false 恢复
      * @throws IllegalStateException 如果播放器已关闭或操作失败
      */
-    public void setPaused(boolean pause) {
+    public void mk_player_pause(boolean pause) {
         try {
             mk_player_pause.invokeExact(MemorySegment.ofAddress(ptr), pause ? 1 : 0);
         } catch (Throwable e) {
@@ -95,8 +96,12 @@ public final class MK_PLAYER extends  Struct<MK_PLAYER> {
      * @throws IllegalArgumentException 如果 speed 无效
      * @throws IllegalStateException    如果播放器已关闭或操作失败
      */
-    public void setSpeed(float speed) throws Throwable {
-          mk_player_speed.invokeExact(MemorySegment.ofAddress(ptr), speed);
+    public void mk_player_speed(float speed)  {
+        try {
+            mk_player_speed.invokeExact(MemorySegment.ofAddress(ptr), speed);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
 
     }
 
@@ -107,8 +112,12 @@ public final class MK_PLAYER extends  Struct<MK_PLAYER> {
      * @throws IllegalArgumentException 如果 progress 无效
      * @throws IllegalStateException    如果播放器已关闭或操作失败
      */
-    public void seekTo(float progress) throws Throwable {
-         mk_player_seekto.invokeExact(MemorySegment.ofAddress(ptr), progress);
+    public void mk_player_seekto(float progress)  {
+        try {
+            mk_player_seekto.invokeExact(MemorySegment.ofAddress(ptr), progress);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
 
     }
 
@@ -119,8 +128,12 @@ public final class MK_PLAYER extends  Struct<MK_PLAYER> {
      * @throws IllegalArgumentException 如果 seconds 为负数
      * @throws IllegalStateException    如果播放器已关闭或操作失败
      */
-    public void seekToPos(int seconds) throws Throwable {
-        mk_player_seekto_pos.invokeExact(MemorySegment.ofAddress(ptr), seconds);
+    public void mk_player_seekto_pos(int seconds)  {
+        try {
+            mk_player_seekto_pos.invokeExact(MemorySegment.ofAddress(ptr), seconds);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
 
     }
 
@@ -129,8 +142,12 @@ public final class MK_PLAYER extends  Struct<MK_PLAYER> {
      *
      * @return 总时长（秒），失败时返回 0
      */
-    public float getDuration() throws Throwable {
-       return (float) mk_player_duration.invokeExact(MemorySegment.ofAddress(ptr));
+    public float mk_player_duration()  {
+        try {
+            return (float) mk_player_duration.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
 
     }
 
@@ -139,8 +156,12 @@ public final class MK_PLAYER extends  Struct<MK_PLAYER> {
      *
      * @return 进度比例 [0.0, 1.0]，失败时返回 0
      */
-    public float getProgress() throws Throwable {
-       return (float) mk_player_progress.invokeExact(ptr);
+    public float mk_player_progress()  {
+        try {
+            return (float) mk_player_progress.invokeExact(ptr);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
 
     }
 
@@ -149,8 +170,12 @@ public final class MK_PLAYER extends  Struct<MK_PLAYER> {
      *
      * @return 当前时间（秒），失败时返回 0
      */
-    public int getProgressPos() throws Throwable {
-       return (int) mk_player_progress_pos.invokeExact(MemorySegment.ofAddress(ptr));
+    public int invokeExact()  {
+        try {
+            return (int) mk_player_progress_pos.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
 
     }
 
@@ -160,8 +185,12 @@ public final class MK_PLAYER extends  Struct<MK_PLAYER> {
      * @param video true 获取视频流丢包率，false 获取音频流丢包率
      * @return 丢包率，失败时返回 0
      */
-    public float getLossRate(boolean video) throws Throwable {
-        return (float) mk_player_loss_rate.invokeExact(ptr, video ? 0 : 1);
+    public float mk_player_loss_rate(boolean video)  {
+        try {
+            return (float) mk_player_loss_rate.invokeExact(ptr, video ? 0 : 1);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
 
     }
 

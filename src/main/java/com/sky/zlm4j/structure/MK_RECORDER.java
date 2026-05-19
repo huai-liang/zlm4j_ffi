@@ -3,7 +3,9 @@ package com.sky.zlm4j.structure;
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
+import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
+import static com.sky.zlm4j.core.ZLMediaKit.mk_recorder_is_recording;
 
 /**
  * 录制器工具类
@@ -40,12 +42,16 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param stream 流id
      * @return 录制状态, 0:未录制, 1:正在录制
      */
-    public static int isRecording(int type, String vhost, String app, String stream) throws Throwable {
-        MemorySegment vhostSegment = vhost != null ? SHARED_ARENA.allocateFrom(vhost) : MemorySegment.NULL;
-        MemorySegment appSegment = app != null ? SHARED_ARENA.allocateFrom(app) : MemorySegment.NULL;
-        MemorySegment streamSegment = stream != null ? SHARED_ARENA.allocateFrom(stream) : MemorySegment.NULL;
+    public static int mk_recorder_is_recording(int type, String vhost, String app, String stream)  {
+        MemorySegment vhostSegment = writeCString(SHARED_ARENA,vhost);
+        MemorySegment appSegment = writeCString(SHARED_ARENA,app);
+        MemorySegment streamSegment = writeCString(SHARED_ARENA,stream);
 
-        return (int) mk_recorder_is_recording.invokeExact(type, vhostSegment, appSegment, streamSegment);
+        try {
+            return (int) mk_recorder_is_recording.invokeExact(type, vhostSegment, appSegment, streamSegment);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -55,8 +61,8 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param stream 流id
      * @return 录制状态
      */
-    public static int isRecording(int type, String app, String stream) throws Throwable {
-        return isRecording(type, "__defaultVhost__", app, stream);
+    public static int isRecording(int type, String app, String stream)  {
+        return mk_recorder_is_recording(type, "__defaultVhost__", app, stream);
     }
 
     /**
@@ -66,8 +72,8 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param stream 流id
      * @return true 如果正在录制
      */
-    public static boolean isRecordingHls(String vhost, String app, String stream) throws Throwable {
-        return isRecording(RECORD_TYPE_HLS_TS, vhost, app, stream) == 1;
+    public static boolean isRecordingHls(String vhost, String app, String stream)  {
+        return mk_recorder_is_recording(RECORD_TYPE_HLS_TS, vhost, app, stream) == 1;
     }
 
     /**
@@ -77,8 +83,8 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param stream 流id
      * @return true 如果正在录制
      */
-    public static boolean isRecordingMp4(String vhost, String app, String stream) throws Throwable {
-        return isRecording(RECORD_TYPE_MP4, vhost, app, stream) == 1;
+    public static boolean isRecordingMp4(String vhost, String app, String stream)  {
+        return mk_recorder_is_recording(RECORD_TYPE_MP4, vhost, app, stream) == 1;
     }
 
     // ==================== 录制控制 ====================
@@ -93,14 +99,18 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param maxSecond mp4录制最大切片时间，单位秒，置0则采用配置文件配置
      * @return 1代表成功，0代表失败
      */
-    public static int start(int type, String vhost, String app, String stream,
-                            String customizedPath, long maxSecond) throws Throwable {
-        MemorySegment vhostSegment = vhost != null ? SHARED_ARENA.allocateFrom(vhost) : MemorySegment.NULL;
-        MemorySegment appSegment = app != null ? SHARED_ARENA.allocateFrom(app) : MemorySegment.NULL;
-        MemorySegment streamSegment = stream != null ? SHARED_ARENA.allocateFrom(stream) : MemorySegment.NULL;
-        MemorySegment pathSegment = customizedPath != null ? SHARED_ARENA.allocateFrom(customizedPath) : MemorySegment.NULL;
+    public static int mk_recorder_start(int type, String vhost, String app, String stream,
+                            String customizedPath, long maxSecond)  {
+        MemorySegment vhostSegment = writeCString(SHARED_ARENA,vhost);
+        MemorySegment appSegment = writeCString(SHARED_ARENA,app);
+        MemorySegment streamSegment = writeCString(SHARED_ARENA,stream);
+        MemorySegment pathSegment = writeCString(SHARED_ARENA,customizedPath);
 
-        return (int) mk_recorder_start.invokeExact(type, vhostSegment, appSegment, streamSegment, pathSegment, maxSecond);
+        try {
+            return (int) mk_recorder_start.invokeExact(type, vhostSegment, appSegment, streamSegment, pathSegment, maxSecond);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -111,8 +121,8 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param stream 流id
      * @return 1代表成功，0代表失败
      */
-    public static int start(int type, String vhost, String app, String stream) throws Throwable {
-        return start(type, vhost, app, stream, null, 0);
+    public static int start(int type, String vhost, String app, String stream)  {
+        return mk_recorder_start(type, vhost, app, stream, null, 0);
     }
 
     /**
@@ -122,8 +132,8 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param stream 流id
      * @return 1代表成功，0代表失败
      */
-    public static int start(int type, String app, String stream) throws Throwable {
-        return start(type, "__defaultVhost__", app, stream, null, 0);
+    public static int start(int type, String app, String stream)  {
+        return mk_recorder_start(type, "__defaultVhost__", app, stream, null, 0);
     }
 
     /**
@@ -135,8 +145,8 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param customizedPath 自定义保存路径
      * @return 1代表成功，0代表失败
      */
-    public static int startWithPath(int type, String vhost, String app, String stream, String customizedPath) throws Throwable {
-        return start(type, vhost, app, stream, customizedPath, 0);
+    public static int startWithPath(int type, String vhost, String app, String stream, String customizedPath)  {
+        return mk_recorder_start(type, vhost, app, stream, customizedPath, 0);
     }
 
     /**
@@ -148,8 +158,8 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param maxSecond 最大切片时间（秒）
      * @return 1代表成功，0代表失败
      */
-    public static int startMp4(String vhost, String app, String stream, String customizedPath, long maxSecond) throws Throwable {
-        return start(RECORD_TYPE_MP4, vhost, app, stream, customizedPath, maxSecond);
+    public static int startMp4(String vhost, String app, String stream, String customizedPath, long maxSecond)  {
+        return mk_recorder_start(RECORD_TYPE_MP4, vhost, app, stream, customizedPath, maxSecond);
     }
 
     /**
@@ -159,7 +169,7 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param stream 流id
      * @return 1代表成功，0代表失败
      */
-    public static int startMp4(String vhost, String app, String stream) throws Throwable {
+    public static int startMp4(String vhost, String app, String stream)  {
         return startMp4(vhost, app, stream, null, 0);
     }
 
@@ -170,8 +180,8 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param stream 流id
      * @return 1代表成功，0代表失败
      */
-    public static int startHlsTs(String vhost, String app, String stream) throws Throwable {
-        return start(RECORD_TYPE_HLS_TS, vhost, app, stream, null, 0);
+    public static int startHlsTs(String vhost, String app, String stream)  {
+        return mk_recorder_start(RECORD_TYPE_HLS_TS, vhost, app, stream, null, 0);
     }
 
     /**
@@ -181,8 +191,8 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param stream 流id
      * @return 1代表成功，0代表失败
      */
-    public static int startHlsFmp4(String vhost, String app, String stream) throws Throwable {
-        return start(RECORD_TYPE_HLS_FMP4, vhost, app, stream, null, 0);
+    public static int startHlsFmp4(String vhost, String app, String stream)  {
+        return mk_recorder_start(RECORD_TYPE_HLS_FMP4, vhost, app, stream, null, 0);
     }
 
     /**
@@ -193,12 +203,16 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param stream 流id
      * @return 1:成功，0：失败
      */
-    public static int stop(int type, String vhost, String app, String stream) throws Throwable {
-        MemorySegment vhostSegment = vhost != null ? SHARED_ARENA.allocateFrom(vhost) : MemorySegment.NULL;
-        MemorySegment appSegment = app != null ? SHARED_ARENA.allocateFrom(app) : MemorySegment.NULL;
-        MemorySegment streamSegment = stream != null ? SHARED_ARENA.allocateFrom(stream) : MemorySegment.NULL;
+    public static int mk_recorder_stop(int type, String vhost, String app, String stream)  {
+        MemorySegment vhostSegment = writeCString(SHARED_ARENA,vhost);
+        MemorySegment appSegment = writeCString(SHARED_ARENA,app);
+        MemorySegment streamSegment = writeCString(SHARED_ARENA,stream);
 
-        return (int) mk_recorder_stop.invokeExact(type, vhostSegment, appSegment, streamSegment);
+        try {
+            return (int) mk_recorder_stop.invokeExact(type, vhostSegment, appSegment, streamSegment);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -208,8 +222,8 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param stream 流id
      * @return 1:成功，0：失败
      */
-    public static int stop(int type, String app, String stream) throws Throwable {
-        return stop(type, "__defaultVhost__", app, stream);
+    public static int stop(int type, String app, String stream)  {
+        return mk_recorder_stop(type, "__defaultVhost__", app, stream);
     }
 
     /**
@@ -219,8 +233,8 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param stream 流id
      * @return 1:成功，0：失败
      */
-    public static int stopMp4(String vhost, String app, String stream) throws Throwable {
-        return stop(RECORD_TYPE_MP4, vhost, app, stream);
+    public static int stopMp4(String vhost, String app, String stream)  {
+        return mk_recorder_stop(RECORD_TYPE_MP4, vhost, app, stream);
     }
 
     /**
@@ -230,8 +244,8 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param stream 流id
      * @return 1:成功，0：失败
      */
-    public static int stopHls(String vhost, String app, String stream) throws Throwable {
-        return stop(RECORD_TYPE_HLS_TS, vhost, app, stream);
+    public static int stopHls(String vhost, String app, String stream)  {
+        return mk_recorder_stop(RECORD_TYPE_HLS_TS, vhost, app, stream);
     }
 
     // ==================== 事件录制 ====================
@@ -247,41 +261,23 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param forwardMs 后续录制时长（毫秒）
      * @return 1:成功，0：失败
      */
-    public static int startTask(String vhost, String app, String stream,
-                                String path, long backMs, long forwardMs) throws Throwable {
-        MemorySegment vhostSegment = vhost != null ? SHARED_ARENA.allocateFrom(vhost) : MemorySegment.NULL;
-        MemorySegment appSegment = app != null ? SHARED_ARENA.allocateFrom(app) : MemorySegment.NULL;
-        MemorySegment streamSegment = stream != null ? SHARED_ARENA.allocateFrom(stream) : MemorySegment.NULL;
-        MemorySegment pathSegment = path != null ? SHARED_ARENA.allocateFrom(path) : MemorySegment.NULL;
+    public static int mk_recorder_start_task(String vhost, String app, String stream,
+                                String path, long backMs, long forwardMs)  {
+        MemorySegment vhostSegment = writeCString(SHARED_ARENA,vhost);
+        MemorySegment appSegment = writeCString(SHARED_ARENA,app);
+        MemorySegment streamSegment = writeCString(SHARED_ARENA,stream);
+        MemorySegment pathSegment = writeCString(SHARED_ARENA,path);
 
-        return (int) mk_recorder_start_task.invokeExact(vhostSegment, appSegment, streamSegment,
-                pathSegment, backMs, forwardMs);
+        try {
+            return (int) mk_recorder_start_task.invokeExact(vhostSegment, appSegment, streamSegment,
+                    pathSegment, backMs, forwardMs);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
-    /**
-     * 开始事件视频录制（使用默认虚拟主机）
-     * @param app 应用名
-     * @param stream 流id
-     * @param path 录像文件保存路径
-     * @param backMs 回溯时长（毫秒）
-     * @param forwardMs 后续录制时长（毫秒）
-     * @return 1:成功，0：失败
-     */
-    public static int startTask(String app, String stream, String path, long backMs, long forwardMs) throws Throwable {
-        return startTask("__defaultVhost__", app, stream, path, backMs, forwardMs);
-    }
 
-    /**
-     * 开始事件录制（回溯10秒，录制30秒）
-     * @param vhost 虚拟主机
-     * @param app 应用名
-     * @param stream 流id
-     * @param path 录像文件保存路径
-     * @return 1:成功，0：失败
-     */
-    public static int startEventRecording(String vhost, String app, String stream, String path) throws Throwable {
-        return startTask(vhost, app, stream, path, 10000, 30000);
-    }
+
 
     // ==================== MP4 文件加载（点播） ====================
 
@@ -293,26 +289,20 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param filePath 文件路径
      * @param fileRepeat 循环解复用（1:循环，0:不循环）
      */
-    public static void loadMp4File(String vhost, String app, String stream,
-                                   String filePath, int fileRepeat) throws Throwable {
-        MemorySegment vhostSegment = vhost != null ? SHARED_ARENA.allocateFrom(vhost) : MemorySegment.NULL;
-        MemorySegment appSegment = app != null ? SHARED_ARENA.allocateFrom(app) : MemorySegment.NULL;
-        MemorySegment streamSegment = stream != null ? SHARED_ARENA.allocateFrom(stream) : MemorySegment.NULL;
-        MemorySegment filePathSegment = filePath != null ? SHARED_ARENA.allocateFrom(filePath) : MemorySegment.NULL;
+    public static void mk_load_mp4_file(String vhost, String app, String stream,
+                                   String filePath, int fileRepeat)  {
+        MemorySegment vhostSegment = writeCString(SHARED_ARENA,vhost);
+        MemorySegment appSegment = writeCString(SHARED_ARENA,app);
+        MemorySegment streamSegment = writeCString(SHARED_ARENA,stream);
+        MemorySegment filePathSegment = writeCString(SHARED_ARENA,filePath);
 
-        mk_load_mp4_file.invokeExact(vhostSegment, appSegment, streamSegment, filePathSegment, fileRepeat);
+        try {
+            mk_load_mp4_file.invokeExact(vhostSegment, appSegment, streamSegment, filePathSegment, fileRepeat);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
-    /**
-     * 加载 MP4 文件作为点播源（使用默认虚拟主机）
-     * @param app 应用名
-     * @param stream 流id
-     * @param filePath 文件路径
-     * @param fileRepeat 循环解复用
-     */
-    public static void loadMp4File(String app, String stream, String filePath, int fileRepeat) throws Throwable {
-        loadMp4File("__defaultVhost__", app, stream, filePath, fileRepeat);
-    }
 
     /**
      * 加载 MP4 文件作为点播源（带配置）
@@ -323,38 +313,22 @@ public class MK_RECORDER extends  Struct<MK_RECORDER>{
      * @param fileRepeat 循环解复用
      * @param ini 配置对象
      */
-    public static void loadMp4File(String vhost, String app, String stream,
-                                   String filePath, int fileRepeat, MK_INI ini) throws Throwable {
-        MemorySegment vhostSegment = vhost != null ? SHARED_ARENA.allocateFrom(vhost) : MemorySegment.NULL;
-        MemorySegment appSegment = app != null ? SHARED_ARENA.allocateFrom(app) : MemorySegment.NULL;
-        MemorySegment streamSegment = stream != null ? SHARED_ARENA.allocateFrom(stream) : MemorySegment.NULL;
-        MemorySegment filePathSegment = filePath != null ? SHARED_ARENA.allocateFrom(filePath) : MemorySegment.NULL;
+    public static void mk_load_mp4_file2(String vhost, String app, String stream,
+                                   String filePath, int fileRepeat, MK_INI ini)  {
+        MemorySegment vhostSegment = writeCString(SHARED_ARENA,vhost);
+        MemorySegment appSegment = writeCString(SHARED_ARENA,app);
+        MemorySegment streamSegment = writeCString(SHARED_ARENA,stream);
+        MemorySegment filePathSegment = writeCString(SHARED_ARENA,filePath);
         MemorySegment iniSegment = ini != null ? ini.getPointer() : MemorySegment.NULL;
 
-        mk_load_mp4_file2.invokeExact(vhostSegment, appSegment, streamSegment, filePathSegment, fileRepeat, iniSegment);
+        try {
+            mk_load_mp4_file2.invokeExact(vhostSegment, appSegment, streamSegment, filePathSegment, fileRepeat, iniSegment);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
-    /**
-     * 加载 MP4 文件并循环播放
-     * @param vhost 虚拟主机
-     * @param app 应用名
-     * @param stream 流id
-     * @param filePath 文件路径
-     */
-    public static void loadMp4FileLoop(String vhost, String app, String stream, String filePath) throws Throwable {
-        loadMp4File(vhost, app, stream, filePath, 1);
-    }
 
-    /**
-     * 加载 MP4 文件播放一次
-     * @param vhost 虚拟主机
-     * @param app 应用名
-     * @param stream 流id
-     * @param filePath 文件路径
-     */
-    public static void loadMp4FileOnce(String vhost, String app, String stream, String filePath) throws Throwable {
-        loadMp4File(vhost, app, stream, filePath, 0);
-    }
 
     // ==================== 辅助方法 ====================
 

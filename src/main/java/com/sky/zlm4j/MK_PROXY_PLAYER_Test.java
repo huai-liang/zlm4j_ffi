@@ -13,7 +13,7 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * MK_PROXY_PLAYER 独立测试类
  */
 public class MK_PROXY_PLAYER_Test {
-    static void main(String[] args) throws Throwable {
+    static void main(String[] args)  {
         // 1. 初始化环境
         //MK_CONFIG.mk_env_init2(8, 1, 1, null, 0, 0, null, 0, null, null);
         MK_CONFIG.mk_env_init2(8, 1, 1, null, 0, 0, null, 0, null, null);
@@ -22,7 +22,7 @@ public class MK_PROXY_PLAYER_Test {
         mkIni.mk_ini_set_option("general.mediaServerId", "JMediaServer");
         mkIni.mk_ini_set_option( "http.notFound", "<h1 style=\"text-align:center;\">Media Server V1.0 By LiDaoFu</h1>");
         mkIni.mk_ini_set_option_int( "protocol.auto_close", 0);
-        mkIni.mk_ini_set_option_int( "general.streamNoneReaderDelayMS", 30000);
+        mkIni.mk_ini_set_option_int( "general.streamNoneReaderDelayMS", 10000);
         mkIni.mk_ini_set_option_int("general.maxStreamWaitMS", 30000);
         mkIni.mk_ini_set_option_int( "protocol.enable_ts", 1);
         mkIni.mk_ini_set_option_int("protocol.enable_hls", 1);
@@ -42,17 +42,7 @@ public class MK_PROXY_PLAYER_Test {
         mkIni.mk_ini_set_option_int("protocol.rtmp_demand", 0);
         mkIni.mk_ini_set_option_int("protocol.ts_demand", 0);
         mkIni.mk_ini_set_option_int("protocol.fmp4_demand", 0);
-        System.out.println(mkIni.dumpString());
         MK_EVENTS mkEvents =new MK_EVENTS();
-//        mkEvents.on_mk_media_changed = (regist, sender) -> {
-//            System.out.println("这里是流改变回调通知:" + regist);
-//            MK_MEDIA_SOURCE mkMediaSource = MK_MEDIA_SOURCE.of(sender);
-//            System.out.println("状态: " + (regist==1 ? "注册" : "注销"));
-//            System.out.println("app: " +  mkMediaSource.mk_media_source_get_app());
-//            System.out.println("vhost: " +  mkMediaSource.mk_media_source_get_vhost());
-//            System.out.println("stream: " +  mkMediaSource.mk_media_source_get_stream());
-//            System.out.println("schema: " +mkMediaSource.mk_media_source_get_schema());
-//        };
         mkEvents.on_mk_media_changed= IMKStreamChangeCallBack.of((regist, mkMediaSource) -> {
             System.out.println("状态: " + (regist==1 ? "注册" : "注销"));
             System.out.println("app: " +  mkMediaSource.mk_media_source_get_app());
@@ -63,7 +53,11 @@ public class MK_PROXY_PLAYER_Test {
         //无人观看回调
         mkEvents.on_mk_media_no_reader = sender -> {
             System.out.println("这里是无人观看回调通知");
-            mk_media_source_close.invoke(sender, 1);
+            try {
+                mk_media_source_close.invokeExact(sender, 1);
+            } catch (Throwable e) {
+                throw new RuntimeException(e);
+            }
         };
         mkEvents.mk_events_listen();
         mk_http_server_start(7788,false);
@@ -81,7 +75,6 @@ public class MK_PROXY_PLAYER_Test {
         option.mk_ini_set_option_int( "mp4_max_second", 3600);
         option.mk_ini_set_option_int( "add_mute_audio", 0);
         option.mk_ini_set_option_int( "auto_close", 0);  // 改为 0
-        System.out.println(option.dumpString());
         // 创建代理播放器，将远程 RTSP 流转为本地流
         MK_PROXY_PLAYER proxy = MK_PROXY_PLAYER.mk_proxy_player_create2("__defaultVhost__","live","test_stream",option );
         IMKProxyPlayerCallBack imkProxyPlayerCallBack = ( pUser,  err,  what,  sys_err)-> {
@@ -104,7 +97,11 @@ public class MK_PROXY_PLAYER_Test {
         String sourceUrl = "rtmp://liteavapp.qcloud.com/live/liteavdemoplayerstreamid";
         proxy.mk_proxy_player_play(sourceUrl);
         // 模拟程序运行 60 秒
-        Thread.sleep(60000L);
+        try {
+            Thread.sleep(60000L);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
 
         // 查看统计信息
         System.out.println("读者数量: " + proxy.mk_proxy_player_total_reader_count());

@@ -3,6 +3,7 @@ package com.sky.zlm4j.structure;
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
+import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
 /**
@@ -33,8 +34,12 @@ public class MK_RTC_TRANSPORT extends  Struct<MK_RTC_TRANSPORT>{
      * @param msg 消息内容
      * @param len 消息长度
      */
-    public void sendDataChannel(int streamId, int ppid, MemorySegment msg, long len) throws Throwable {
-        mk_rtc_send_datachannel.invokeExact(MemorySegment.ofAddress(ptr), streamId, ppid, msg, len);
+    public void sendDataChannel(int streamId, int ppid, MemorySegment msg, long len)  {
+        try {
+            mk_rtc_send_datachannel.invokeExact(MemorySegment.ofAddress(ptr), streamId, ppid, msg, len);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -42,8 +47,8 @@ public class MK_RTC_TRANSPORT extends  Struct<MK_RTC_TRANSPORT>{
      * @param streamId 流 ID
      * @param text 文本内容
      */
-    public void sendText(int streamId, String text) throws Throwable {
-        MemorySegment textSegment = text != null ? SHARED_ARENA.allocateFrom(text) : MemorySegment.NULL;
+    public void sendText(int streamId, String text)  {
+        MemorySegment textSegment = writeCString(SHARED_ARENA,text);
         long len = text != null ? text.length() : 0;
         sendDataChannel(streamId, 50, textSegment, len);  // 50 = DataChannelProtocolString
     }
@@ -53,7 +58,7 @@ public class MK_RTC_TRANSPORT extends  Struct<MK_RTC_TRANSPORT>{
 //     * @param streamId 流 ID
 //     * @param data 二进制数据
 //     */
-//    public void sendBinary(int streamId, byte[] data) throws Throwable {
+//    public void sendBinary(int streamId, byte[] data)  {
 //        if (data == null || data.length == 0) return;
 //        MemorySegment dataSegment = SHARED_ARENA.allocateFrom(data);
 //        sendDataChannel(streamId, 51, dataSegment, data.length);  // 51 = DataChannelProtocolBinary
@@ -65,7 +70,7 @@ public class MK_RTC_TRANSPORT extends  Struct<MK_RTC_TRANSPORT>{
      * @param data 数据指针
      * @param len 数据长度
      */
-    public void sendBinary(int streamId, MemorySegment data, long len) throws Throwable {
+    public void sendBinary(int streamId, MemorySegment data, long len)  {
         sendDataChannel(streamId, 51, data, len);
     }
 
@@ -76,7 +81,7 @@ public class MK_RTC_TRANSPORT extends  Struct<MK_RTC_TRANSPORT>{
      * @param streamId 流 ID
      * @param json JSON 字符串
      */
-    public void sendJson(int streamId, String json) throws Throwable {
+    public void sendJson(int streamId, String json)  {
         sendText(streamId, json);
     }
 

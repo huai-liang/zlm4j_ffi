@@ -65,7 +65,7 @@ src/main/java/com/sky/zlm4j/
 
 ```java
 public class QuickStart {
-    public static void main(String[] args) throws Throwable {
+    public static void main(String[] args)  {
         // 1. 初始化环境
         MK_CONFIG.mk_env_init(8, 1, 1, null, 0, 0, null, 0, null, null);
         

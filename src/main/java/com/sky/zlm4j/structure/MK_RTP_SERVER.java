@@ -1,11 +1,13 @@
 package com.sky.zlm4j.structure;
 
 import com.sky.zlm4j.callback.*;
+import com.sky.zlm4j.core.ZLMediaKit;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
 import static com.sky.zlm4j.Util.Util.readCString;
+import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
 /**
@@ -34,9 +36,14 @@ public class MK_RTP_SERVER extends  Struct<MK_RTP_SERVER>{
      * @param streamId 该端口绑定的流id
      * @return RTP服务器对象
      */
-    public static MK_RTP_SERVER create(int port, int tcpMode, String streamId) throws Throwable {
-        MemorySegment streamIdSegment = streamId != null ? SHARED_ARENA.allocateFrom(streamId) : MemorySegment.NULL;
-        MemorySegment result = (MemorySegment) mk_rtp_server_create.invokeExact(port, tcpMode, streamIdSegment);
+    public static MK_RTP_SERVER mk_rtp_server_create(int port, int tcpMode, String streamId)  {
+        MemorySegment streamIdSegment =  writeCString(SHARED_ARENA,streamId);
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_rtp_server_create.invokeExact(port, tcpMode, streamIdSegment);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return of(result);
     }
 
@@ -49,11 +56,16 @@ public class MK_RTP_SERVER extends  Struct<MK_RTP_SERVER>{
      * @param streamId 流id
      * @return RTP服务器对象
      */
-    public static MK_RTP_SERVER create(int port, int tcpMode, String vhost, String app, String streamId) throws Throwable {
-        MemorySegment vhostSegment = vhost != null ? SHARED_ARENA.allocateFrom(vhost) : MemorySegment.NULL;
-        MemorySegment appSegment = app != null ? SHARED_ARENA.allocateFrom(app) : MemorySegment.NULL;
-        MemorySegment streamIdSegment = streamId != null ? SHARED_ARENA.allocateFrom(streamId) : MemorySegment.NULL;
-        MemorySegment result = (MemorySegment) mk_rtp_server_create2.invokeExact(port, tcpMode, vhostSegment, appSegment, streamIdSegment);
+    public static MK_RTP_SERVER mk_rtp_server_create2(int port, int tcpMode, String vhost, String app, String streamId)  {
+        MemorySegment vhostSegment =  writeCString(SHARED_ARENA,vhost);
+        MemorySegment appSegment =  writeCString(SHARED_ARENA,app);
+        MemorySegment streamIdSegment =  writeCString(SHARED_ARENA,streamId);
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_rtp_server_create2.invokeExact(port, tcpMode, vhostSegment, appSegment, streamIdSegment);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return of(result);
     }
 
@@ -67,25 +79,20 @@ public class MK_RTP_SERVER extends  Struct<MK_RTP_SERVER>{
      * @param multiplex 多路复用RTP服务器: 1=开启, 0=不开启
      * @return RTP服务器对象
      */
-    public static MK_RTP_SERVER create(int port, int tcpMode, String vhost, String app, String streamId, int multiplex) throws Throwable {
-        MemorySegment vhostSegment = vhost != null ? SHARED_ARENA.allocateFrom(vhost) : MemorySegment.NULL;
-        MemorySegment appSegment = app != null ? SHARED_ARENA.allocateFrom(app) : MemorySegment.NULL;
-        MemorySegment streamIdSegment = streamId != null ? SHARED_ARENA.allocateFrom(streamId) : MemorySegment.NULL;
-        MemorySegment result = (MemorySegment) mk_rtp_server_create3.invokeExact(port, tcpMode, vhostSegment, appSegment, streamIdSegment, multiplex);
+    public static MK_RTP_SERVER mk_rtp_server_create3(int port, int tcpMode, String vhost, String app, String streamId, int multiplex)  {
+        MemorySegment vhostSegment =  writeCString(SHARED_ARENA,vhost);
+        MemorySegment appSegment =  writeCString(SHARED_ARENA,app);
+        MemorySegment streamIdSegment =  writeCString(SHARED_ARENA,streamId);
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_rtp_server_create3.invokeExact(port, tcpMode, vhostSegment, appSegment, streamIdSegment, multiplex);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return of(result);
     }
 
-    /**
-     * 创建 GB28181 RTP 服务器（使用默认虚拟主机和应用名）
-     * @param port 监听端口
-     * @param tcpMode TCP模式
-     * @param streamId 流id
-     * @param multiplex 多路复用
-     * @return RTP服务器对象
-     */
-    public static MK_RTP_SERVER create(int port, int tcpMode, String streamId, int multiplex) throws Throwable {
-        return create(port, tcpMode, "__defaultVhost__", "rtp", streamId, multiplex);
-    }
+
 
     // ==================== TCP 主动模式连接 ====================
 
@@ -96,10 +103,14 @@ public class MK_RTP_SERVER extends  Struct<MK_RTP_SERVER>{
      * @param cb 连接到服务器是否成功的回调
      * @param userData 用户数据指针
      */
-    public void connect(String dstUrl, int dstPort, IMKRtpServerConnectedCallBack  cb, MemorySegment userData) throws Throwable {
-        MemorySegment dstUrlSegment = dstUrl != null ? SHARED_ARENA.allocateFrom(dstUrl) : MemorySegment.NULL;
+    public void mk_rtp_server_connect(String dstUrl, int dstPort, IMKRtpServerConnectedCallBack  cb, MemorySegment userData)  {
+        MemorySegment dstUrlSegment =  writeCString(SHARED_ARENA,dstUrl);
         MemorySegment cbSegment = cb != null ? cb.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
-        mk_rtp_server_connect.invokeExact(MemorySegment.ofAddress(ptr), dstUrlSegment, dstPort, cbSegment, userData);
+        try {
+            mk_rtp_server_connect.invokeExact(MemorySegment.ofAddress(ptr), dstUrlSegment, dstPort, cbSegment, userData);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -110,12 +121,16 @@ public class MK_RTP_SERVER extends  Struct<MK_RTP_SERVER>{
      * @param userData 用户数据指针
      * @param userDataFree 用户数据释放回调
      */
-    public void connect(String dstUrl, int dstPort, IMKRtpServerConnectedCallBack cb,
-                        MemorySegment userData, IMKFreeUserDataCallBack  userDataFree) throws Throwable {
-        MemorySegment dstUrlSegment = dstUrl != null ? SHARED_ARENA.allocateFrom(dstUrl) : MemorySegment.NULL;
+    public void mk_rtp_server_connect2(String dstUrl, int dstPort, IMKRtpServerConnectedCallBack cb,
+                        MemorySegment userData, IMKFreeUserDataCallBack  userDataFree)  {
+        MemorySegment dstUrlSegment = writeCString(SHARED_ARENA,dstUrl);
         MemorySegment cbSegment = cb != null ? cb.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
         MemorySegment freeSegment = userDataFree != null ? userDataFree.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
-        mk_rtp_server_connect2.invokeExact(MemorySegment.ofAddress(ptr), dstUrlSegment, dstPort, cbSegment, userData, freeSegment);
+        try {
+            mk_rtp_server_connect2.invokeExact(MemorySegment.ofAddress(ptr), dstUrlSegment, dstPort, cbSegment, userData, freeSegment);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     // ==================== 服务器控制 ====================
@@ -123,16 +138,24 @@ public class MK_RTP_SERVER extends  Struct<MK_RTP_SERVER>{
     /**
      * 销毁 RTP 服务器
      */
-    public void release() throws Throwable {
-        mk_rtp_server_release.invokeExact(MemorySegment.ofAddress(ptr));
+    public void mk_rtp_server_release()  {
+        try {
+            mk_rtp_server_release.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
      * 获取本地监听的端口号
      * @return 端口号
      */
-    public int getPort() throws Throwable {
-        return (int) mk_rtp_server_port.invokeExact(MemorySegment.ofAddress(ptr));
+    public int mk_rtp_server_port()  {
+        try {
+            return (int) mk_rtp_server_port.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -140,9 +163,13 @@ public class MK_RTP_SERVER extends  Struct<MK_RTP_SERVER>{
      * @param cb 回调函数
      * @param userData 回调函数用户数据指针
      */
-    public void setOnDetach(IMKRtpServerDetachCallBack cb, MemorySegment userData) throws Throwable {
+    public void mk_rtp_server_set_on_detach(IMKRtpServerDetachCallBack cb, MemorySegment userData)  {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
-        mk_rtp_server_set_on_detach.invokeExact(MemorySegment.ofAddress(ptr), cbSegment, userData);
+        try {
+            mk_rtp_server_set_on_detach.invokeExact(MemorySegment.ofAddress(ptr), cbSegment, userData);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -151,18 +178,26 @@ public class MK_RTP_SERVER extends  Struct<MK_RTP_SERVER>{
      * @param userData 回调函数用户数据指针
      * @param userDataFree 用户数据释放回调
      */
-    public void setOnDetach(IMKRtpServerDetachCallBack cb, MemorySegment userData, IMKFreeUserDataCallBack  userDataFree) throws Throwable {
+    public void mk_rtp_server_set_on_detach2(IMKRtpServerDetachCallBack cb, MemorySegment userData, IMKFreeUserDataCallBack  userDataFree)  {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
         MemorySegment freeSegment = userDataFree != null ? userDataFree.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
-        mk_rtp_server_set_on_detach2.invokeExact(MemorySegment.ofAddress(ptr), cbSegment, userData, freeSegment);
+        try {
+            mk_rtp_server_set_on_detach2.invokeExact(MemorySegment.ofAddress(ptr), cbSegment, userData, freeSegment);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
      * 更新 RTP 服务器过滤 SSRC
      * @param ssrc 十进制 ssrc
      */
-    public void updateSsrc(int ssrc) throws Throwable {
-        mk_rtp_server_update_ssrc.invokeExact(MemorySegment.ofAddress(ptr), ssrc);
+    public void mk_rtp_server_update_ssrc(int ssrc)  {
+        try {
+            mk_rtp_server_update_ssrc.invokeExact(MemorySegment.ofAddress(ptr), ssrc);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     // ==================== 静态查询方法 ====================
@@ -173,10 +208,14 @@ public class MK_RTP_SERVER extends  Struct<MK_RTP_SERVER>{
      * @param stream 流id
      * @param cb RTP信息获取回调
      */
-    public static void getRtpInfo(String app, String stream, IMKRtpGetInfoCallBack cb) throws Throwable {
-        MemorySegment appSegment = app != null ? SHARED_ARENA.allocateFrom(app) : MemorySegment.NULL;
-        MemorySegment streamSegment = stream != null ? SHARED_ARENA.allocateFrom(stream) : MemorySegment.NULL;
-        mk_rtp_get_info.invokeExact(appSegment, streamSegment, cb);
+    public static void mk_rtp_get_info(String app, String stream, IMKRtpGetInfoCallBack cb)  {
+        MemorySegment appSegment = writeCString(SHARED_ARENA,app);
+        MemorySegment streamSegment = writeCString(SHARED_ARENA,stream);
+        try {
+            mk_rtp_get_info.invokeExact(appSegment, streamSegment, cb);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -184,10 +223,14 @@ public class MK_RTP_SERVER extends  Struct<MK_RTP_SERVER>{
      * @param app 应用名
      * @param stream 流id
      */
-    public static void pauseCheck(String app, String stream) throws Throwable {
-        MemorySegment appSegment = app != null ? SHARED_ARENA.allocateFrom(app) : MemorySegment.NULL;
-        MemorySegment streamSegment = stream != null ? SHARED_ARENA.allocateFrom(stream) : MemorySegment.NULL;
-        mk_rtp_pause_check.invokeExact(appSegment, streamSegment);
+    public static void mk_rtp_pause_check(String app, String stream)  {
+        MemorySegment appSegment = writeCString(SHARED_ARENA,app);
+        MemorySegment streamSegment = writeCString(SHARED_ARENA,stream);
+        try {
+            mk_rtp_pause_check.invokeExact(appSegment, streamSegment);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -195,10 +238,14 @@ public class MK_RTP_SERVER extends  Struct<MK_RTP_SERVER>{
      * @param app 应用名
      * @param stream 流id
      */
-    public static void resumeCheck(String app, String stream) throws Throwable {
-        MemorySegment appSegment = app != null ? SHARED_ARENA.allocateFrom(app) : MemorySegment.NULL;
-        MemorySegment streamSegment = stream != null ? SHARED_ARENA.allocateFrom(stream) : MemorySegment.NULL;
-        mk_rtp_resume_check.invokeExact(appSegment, streamSegment);
+    public static void mk_rtp_resume_check(String app, String stream)  {
+        MemorySegment appSegment = writeCString(SHARED_ARENA,app);
+        MemorySegment streamSegment = writeCString(SHARED_ARENA,stream);
+        try {
+            mk_rtp_resume_check.invokeExact(appSegment, streamSegment);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     // ==================== 便捷方法 ====================

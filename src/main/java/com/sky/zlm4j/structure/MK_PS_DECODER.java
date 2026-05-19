@@ -2,6 +2,7 @@ package com.sky.zlm4j.structure;
 
 import com.sky.zlm4j.callback.IMKPsDecoderFrameCallBack;
 import com.sky.zlm4j.callback.IMKPsDecoderStreamCallBack;
+import com.sky.zlm4j.core.ZLMediaKit;
 
 
 import java.lang.foreign.Arena;
@@ -36,30 +37,31 @@ public class MK_PS_DECODER extends  Struct<MK_PS_DECODER>{
      * @param userData 用户自定义数据指针
      * @return PS 解析器对象
      */
-    public static MK_PS_DECODER create(IMKPsDecoderStreamCallBack scb,
+    public static MK_PS_DECODER mk_ps_decoder_create(IMKPsDecoderStreamCallBack scb,
                                        IMKPsDecoderFrameCallBack dcb,
-                                       MemorySegment userData) throws Throwable {
+                                       MemorySegment userData)  {
         MemorySegment scbSegment = scb != null ? scb.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
         MemorySegment dcbSegment = dcb != null ? dcb.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
-        MemorySegment result = (MemorySegment) mk_ps_decoder_create.invokeExact(scbSegment, dcbSegment, userData);
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_ps_decoder_create.invokeExact(scbSegment, dcbSegment, userData);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return of(result);
     }
 
-    /**
-     * 创建 PS 解析器（仅数据回调）
-     * @param dcb 数据回调（必填）
-     * @param userData 用户自定义数据指针
-     * @return PS 解析器对象
-     */
-    public static MK_PS_DECODER create(IMKPsDecoderFrameCallBack dcb, MemorySegment userData) throws Throwable {
-        return create(null, dcb, userData);
-    }
+
 
     /**
      * 释放 PS 解析器
      */
-    public void release() throws Throwable {
-        mk_ps_decoder_release.invokeExact(MemorySegment.ofAddress(ptr));
+    public void mk_ps_decoder_release()  {
+        try {
+            mk_ps_decoder_release.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     // ==================== 数据输入 ====================
@@ -69,27 +71,24 @@ public class MK_PS_DECODER extends  Struct<MK_PS_DECODER>{
      * @param data PS 数据指针
      * @param bytes 数据长度
      */
-    public void input(MemorySegment data, long bytes) throws Throwable {
-        mk_ps_decoder_input.invokeExact(MemorySegment.ofAddress(ptr), data, bytes);
+    public void mk_ps_decoder_input(MemorySegment data, long bytes)  {
+        try {
+            mk_ps_decoder_input.invokeExact(MemorySegment.ofAddress(ptr), data, bytes);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
      * 输入 PS 数据（字节数组）
      * @param data 字节数组
      */
-//    public void input(byte[] data) throws Throwable {
+//    public void input(byte[] data)  {
 //        MemorySegment dataSegment = SHARED_ARENA.allocateFrom(data);
 //        input(dataSegment, data.length);
 //    }
 
-    /**
-     * 输入 PS 数据（字符串）
-     * @param data 字符串数据
-     */
-    public void input(String data) throws Throwable {
-        MemorySegment dataSegment = SHARED_ARENA.allocateFrom(data);
-        input(dataSegment, data.length());
-    }
+
 
     /**
      * 输入 PS 数据分包输入（流式）
@@ -97,7 +96,7 @@ public class MK_PS_DECODER extends  Struct<MK_PS_DECODER>{
      * @param offset 偏移量
      * @param length 长度
      */
-//    public void inputChunk(byte[] chunk, int offset, int length) throws Throwable {
+//    public void inputChunk(byte[] chunk, int offset, int length)  {
 //        byte[] data = new byte[length];
 //        System.arraycopy(chunk, offset, data, 0, length);
 //        input(data);

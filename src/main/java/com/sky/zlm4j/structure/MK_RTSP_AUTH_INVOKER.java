@@ -1,8 +1,11 @@
 package com.sky.zlm4j.structure;
 
+import com.sky.zlm4j.core.ZLMediaKit;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
+import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
 public class MK_RTSP_AUTH_INVOKER extends  Struct<MK_RTSP_AUTH_INVOKER>{
@@ -24,38 +27,51 @@ public class MK_RTSP_AUTH_INVOKER extends  Struct<MK_RTSP_AUTH_INVOKER>{
      *                  在请求明文密码时如果提供md5密码则会导致认证失败
      * @param pwdOrMd5 明文密码或者md5加密的密码
      */
-    public void doAuth(int encrypted, String pwdOrMd5) throws Throwable {
-        MemorySegment pwdSegment = pwdOrMd5 != null ? SHARED_ARENA.allocateFrom(pwdOrMd5) : MemorySegment.NULL;
-        mk_rtsp_auth_invoker_do.invokeExact(MemorySegment.ofAddress(ptr), encrypted, pwdSegment);
+    public void doAuth(int encrypted, String pwdOrMd5)  {
+        MemorySegment pwdSegment = writeCString(SHARED_ARENA,pwdOrMd5);
+        try {
+            mk_rtsp_auth_invoker_do.invokeExact(MemorySegment.ofAddress(ptr), encrypted, pwdSegment);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
      * 提供明文密码
      */
-    public void authWithPlainPwd(String password) throws Throwable {
+    public void authWithPlainPwd(String password)  {
         doAuth(0, password);
     }
 
     /**
      * 提供MD5加密密码
      */
-    public void authWithMd5(String md5) throws Throwable {
+    public void authWithMd5(String md5)  {
         doAuth(1, md5);
     }
 
     /**
      * 克隆对象
      */
-    public MK_RTSP_AUTH_INVOKER mk_rtsp_auth_invoker_clone() throws Throwable {
-        MemorySegment result = (MemorySegment) mk_rtsp_auth_invoker_clone.invokeExact(MemorySegment.ofAddress(ptr));
+    public MK_RTSP_AUTH_INVOKER mk_rtsp_auth_invoker_clone()  {
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_rtsp_auth_invoker_clone.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return of(result);
     }
 
     /**
      * 销毁克隆对象
      */
-    public void cloneRelease() throws Throwable {
-        mk_rtsp_auth_invoker_clone_release.invokeExact(MemorySegment.ofAddress(ptr));
+    public void mk_rtsp_auth_invoker_clone_release()  {
+        try {
+            mk_rtsp_auth_invoker_clone_release.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public boolean isValid() {

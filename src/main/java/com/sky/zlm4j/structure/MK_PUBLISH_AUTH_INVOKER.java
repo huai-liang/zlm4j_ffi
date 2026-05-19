@@ -1,5 +1,7 @@
 package com.sky.zlm4j.structure;
 
+import com.sky.zlm4j.core.ZLMediaKit;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
@@ -27,9 +29,13 @@ public class MK_PUBLISH_AUTH_INVOKER extends  Struct<MK_PUBLISH_AUTH_INVOKER>{
      * @param enableHls 是否允许转换hls（1:允许，0:禁止）
      * @param enableMp4 是否允许MP4录制（1:允许，0:禁止）
      */
-    public void mk_publish_auth_invoker_do(String errMsg, int enableHls, int enableMp4) throws Throwable {
+    public void mk_publish_auth_invoker_do(String errMsg, int enableHls, int enableMp4)  {
         MemorySegment errMsgSegment = errMsg != null ? SHARED_ARENA.allocateFrom(errMsg) : MemorySegment.NULL;
-        mk_publish_auth_invoker_do.invokeExact(MemorySegment.ofAddress(ptr), errMsgSegment, enableHls, enableMp4);
+        try {
+            mk_publish_auth_invoker_do.invokeExact(MemorySegment.ofAddress(ptr), errMsgSegment, enableHls, enableMp4);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -37,10 +43,14 @@ public class MK_PUBLISH_AUTH_INVOKER extends  Struct<MK_PUBLISH_AUTH_INVOKER>{
      * @param errMsg 为空或null则代表鉴权成功，否则为错误提示
      * @param option ProtocolOption相关配置
      */
-    public void mk_publish_auth_invoker_do2(String errMsg, MK_INI option) throws Throwable {
+    public void mk_publish_auth_invoker_do2(String errMsg, MK_INI option)  {
         MemorySegment errMsgSegment = errMsg != null ? SHARED_ARENA.allocateFrom(errMsg) : MemorySegment.NULL;
         MemorySegment optionSegment = option != null ? option.getPointer() : MemorySegment.NULL;
-        mk_publish_auth_invoker_do2.invokeExact(MemorySegment.ofAddress(ptr), errMsgSegment, optionSegment);
+        try {
+            mk_publish_auth_invoker_do2.invokeExact(MemorySegment.ofAddress(ptr), errMsgSegment, optionSegment);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -48,14 +58,14 @@ public class MK_PUBLISH_AUTH_INVOKER extends  Struct<MK_PUBLISH_AUTH_INVOKER>{
      * @param enableHls 是否允许hls
      * @param enableMp4 是否允许mp4
      */
-    public void success(int enableHls, int enableMp4) throws Throwable {
+    public void success(int enableHls, int enableMp4)  {
         mk_publish_auth_invoker_do(null, enableHls, enableMp4);
     }
 
     /**
      * 鉴权成功（使用默认配置）
      */
-    public void success() throws Throwable {
+    public void success()  {
         success(1, 1);
     }
 
@@ -63,7 +73,7 @@ public class MK_PUBLISH_AUTH_INVOKER extends  Struct<MK_PUBLISH_AUTH_INVOKER>{
      * 鉴权失败
      * @param errMsg 错误提示
      */
-    public void fail(String errMsg) throws Throwable {
+    public void fail(String errMsg)  {
         mk_publish_auth_invoker_do(errMsg, 0, 0);
     }
 
@@ -74,16 +84,25 @@ public class MK_PUBLISH_AUTH_INVOKER extends  Struct<MK_PUBLISH_AUTH_INVOKER>{
      * 通过克隆对象为堆对象，可以实现跨线程异步执行
      * @return 克隆后的对象
      */
-    public MK_PUBLISH_AUTH_INVOKER mk_publish_auth_invoker_clone() throws Throwable {
-        MemorySegment result = (MemorySegment) mk_publish_auth_invoker_clone.invokeExact(MemorySegment.ofAddress(ptr));
+    public MK_PUBLISH_AUTH_INVOKER mk_publish_auth_invoker_clone()  {
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_publish_auth_invoker_clone.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return of(result);
     }
 
     /**
      * 销毁堆上的克隆对象
      */
-    public void cloneRelease() throws Throwable {
-        mk_publish_auth_invoker_clone_release.invokeExact(MemorySegment.ofAddress(ptr));
+    public void mk_publish_auth_invoker_clone_release()  {
+        try {
+            mk_publish_auth_invoker_clone_release.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     // ==================== 便捷方法 ====================

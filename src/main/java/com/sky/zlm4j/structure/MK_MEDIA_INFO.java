@@ -1,5 +1,7 @@
 package com.sky.zlm4j.structure;
 
+import com.sky.zlm4j.core.ZLMediaKit;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
@@ -41,8 +43,13 @@ public class MK_MEDIA_INFO {
      * 获取参数字符串
      * @return 参数串，例如 "?token=xxx&sign=yyy"
      */
-    public String getParams() throws Throwable {
-        MemorySegment result = (MemorySegment) mk_media_info_get_params.invokeExact(MemorySegment.ofAddress(ptr));
+    public String mk_media_info_get_params()  {
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_media_info_get_params.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return result != null ? readCString(result) : null;
     }
 
@@ -50,8 +57,13 @@ public class MK_MEDIA_INFO {
      * 获取协议类型
      * @return 协议名称，例如 "rtsp", "rtmp", "http", "hls"
      */
-    public String getSchema() throws Throwable {
-        MemorySegment result = (MemorySegment) mk_media_info_get_schema.invokeExact(MemorySegment.ofAddress(ptr));
+    public String mk_media_info_get_schema()  {
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_media_info_get_schema.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return result != null ? readCString(result) : null;
     }
 
@@ -59,8 +71,13 @@ public class MK_MEDIA_INFO {
      * 获取虚拟主机名
      * @return 虚拟主机名，一般为 __defaultVhost__
      */
-    public String getVhost() throws Throwable {
-        MemorySegment result = (MemorySegment) mk_media_info_get_vhost.invokeExact(MemorySegment.ofAddress(ptr));
+    public String mk_media_info_get_vhost()  {
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_media_info_get_vhost.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return result != null ? readCString(result) : null;
     }
 
@@ -68,8 +85,13 @@ public class MK_MEDIA_INFO {
      * 获取应用名
      * @return 应用名，例如 "live"
      */
-    public String getApp() throws Throwable {
-        MemorySegment result = (MemorySegment) mk_media_info_get_app.invokeExact(MemorySegment.ofAddress(ptr));
+    public String mk_media_info_get_app()  {
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_media_info_get_app.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return result != null ? readCString(result) : null;
     }
 
@@ -77,8 +99,13 @@ public class MK_MEDIA_INFO {
      * 获取流ID
      * @return 流ID，例如 "camera"
      */
-    public String getStream() throws Throwable {
-        MemorySegment result = (MemorySegment) mk_media_info_get_stream.invokeExact(MemorySegment.ofAddress(ptr));
+    public String mk_media_info_get_stream()  {
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_media_info_get_stream.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return result != null ? readCString(result) : null;
     }
 
@@ -86,8 +113,13 @@ public class MK_MEDIA_INFO {
      * 获取主机名/域名
      * @return 主机名
      */
-    public String getHost() throws Throwable {
-        MemorySegment result = (MemorySegment) mk_media_info_get_host.invokeExact(MemorySegment.ofAddress(ptr));
+    public String mk_media_info_get_host()  {
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_media_info_get_host.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return result != null ? readCString(result) : null;
     }
 
@@ -95,8 +127,12 @@ public class MK_MEDIA_INFO {
      * 获取端口号
      * @return 端口号
      */
-    public short getPort() throws Throwable {
-        return (short) mk_media_info_get_port.invokeExact(MemorySegment.ofAddress(ptr));
+    public short mk_media_info_get_port()  {
+        try {
+            return (short) mk_media_info_get_port.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     // ==================== 便捷方法 ====================
@@ -105,11 +141,11 @@ public class MK_MEDIA_INFO {
      * 获取完整的媒体标识符 (schema://vhost/app/stream)
      * @return 完整标识符
      */
-    public String getFullIdentifier() throws Throwable {
-        String schema = getSchema();
-        String vhost = getVhost();
-        String app = getApp();
-        String stream = getStream();
+    public String getFullIdentifier()  {
+        String schema = mk_media_info_get_schema();
+        String vhost = mk_media_info_get_vhost();
+        String app = mk_media_info_get_app();
+        String stream = mk_media_info_get_stream();
 
         return schema + "://" + vhost + "/" + app + "/" + stream;
     }
@@ -118,9 +154,9 @@ public class MK_MEDIA_INFO {
      * 获取带参数的完整媒体标识符
      * @return 带参数的完整标识符
      */
-    public String getFullIdentifierWithParams() throws Throwable {
+    public String getFullIdentifierWithParams()  {
         String fullId = getFullIdentifier();
-        String params = getParams();
+        String params = mk_media_info_get_params();
         if (params != null && !params.isEmpty()) {
             return fullId + params;
         }
@@ -131,49 +167,49 @@ public class MK_MEDIA_INFO {
      * 获取 URL 路径格式
      * @return /app/stream 格式
      */
-    public String getUrlPath() throws Throwable {
-        String app = getApp();
-        String stream = getStream();
+    public String getUrlPath()  {
+        String app = mk_media_info_get_app();
+        String stream = mk_media_info_get_stream();
         return "/" + app + "/" + stream;
     }
 
     /**
      * 检查是否为 RTSP 协议
      */
-    public boolean isRtsp() throws Throwable {
-        String schema = getSchema();
+    public boolean isRtsp()  {
+        String schema = mk_media_info_get_stream();
         return "rtsp".equalsIgnoreCase(schema);
     }
 
     /**
      * 检查是否为 RTMP 协议
      */
-    public boolean isRtmp() throws Throwable {
-        String schema = getSchema();
+    public boolean isRtmp()  {
+        String schema = mk_media_info_get_stream();
         return "rtmp".equalsIgnoreCase(schema);
     }
 
     /**
      * 检查是否为 HTTP 协议
      */
-    public boolean isHttp() throws Throwable {
-        String schema = getSchema();
+    public boolean isHttp()  {
+        String schema = mk_media_info_get_stream();
         return "http".equalsIgnoreCase(schema);
     }
 
     /**
      * 检查是否为 HLS 协议
      */
-    public boolean isHls() throws Throwable {
-        String schema = getSchema();
+    public boolean isHls()  {
+        String schema = mk_media_info_get_stream();
         return "hls".equalsIgnoreCase(schema);
     }
 
     /**
      * 检查是否为默认虚拟主机
      */
-    public boolean isDefaultVhost() throws Throwable {
-        String vhost = getVhost();
+    public boolean isDefaultVhost()  {
+        String vhost = mk_media_info_get_vhost();
         return "__defaultVhost__".equals(vhost);
     }
 
@@ -182,8 +218,8 @@ public class MK_MEDIA_INFO {
      * @param key 参数名
      * @return 参数值，不存在返回 null
      */
-    public String getParamValue(String key) throws Throwable {
-        String params = getParams();
+    public String getParamValue(String key)  {
+        String params = mk_media_info_get_params();
         if (params == null || params.isEmpty()) {
             return null;
         }
@@ -211,9 +247,9 @@ public class MK_MEDIA_INFO {
      * 获取所有 URL 参数
      * @return 参数键值对 Map
      */
-    public java.util.Map<String, String> getAllParams() throws Throwable {
+    public java.util.Map<String, String> getAllParams()  {
         java.util.Map<String, String> result = new java.util.HashMap<>();
-        String params = getParams();
+        String params = mk_media_info_get_params();
         if (params == null || params.isEmpty()) {
             return result;
         }
@@ -249,23 +285,6 @@ public class MK_MEDIA_INFO {
         }
     }
 
-    /**
-     * 输出媒体信息（用于调试）
-     */
-    public void dumpInfo() throws Throwable {
-        System.out.println("=== Media Info ===");
-        System.out.println("Schema: " + getSchema());
-        System.out.println("Vhost: " + getVhost());
-        System.out.println("App: " + getApp());
-        System.out.println("Stream: " + getStream());
-        System.out.println("Host: " + getHost());
-        System.out.println("Port: " + getPort());
-        System.out.println("Params: " + getParams());
-        System.out.println("Full Identifier: " + getFullIdentifier());
-        System.out.println("Full Identifier (with params): " + getFullIdentifierWithParams());
-        System.out.println("URL Path: " + getUrlPath());
-        System.out.println("=================");
-    }
 
     /**
      * 检查对象是否有效
@@ -274,84 +293,5 @@ public class MK_MEDIA_INFO {
         return ptr != 0;
     }
 
-    // ==================== 静态工厂方法 ====================
 
-    /**
-     * 创建 MediaInfo 对象（通过参数）
-     * 注意：此方法需要调用底层 native 函数创建，但 ZLMediaKit API 中没有提供直接创建的函数
-     * MediaInfo 对象通常由事件回调提供，不需要手动创建
-     * 如果需要手动构建，建议使用 Builder 模式
-     */
-    public static class Builder {
-        private String schema = "rtmp";
-        private String vhost = "__defaultVhost__";
-        private String app = "live";
-        private String stream = "";
-        private String host = "";
-        private short port = 0;
-        private String params = "";
-
-        public Builder schema(String schema) {
-            this.schema = schema;
-            return this;
-        }
-
-        public Builder vhost(String vhost) {
-            this.vhost = vhost;
-            return this;
-        }
-
-        public Builder app(String app) {
-            this.app = app;
-            return this;
-        }
-
-        public Builder stream(String stream) {
-            this.stream = stream;
-            return this;
-        }
-
-        public Builder host(String host) {
-            this.host = host;
-            return this;
-        }
-
-        public Builder port(short port) {
-            this.port = port;
-            return this;
-        }
-
-        public Builder params(String params) {
-            this.params = params;
-            return this;
-        }
-
-        public Builder addParam(String key, String value) {
-            if (params == null || params.isEmpty()) {
-                params = "?" + key + "=" + encodeUrl(value);
-            } else {
-                params += "&" + key + "=" + encodeUrl(value);
-            }
-            return this;
-        }
-
-        private static String encodeUrl(String str) {
-            if (str == null) return "";
-            try {
-                return java.net.URLEncoder.encode(str, "UTF-8");
-            } catch (java.io.UnsupportedEncodingException e) {
-                return str;
-            }
-        }
-
-        /**
-         * 注意：此方法需要底层 API 支持创建 MediaInfo 对象
-         * 目前 ZLMediaKit C API 没有提供创建函数，此方法仅供示意
-         */
-        public MK_MEDIA_INFO build() {
-            // 由于没有底层创建函数，这里返回 null
-            // 实际使用时，MediaInfo 对象由 ZLMediaKit 回调提供
-            throw new UnsupportedOperationException("MK_MEDIA_INFO cannot be created manually, it is provided by callbacks only");
-        }
-    }
 }

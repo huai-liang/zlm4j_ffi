@@ -1,6 +1,8 @@
 package com.sky.zlm4j.structure;
 
+import com.sky.zlm4j.Util.Util;
 import com.sky.zlm4j.callback.IMKSourceFindCallBack;
+import com.sky.zlm4j.core.ZLMediaKit;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
@@ -121,7 +123,7 @@ public class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
         }
     }
 
-    public String mk_media_source_get_origin_type_str() throws Throwable {
+    public String mk_media_source_get_origin_type_str()  {
         MemorySegment result = null;
         try {
             result = (MemorySegment) mk_media_source_get_origin_type_str.invokeExact(ptr);
@@ -131,7 +133,11 @@ public class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
             return null;
         } finally {
             if (result != null) {
-                mk_free.invokeExact(result);
+                try {
+                    mk_free.invokeExact(result);
+                } catch (Throwable e) {
+                    throw new RuntimeException(e);
+                }
             }
         }
     }
@@ -191,35 +197,39 @@ public class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
         }
     }
 
-    public static MK_MEDIA_SOURCE mk_media_source_find(String schema, String vhost, String app, String stream, int from_mp4,MemorySegment user_data, IMKSourceFindCallBack cb) throws Throwable {
-        try (Arena tempArena = Arena.ofConfined()) {
-            MemorySegment segment = cb != null ? cb.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
-            MemorySegment result = (MemorySegment) mk_media_source_find.invokeExact(
-                    writeCString(tempArena, schema),
-                    writeCString(tempArena, vhost),
-                    writeCString(tempArena, app),
-                    writeCString(tempArena, stream),
+    public static MK_MEDIA_SOURCE mk_media_source_find(String schema, String vhost, String app, String stream, int from_mp4,MemorySegment user_data, IMKSourceFindCallBack cb)  {
+        MemorySegment segment = cb != null ? cb.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_media_source_find.invokeExact(
+                    Util.writeCString(SHARED_ARENA, schema),
+                    Util.writeCString(SHARED_ARENA, vhost),
+                    Util.writeCString(SHARED_ARENA, app),
+                    Util.writeCString(SHARED_ARENA, stream),
                     from_mp4, user_data,segment
             );
-            return new MK_MEDIA_SOURCE(result.address());
         } catch (Throwable e) {
-            throw new IllegalStateException("Failed to create proxy player", e);
+            throw new RuntimeException(e);
         }
+        return new MK_MEDIA_SOURCE(result.address());
+
     }
 
-    public static MK_MEDIA_SOURCE mk_media_source_find2(String schema, String vhost, String app, String stream, int from_mp4) throws Throwable {
-        try (Arena tempArena = Arena.ofConfined()) {
-            MemorySegment result = (MemorySegment) mk_media_source_find2.invokeExact(
-                    writeCString(tempArena, schema),
-                    writeCString(tempArena, vhost),
-                    writeCString(tempArena, app),
-                    writeCString(tempArena, stream),
-                    from_mp4
-            );
-            return new MK_MEDIA_SOURCE(result.address());
+    public static MK_MEDIA_SOURCE mk_media_source_find2(String schema, String vhost, String app, String stream, int from_mp4)  {
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_media_source_find2.invokeExact(
+                    Util.writeCString(SHARED_ARENA, schema),
+                    Util.writeCString(SHARED_ARENA, vhost),
+                    Util.writeCString(SHARED_ARENA, app),
+                    Util.writeCString(SHARED_ARENA, stream),
+                    from_mp4);
         } catch (Throwable e) {
-            throw new IllegalStateException("Failed to create proxy player", e);
+            throw new RuntimeException(e);
         }
+
+        return new MK_MEDIA_SOURCE(result.address());
+
     }
 
 

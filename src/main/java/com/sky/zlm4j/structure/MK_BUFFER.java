@@ -3,10 +3,12 @@ package com.sky.zlm4j.structure;
 
 
 import com.sky.zlm4j.callback.IMKBufferFreeCallBack;
+import com.sky.zlm4j.core.ZLMediaKit;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
+import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
 public class MK_BUFFER extends  Struct<MK_BUFFER> {
@@ -27,9 +29,14 @@ public class MK_BUFFER extends  Struct<MK_BUFFER> {
      * @param data 数据
      * @return buffer对象
      */
-    public static MK_BUFFER fromString(String data) throws Throwable {
-        MemorySegment dataSegment = SHARED_ARENA.allocateFrom(data);
-        MemorySegment result = (MemorySegment) mk_buffer_from_char.invokeExact(dataSegment, data.length(), MemorySegment.NULL, MemorySegment.NULL);
+    public static MK_BUFFER fromString(String data)  {
+        MemorySegment dataSegment = writeCString(SHARED_ARENA,data);
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_buffer_from_char.invokeExact(dataSegment, data.length(), MemorySegment.NULL, MemorySegment.NULL);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return of(result);
     }
 
@@ -40,47 +47,61 @@ public class MK_BUFFER extends  Struct<MK_BUFFER> {
      * @param freeCb 释放回调
      * @param userData 用户数据
      */
-    public static MK_BUFFER fromPointer(MemorySegment data, long len, IMKBufferFreeCallBack freeCb, MemorySegment userData) throws Throwable {
-        MemorySegment result = (MemorySegment) mk_buffer_from_char.invokeExact(data, len, freeCb.toUpcall(SHARED_ARENA), userData);
+    public static MK_BUFFER mk_buffer_from_char(MemorySegment data, long len, IMKBufferFreeCallBack freeCb, MemorySegment userData)  {
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment)mk_buffer_from_char.invokeExact(data, len, freeCb.toUpcall(SHARED_ARENA), userData);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return of(result);
     }
 
     /**
      * 增加引用
      */
-    public MK_BUFFER ref() throws Throwable {
-        MemorySegment result = (MemorySegment) mk_buffer_ref.invokeExact(MemorySegment.ofAddress(ptr));
+    public MK_BUFFER mk_buffer_ref()  {
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) mk_buffer_ref.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return of(result);
     }
 
     /**
      * 减少引用
      */
-    public void unref() throws Throwable {
-        mk_buffer_unref.invokeExact(MemorySegment.ofAddress(ptr));
+    public void mk_buffer_unref()  {
+        try {
+            mk_buffer_unref.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
      * 获取数据指针
      */
-    public MemorySegment getData() throws Throwable {
-        return (MemorySegment) mk_buffer_get_data.invokeExact(MemorySegment.ofAddress(ptr));
+    public MemorySegment mk_buffer_get_data()  {
+        try {
+            return (MemorySegment) mk_buffer_get_data.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
      * 获取数据大小
      */
-    public long getSize() throws Throwable {
-        return (long) mk_buffer_get_size.invokeExact(MemorySegment.ofAddress(ptr));
+    public long mk_buffer_get_size()  {
+        try {
+            return (long) mk_buffer_get_size.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
-    /**
-     * 获取数据字符串
-     */
-    public String getDataString() throws Throwable {
-        MemorySegment data = getData();
-        long size = getSize();
-        if (data == null || size == 0) return null;
-        return data.getString(0);
-    }
+
 }

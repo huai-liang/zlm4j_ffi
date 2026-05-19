@@ -3,12 +3,16 @@ package com.sky.zlm4j.structure;
 
 import com.sky.zlm4j.callback.IMKFreeUserDataCallBack;
 import com.sky.zlm4j.callback.IMKTcpClientCallBack;
+import com.sky.zlm4j.core.ZLMediaKit;
 
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
+import static com.sky.zlm4j.Util.Util.readCString;
+import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
+import static com.sky.zlm4j.core.ZLMediaKit.mk_tcp_client_get_sock_info;
 
 public class MK_TCP_CLIENT extends  Struct<MK_TCP_CLIENT> {
     private MK_TCP_CLIENT(long ptr) {
@@ -33,9 +37,14 @@ public class MK_TCP_CLIENT extends  Struct<MK_TCP_CLIENT> {
      * @param type 客户端类型: 0=TCP, 1=SSL, 2=WS, 3=WSS
      * @return 客户端对象
      */
-    public static MK_TCP_CLIENT create(IMKTcpClientCallBack events, int type) throws Throwable {
+    public static MK_TCP_CLIENT mk_tcp_client_create(IMKTcpClientCallBack events, int type)  {
         MemorySegment eventsSegment = events != null ? events.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
-        MemorySegment result = (MemorySegment) mk_tcp_client_create.invokeExact(eventsSegment, type);
+        MemorySegment result ;
+        try {
+            result = (MemorySegment) mk_tcp_client_create.invokeExact(eventsSegment, type);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
         return of(result);
     }
 
@@ -46,10 +55,16 @@ public class MK_TCP_CLIENT extends  Struct<MK_TCP_CLIENT> {
      * @param buf 缓冲区
      * @return IP地址字符串
      */
-    public String peerIp(char[] buf) throws Throwable {
+    public String mk_sock_info_peer_ip(char[] buf) {
+        if (buf == null) {return null;}
         MemorySegment bufSegment = SHARED_ARENA.allocateFrom(new String(buf));
-        MemorySegment result = (MemorySegment) mk_sock_info_peer_ip.invokeExact(getSockInfo(), bufSegment);
-        return result != null ? result.getString(0) : null;
+        MemorySegment result;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_sock_info_peer_ip.invokeExact(mk_tcp_client_get_sock_info(), bufSegment);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
+        return readCString(result);
     }
 
     /**
@@ -57,28 +72,46 @@ public class MK_TCP_CLIENT extends  Struct<MK_TCP_CLIENT> {
      * @param buf 缓冲区
      * @return IP地址字符串
      */
-    public String localIp(char[] buf) throws Throwable {
+    public String mk_sock_info_local_ip(char[] buf)  {
+        if (buf == null) {return null;}
         MemorySegment bufSegment = SHARED_ARENA.allocateFrom(new String(buf));
-        MemorySegment result = (MemorySegment) mk_sock_info_local_ip.invokeExact(getSockInfo(), bufSegment);
-        return result != null ? result.getString(0) : null;
+        MemorySegment result = null;
+        try {
+            result = (MemorySegment) ZLMediaKit.mk_sock_info_local_ip.invokeExact(mk_tcp_client_get_sock_info(), bufSegment);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
+        return readCString(result);
     }
 
     /**
      * 获取对端端口号
      */
-    public short peerPort() throws Throwable {
-        return (short) mk_sock_info_peer_port.invokeExact(getSockInfo());
+    public short mk_sock_info_peer_port()  {
+        try {
+            return (short) mk_sock_info_peer_port.invokeExact(mk_tcp_client_get_sock_info());
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
      * 获取本地端口号
      */
-    public short localPort() throws Throwable {
-        return (short) mk_sock_info_local_port.invokeExact(getSockInfo());
+    public short mk_sock_info_local_port()  {
+        try {
+            return (short) mk_sock_info_local_port.invokeExact(mk_tcp_client_get_sock_info());
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
-    private MemorySegment getSockInfo() throws Throwable {
-        return (MemorySegment) mk_tcp_client_get_sock_info.invokeExact(MemorySegment.ofAddress(ptr));
+    private MemorySegment mk_tcp_client_get_sock_info()  {
+        try {
+            return (MemorySegment) mk_tcp_client_get_sock_info.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     // ==================== 客户端操作 ====================
@@ -86,8 +119,12 @@ public class MK_TCP_CLIENT extends  Struct<MK_TCP_CLIENT> {
     /**
      * 释放TCP客户端
      */
-    public void release() throws Throwable {
-        mk_tcp_client_release.invokeExact(MemorySegment.ofAddress(ptr));
+    public void mk_tcp_client_release()  {
+        try {
+            mk_tcp_client_release.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -96,9 +133,13 @@ public class MK_TCP_CLIENT extends  Struct<MK_TCP_CLIENT> {
      * @param port 服务器端口号
      * @param timeOutSec 超时时间（秒）
      */
-    public void connect(String host, short port, float timeOutSec) throws Throwable {
-        MemorySegment hostSegment = SHARED_ARENA.allocateFrom(host);
-        mk_tcp_client_connect.invokeExact(MemorySegment.ofAddress(ptr), hostSegment, port, timeOutSec);
+    public void mk_tcp_client_connect(String host, short port, float timeOutSec)  {
+        MemorySegment hostSegment = writeCString(SHARED_ARENA,host);
+        try {
+            mk_tcp_client_connect.invokeExact(MemorySegment.ofAddress(ptr), hostSegment, port, timeOutSec);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -106,17 +147,25 @@ public class MK_TCP_CLIENT extends  Struct<MK_TCP_CLIENT> {
      * @param data 数据
      * @param len 数据长度，为0时内部通过strlen获取
      */
-    public void send(String data, int len) throws Throwable {
-        MemorySegment dataSegment = SHARED_ARENA.allocateFrom(data);
-        mk_tcp_client_send.invokeExact(MemorySegment.ofAddress(ptr), dataSegment, len);
+    public void mk_tcp_client_send(String data, int len)  {
+        MemorySegment dataSegment = writeCString(SHARED_ARENA,data);
+        try {
+            mk_tcp_client_send.invokeExact(MemorySegment.ofAddress(ptr), dataSegment, len);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
      * 发送buffer数据
      * @param buffer buffer对象
      */
-    public void sendBuffer(MK_BUFFER buffer) throws Throwable {
-        mk_tcp_client_send_buffer.invokeExact(MemorySegment.ofAddress(ptr), buffer.getPointer());
+    public void mk_tcp_client_send_buffer(MK_BUFFER buffer)  {
+        try {
+            mk_tcp_client_send_buffer.invokeExact(MemorySegment.ofAddress(ptr), buffer.getPointer());
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -124,17 +173,25 @@ public class MK_TCP_CLIENT extends  Struct<MK_TCP_CLIENT> {
      * @param data 数据
      * @param len 数据长度
      */
-    public void sendSafe(String data, int len) throws Throwable {
-        MemorySegment dataSegment = SHARED_ARENA.allocateFrom(data);
-        mk_tcp_client_send_safe.invokeExact(MemorySegment.ofAddress(ptr), dataSegment, len);
+    public void mk_tcp_client_send_safe(String data, int len)  {
+        MemorySegment dataSegment = writeCString(SHARED_ARENA,data);
+        try {
+            mk_tcp_client_send_safe.invokeExact(MemorySegment.ofAddress(ptr), dataSegment, len);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
      * 安全发送buffer数据（自动切换到网络线程）
      * @param buffer buffer对象
      */
-    public void sendBufferSafe(MK_BUFFER buffer) throws Throwable {
-        mk_tcp_client_send_buffer_safe.invokeExact(MemorySegment.ofAddress(ptr), buffer.getPointer());
+    public void mk_tcp_client_send_buffer_safe(MK_BUFFER buffer)  {
+        try {
+            mk_tcp_client_send_buffer_safe.invokeExact(MemorySegment.ofAddress(ptr), buffer.getPointer());
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     // ==================== 用户数据管理 ====================
@@ -143,8 +200,12 @@ public class MK_TCP_CLIENT extends  Struct<MK_TCP_CLIENT> {
      * 附着用户数据
      * @param userData 用户数据指针
      */
-    public void setUserData(MemorySegment userData) throws Throwable {
-        mk_tcp_client_set_user_data.invokeExact(MemorySegment.ofAddress(ptr), userData);
+    public void mk_tcp_client_set_user_data(MemorySegment userData)  {
+        try {
+            mk_tcp_client_set_user_data.invokeExact(MemorySegment.ofAddress(ptr), userData);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -152,14 +213,22 @@ public class MK_TCP_CLIENT extends  Struct<MK_TCP_CLIENT> {
      * @param userData 用户数据指针
      * @param freeCb 释放回调
      */
-    public void setUserData(MemorySegment userData, IMKFreeUserDataCallBack freeCb) throws Throwable {
-        mk_tcp_client_set_user_data2.invokeExact(MemorySegment.ofAddress(ptr), userData, freeCb.toUpcall(SHARED_ARENA));
+    public void mk_tcp_client_set_user_data2(MemorySegment userData, IMKFreeUserDataCallBack freeCb)  {
+        try {
+            mk_tcp_client_set_user_data2.invokeExact(MemorySegment.ofAddress(ptr), userData, freeCb.toUpcall(SHARED_ARENA));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
      * 获取用户数据
      */
-    public MemorySegment getUserData() throws Throwable {
-        return (MemorySegment) mk_tcp_client_get_user_data.invokeExact(MemorySegment.ofAddress(ptr));
+    public MemorySegment mk_tcp_client_get_user_data()  {
+        try {
+            return (MemorySegment) mk_tcp_client_get_user_data.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 }

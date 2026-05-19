@@ -83,8 +83,7 @@ public interface BaseCallBack {
         }
         try {
             CallbackType type = resolveCallbackType(classType);
-            MethodHandle boundHandle = type.bindTo(this);
-            return LINKER.upcallStub(boundHandle, type.getFunctionDescriptor(), arena);
+            return LINKER.upcallStub(type.bindTo(this), type.getFunctionDescriptor(), arena);
         } catch (Exception e) {
             return MemorySegment.NULL;
         }

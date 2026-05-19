@@ -18,7 +18,7 @@ public interface IMKStreamChangeCallBack  extends BaseCallBack{
      * @param sender 该MediaSource对象
      */
     // 核心方法：接收 MemorySegment
-    void invokeExact(int regist, MemorySegment sender) throws Throwable;
+    void invokeExact(int regist, MemorySegment sender) ;
 
     // 辅助方法：接收 MK_MEDIA_SOURCE 类型
     static IMKStreamChangeCallBack of(AdapterFunction adapter) {
@@ -27,7 +27,7 @@ public interface IMKStreamChangeCallBack  extends BaseCallBack{
 
     @FunctionalInterface
     interface AdapterFunction {
-        void accept(int regist, MK_MEDIA_SOURCE sender) throws Throwable;
+        void accept(int regist, MK_MEDIA_SOURCE sender) ;
     }
 
 }

@@ -11,7 +11,7 @@ public interface IMKFrameOutCallBack extends BaseCallBack{
     /**
      * 输出frame回调
      */
-     void invokeExact(MemorySegment user_data, MemorySegment frame) throws Throwable;
+     void invokeExact(MemorySegment user_data, MemorySegment frame) ;
 
     // 辅助方法：接收 MK_MEDIA_SOURCE 类型
     static IMKFrameOutCallBack of(AdapterFunction adapter) {
@@ -20,6 +20,6 @@ public interface IMKFrameOutCallBack extends BaseCallBack{
 
     @FunctionalInterface
     interface AdapterFunction {
-        void accept(MemorySegment user_data, MK_FRAME frame) throws Throwable;
+        void accept(MemorySegment user_data, MK_FRAME frame) ;
     }
 }

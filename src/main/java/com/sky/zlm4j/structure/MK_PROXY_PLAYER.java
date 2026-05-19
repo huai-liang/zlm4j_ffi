@@ -98,22 +98,29 @@ public final class MK_PROXY_PLAYER  extends  Struct<MK_PROXY_PLAYER>{
     }
 
     // 字符串参数方法 - 每次调用创建临时字符串
-    public void mk_proxy_player_set_option(String key, String val) throws Throwable {
+    public void mk_proxy_player_set_option(String key, String val)  {
         if (closed) return;
-        try (Arena tempArena = Arena.ofConfined()) {
-            mk_proxy_player_set_option.invokeExact(
-                    MemorySegment.ofAddress(ptr),
-                    writeCString(tempArena, key),
-                    writeCString(tempArena, val)
-            );
-        }
+
+            try {
+                mk_proxy_player_set_option.invokeExact(
+                        MemorySegment.ofAddress(ptr),
+                        writeCString(SHARED_ARENA, key),
+                        writeCString( SHARED_ARENA, val)
+                );
+            } catch (Throwable e) {
+                throw new RuntimeException(e);
+            }
+
     }
 
-    public void mk_proxy_player_play(String url) throws Throwable {
+    public void mk_proxy_player_play(String url)  {
         if (closed) return;
-        try (Arena tempArena = Arena.ofConfined()) {
-            mk_proxy_player_play.invokeExact(MemorySegment.ofAddress(ptr), writeCString(tempArena, url));
-        }
+            try {
+                mk_proxy_player_play.invokeExact(MemorySegment.ofAddress(ptr), writeCString(SHARED_ARENA, url));
+            } catch (Throwable e) {
+                throw new RuntimeException(e);
+            }
+
     }
 
     /**
@@ -127,9 +134,14 @@ public final class MK_PROXY_PLAYER  extends  Struct<MK_PROXY_PLAYER>{
      * @param user_data_free  用户数据释放回调
      * @throws IllegalStateException 如果播放器已关闭
      */
-    public void mk_proxy_player_set_on_play_result(IMKProxyPlayerCallBack cb, MemorySegment user_data, IMKFreeUserDataCallBack user_data_free) throws Throwable {
+    public void mk_proxy_player_set_on_play_result(IMKProxyPlayerCallBack cb, MemorySegment user_data, IMKFreeUserDataCallBack user_data_free)  {
         MemorySegment segment = user_data_free == null ? MemorySegment.NULL : user_data_free.toUpcall(SHARED_ARENA);
-        mk_proxy_player_set_on_play_result.invokeExact(MemorySegment.ofAddress(ptr), cb.toUpcall(SHARED_ARENA), user_data,segment );
+        MemorySegment userData = user_data == null ? MemorySegment.NULL : user_data;
+        try {
+            mk_proxy_player_set_on_play_result.invokeExact(MemorySegment.ofAddress(ptr), cb.toUpcall(SHARED_ARENA), userData,segment );
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
 
@@ -141,14 +153,24 @@ public final class MK_PROXY_PLAYER  extends  Struct<MK_PROXY_PLAYER>{
      * @param cb        回调指针
      * @param user_data 用户数据指针
      */
-    public void mk_proxy_player_set_on_close(IMKProxyPlayerCallBack cb,MemorySegment user_data) throws Throwable {
+    public void mk_proxy_player_set_on_close(IMKProxyPlayerCallBack cb,MemorySegment user_data)  {
         MemorySegment proxy_callback_ptr =cb.toUpcall(SHARED_ARENA);
-        mk_proxy_player_set_on_close.invokeExact(MemorySegment.ofAddress(ptr), proxy_callback_ptr, user_data);
+        MemorySegment userData = user_data == null ? MemorySegment.NULL : user_data;
+        try {
+            mk_proxy_player_set_on_close.invokeExact(MemorySegment.ofAddress(ptr), proxy_callback_ptr, userData);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
-    public void mk_proxy_player_set_on_close2(IMKProxyPlayerCallBack cb,MemorySegment user_data,IMKFreeUserDataCallBack user_data_free_callback) throws Throwable {
+    public void mk_proxy_player_set_on_close2(IMKProxyPlayerCallBack cb,MemorySegment user_data,IMKFreeUserDataCallBack user_data_free_callback) {
         MemorySegment proxy_callback_ptr =cb.toUpcall(SHARED_ARENA);
+        MemorySegment userData = user_data == null ? MemorySegment.NULL : user_data;
         MemorySegment user_data_free_ptr =user_data_free_callback.toUpcall(SHARED_ARENA);
-        mk_proxy_player_set_on_close2.invokeExact(MemorySegment.ofAddress(ptr), proxy_callback_ptr, user_data, user_data_free_ptr);
+        try {
+            mk_proxy_player_set_on_close2.invokeExact(MemorySegment.ofAddress(ptr), proxy_callback_ptr, userData, user_data_free_ptr);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
     public int mk_proxy_player_total_reader_count() {
         if (closed) return 0;
