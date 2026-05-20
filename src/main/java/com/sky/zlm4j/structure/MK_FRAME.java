@@ -75,24 +75,7 @@ public class MK_FRAME extends Struct<MK_FRAME>{
         return of(result);
     }
 
-    /**
-     * 创建frame对象（自动拷贝数据）
-     * @param codecId 编解码类型
-     * @param dts 解码时间戳
-     * @param pts 显示时间戳
-     * @param data 数据字符串
-     * @return frame对象
-     */
-    public static MK_FRAME mk_frame_create(int codecId, long dts, long pts, String data)  {
-        MemorySegment dataSegment = writeCString(SHARED_ARENA,data);
-        MemorySegment result = null;
-        try {
-            result = (MemorySegment) mk_frame_create.invokeExact(codecId, dts, pts, dataSegment, data.length(), MemorySegment.NULL, MemorySegment.NULL);
-        } catch (Throwable e) {
-            throw new RuntimeException(e);
-        }
-        return of(result);
-    }
+
 
 
 
