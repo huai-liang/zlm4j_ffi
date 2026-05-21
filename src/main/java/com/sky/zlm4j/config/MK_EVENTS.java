@@ -1,10 +1,9 @@
-package com.sky.zlm4j.structure;
+package com.sky.zlm4j.config;
 
 import com.sky.zlm4j.callback.*;
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
-import java.lang.reflect.Field;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static com.sky.zlm4j.core.ZLMediaKit.mk_events_listen;
@@ -90,7 +89,6 @@ public class MK_EVENTS {
     // 注册所有回调
     public void mk_events_listen() {
         if (listening) return;
-
         for (String name : FIELD_NAMES) {
             Object callback = getFieldValue(name);
             if (callback != null) {

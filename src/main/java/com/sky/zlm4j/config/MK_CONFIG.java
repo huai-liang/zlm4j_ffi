@@ -1,6 +1,5 @@
-package com.sky.zlm4j.structure;
+package com.sky.zlm4j.config;
 
-import com.sky.zlm4j.core.ZLMediaKit;
 import lombok.Data;
 
 import java.lang.foreign.*;
@@ -28,7 +27,6 @@ import static com.sky.zlm4j.core.ZLMediaKit.mk_env_init2;
  */
 @Data
 public class MK_CONFIG {
-
     // 线程数
     private int thread_num;
     // 日志级别,支持0~4
@@ -77,18 +75,18 @@ public class MK_CONFIG {
     private static final long SSL_PWD_OFFSET = MK_CONFIG.byteOffset(MemoryLayout.PathElement.groupElement("ssl_pwd"));
 
     // 整数类型字段的索引偏移量（除以4）
-    public static final long THREAD_NUM_INDEX = THREAD_NUM_OFFSET / 4;
-    public static final long LOG_LEVEL_INDEX = LOG_LEVEL_OFFSET / 4;
-    public static final long LOG_MASK_INDEX = LOG_MASK_OFFSET / 4;
-    public static final long LOG_FILE_DAYS_INDEX = LOG_FILE_DAYS_OFFSET / 4;
-    public static final long INI_IS_PATH_INDEX = INI_IS_PATH_OFFSET / 4;
-    public static final long SSL_IS_PATH_INDEX = SSL_IS_PATH_OFFSET / 4;
+    private static final long THREAD_NUM_INDEX = THREAD_NUM_OFFSET / 4;
+    private static final long LOG_LEVEL_INDEX = LOG_LEVEL_OFFSET / 4;
+    private static final long LOG_MASK_INDEX = LOG_MASK_OFFSET / 4;
+    private static final long LOG_FILE_DAYS_INDEX = LOG_FILE_DAYS_OFFSET / 4;
+    private static final long INI_IS_PATH_INDEX = INI_IS_PATH_OFFSET / 4;
+    private static final long SSL_IS_PATH_INDEX = SSL_IS_PATH_OFFSET / 4;
 
     // 指针类型字段的索引偏移量（除以8）
-    public static final long LOG_FILE_PATH_INDEX = LOG_FILE_PATH_OFFSET / 8;
-    public static final long INI_INDEX = INI_OFFSET / 8;
-    public static final long SSL_INDEX = SSL_OFFSET / 8;
-    public static final long SSL_PWD_INDEX = SSL_PWD_OFFSET / 8;
+    private static final long LOG_FILE_PATH_INDEX = LOG_FILE_PATH_OFFSET / 8;
+    private static final long INI_INDEX = INI_OFFSET / 8;
+    private static final long SSL_INDEX = SSL_OFFSET / 8;
+    private static final long SSL_PWD_INDEX = SSL_PWD_OFFSET / 8;
 
 
     public MK_CONFIG(int thread_num, int log_level, int log_mask, String log_file_path, int log_file_days, int ini_is_path, String ini, int ssl_is_path, String ssl, String ssl_pwd) {
@@ -107,10 +105,69 @@ public class MK_CONFIG {
     /**
      * 设置结构体中的字符串字段
      */
-    public static void setStringField(MemorySegment struct, long index, String value, Arena arena) {
+    private static void setStringField(MemorySegment struct, long index, String value, Arena arena) {
         MemorySegment strSegment = value != null
                 ? arena.allocateFrom(value, StandardCharsets.UTF_8)
                 : MemorySegment.NULL;
         struct.setAtIndex(ValueLayout.ADDRESS, index, strSegment);
+    }
+
+
+
+    /**
+     * 初始化环境参数
+     *  thread_num    线程数
+     *  log_level     日志等级 0：TRACE 1：DEBUG 2：INFO 3：WARN 4：ERROR
+     *  log_mask      日志输入 1：LOG_CONSOLE输出到控制台  2：LOG_FILE输入到文件 4：LOG_CALLBACK输出到回调函数
+     *  log_file_path 文件日志保存路径,路径可以不存在(内部可以创建文件夹)，设置为NULL关闭日志输出至文件
+     *  log_file_days 文件日志保存天数,设置为0关闭日志文件
+     *  ini_is_path   配置文件是内容还是路径
+     *  ini           配置文件内容或路径，可以为NULL,如果该文件不存在，那么将导出默认配置至该文件
+     *  ssl_is_path   ssl证书是内容还是路径
+     *  ssl           ssl证书内容或路径，可以为NULL
+     *  ssl_pwd       证书密码，可以为NULL
+     */
+    public void mk_env_init(MK_CONFIG mk_config) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment config = arena.allocate(MK_CONFIG);
+            // 设置整数字段
+            config.setAtIndex(ValueLayout.JAVA_INT, THREAD_NUM_INDEX, mk_config.getThread_num());
+            config.setAtIndex(ValueLayout.JAVA_INT, LOG_LEVEL_INDEX, mk_config.getLog_level());
+            config.setAtIndex(ValueLayout.JAVA_INT, LOG_MASK_INDEX, mk_config.getLog_mask());
+            config.setAtIndex(ValueLayout.JAVA_INT, LOG_FILE_DAYS_INDEX, mk_config.getLog_file_days());
+            config.setAtIndex(ValueLayout.JAVA_INT, INI_IS_PATH_INDEX, mk_config.getIni_is_path());
+            config.setAtIndex(ValueLayout.JAVA_INT, SSL_IS_PATH_INDEX, mk_config.getSsl_is_path());
+            // 设置字符串字段
+            setStringField(config, LOG_FILE_PATH_INDEX, mk_config.getLog_file_path(), arena);
+            setStringField(config, INI_INDEX, mk_config.getIni(), arena);
+            setStringField(config, SSL_INDEX, mk_config.getSsl(), arena);
+            setStringField(config, SSL_PWD_INDEX, mk_config.getSsl_pwd(), arena);
+            mk_env_init.invokeExact(config);
+        } catch (Throwable e) {
+            throw new RuntimeException("[mk_env_init]:", e);
+        }
+    }
+
+    /**
+     * 初始化 ZLMediaKit 环境（使用参数直接传递方式）
+     */
+    public  void mk_env_init2(int threadNum, int logLevel, int logMask,
+                              String logFilePath, int logFileDays,
+                              int iniIsPath, String ini,
+                              int sslIsPath, String ssl, String sslPwd) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_env_init2.invokeExact(
+                    threadNum, logLevel, logMask,
+                    writeCString(arena, logFilePath),
+                    logFileDays,
+                    iniIsPath,
+                    writeCString(arena, ini),
+                    sslIsPath,
+                    writeCString(arena, ssl),
+                    writeCString(arena, sslPwd)
+            );
+        } catch (Throwable e) {
+            throw new RuntimeException("[mk_env_init2]: " + e.getMessage(), e);
+        }
     }
 }

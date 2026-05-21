@@ -1,4 +1,4 @@
-package com.sky.zlm4j.structure;
+package com.sky.zlm4j.config;
 
 import java.lang.foreign.*;
 
@@ -42,7 +42,6 @@ public class CodecArgs {
 
     public MemorySegment getPointer(Arena arena) {
         MemorySegment segment = arena.allocate(UNION_LAYOUT);
-
         if (codecType == 0) { // video
             segment.set(JAVA_INT, 0, width);
             segment.set(JAVA_INT, 4, height);
@@ -51,7 +50,6 @@ public class CodecArgs {
             segment.set(JAVA_INT, 0, channels);
             segment.set(JAVA_INT, 4, sampleRate);
         }
-
         return segment;
     }
 

@@ -9,47 +9,36 @@ import java.util.function.Function;
  * @param <T> 子类类型，用于链式调用
  */
 public abstract class Struct<T extends Struct<T>> {
-    protected static final Arena SHARED_ARENA = Arena.ofShared();
-    protected final long ptr;
-    protected Struct(long ptr) {
+    protected final MemorySegment ptr;
+    protected Struct(MemorySegment ptr) {
         this.ptr = ptr;
     }
     /**
      * 获取 MemorySegment 表示
      */
     public MemorySegment getPointer() {
-        return ptr == 0 ? MemorySegment.NULL : MemorySegment.ofAddress(ptr);
+        return  ptr;
     }
 
     /**
      * 获取原始指针地址
      */
     public long getAddress() {
-        return ptr;
+        return ptr.address();
     }
 
     /**
      * 检查对象是否有效
      */
     public boolean isValid() {
-        return ptr != 0;
+        return ptr!=MemorySegment.NULL;
     }
 
-    /**
-     * 创建子类实例的工厂方法模板
-     */
-    protected static <T extends Struct<T>> T of(long ptr, Function<Long, T> constructor) {
-        return ptr == 0 ? null : constructor.apply(ptr);
+    protected static <T extends Struct<T>> T of(MemorySegment segment, Function<MemorySegment, T> constructor) {
+        return segment == null || segment.address() == 0 ? null : constructor.apply(segment);
     }
-
-    protected static <T extends Struct<T>> T of(MemorySegment segment, Function<Long, T> constructor) {
-        return segment == null || segment.address() == 0 ? null : constructor.apply(segment.address());
-    }
-
-
 
     // ==================== 比较和哈希 ====================
-
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
@@ -60,11 +49,11 @@ public abstract class Struct<T extends Struct<T>> {
 
     @Override
     public int hashCode() {
-        return Long.hashCode(ptr);
+        return Long.hashCode(ptr.address());
     }
 
     @Override
     public String toString() {
-        return getClass().getSimpleName() + "{ptr=0x" + Long.toHexString(ptr) + "}";
+        return getClass().getSimpleName() + "{ptr=0x" + Long.toHexString(ptr.address()) + "}";
     }
 }

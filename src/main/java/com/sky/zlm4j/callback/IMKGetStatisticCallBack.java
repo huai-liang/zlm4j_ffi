@@ -1,7 +1,6 @@
 package com.sky.zlm4j.callback;
 
 
-import com.sky.zlm4j.structure.MK_FRAME;
 import com.sky.zlm4j.structure.MK_INI;
 
 import java.lang.foreign.MemorySegment;

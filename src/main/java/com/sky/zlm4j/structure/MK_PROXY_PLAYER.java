@@ -2,17 +2,21 @@ package com.sky.zlm4j.structure;
 
 import com.sky.zlm4j.callback.IMKFreeUserDataCallBack;
 import com.sky.zlm4j.callback.IMKProxyPlayerCallBack;
+
 import java.lang.foreign.*;
+
+import  com.sky.zlm4j.core.ZLMediaKit.*;
 
 import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
+import static com.sky.zlm4j.core.ZLMediaKit.mk_proxy_player_release;
 
 
 public final class MK_PROXY_PLAYER  extends  Struct<MK_PROXY_PLAYER>{
 
     private volatile boolean closed = false;
 
-    private MK_PROXY_PLAYER(long ptr) {
+    private MK_PROXY_PLAYER(MemorySegment ptr) {
         super(ptr);
     }
 
@@ -20,182 +24,173 @@ public final class MK_PROXY_PLAYER  extends  Struct<MK_PROXY_PLAYER>{
         return of(ptr, MK_PROXY_PLAYER::new);
     }
 
-    public static MK_PROXY_PLAYER of(long ptr) {
-        return of(ptr, MK_PROXY_PLAYER::new);
-    }
-
-    public boolean isAlive() {
-        return !closed && ptr != 0;
-    }
-
-    public boolean isClosed() {
-        return closed;
-    }
-
-    // 创建方法优化 - 使用临时 Arena 避免内存泄漏
-    public static MK_PROXY_PLAYER mk_proxy_player_create(String vhost, String app, String stream,
-                                                         int hls_enabled, int mp4_enabled) {
-        // 使用 try-with-resources 自动释放临时内存
-        try (Arena tempArena = Arena.ofConfined()) {
-            MemorySegment result = (MemorySegment) mk_proxy_player_create.invokeExact(
-                    writeCString(tempArena, vhost),
-                    writeCString(tempArena, app),
-                    writeCString(tempArena, stream),
+    /**
+     * 创建代理播放器
+     */
+    public  MK_PROXY_PLAYER mk_proxy_player_create(String vhost, String app, String stream,
+                                                         int hls_enabled, int mp4_enabled, Arena arena) {
+        MemorySegment result;
+        try {
+            result = (MemorySegment) mk_proxy_player_create.invokeExact(
+                    writeCString(arena, vhost),
+                    writeCString(arena, app),
+                    writeCString(arena, stream),
                     hls_enabled,
                     mp4_enabled
             );
-            return new MK_PROXY_PLAYER(result.address());
         } catch (Throwable e) {
-            throw new IllegalStateException("Failed to create proxy player", e);
+            throw new RuntimeException("[mk_proxy_player_create]: " + e.getMessage(), e);
         }
+        return MK_PROXY_PLAYER.of(result);
     }
 
-    public static MK_PROXY_PLAYER mk_proxy_player_create2(String vhost, String app, String stream, MK_INI option) {
-        try (Arena tempArena = Arena.ofConfined()) {
-            MemorySegment result = (MemorySegment) mk_proxy_player_create2.invokeExact(
-                    writeCString(tempArena, vhost),
-                    writeCString(tempArena, app),
-                    writeCString(tempArena, stream),
+    /**
+     * 创建代理播放器（带配置）
+     */
+    public  MK_PROXY_PLAYER mk_proxy_player_create2(String vhost, String app, String stream, MK_INI option, Arena arena) {
+        MemorySegment result;
+        try {
+            result = (MemorySegment) mk_proxy_player_create2.invokeExact(
+                    writeCString(arena, vhost),
+                    writeCString(arena, app),
+                    writeCString(arena, stream),
                     option.getPointer()
             );
-            return new MK_PROXY_PLAYER(result.address());
         } catch (Throwable e) {
-            throw new IllegalStateException("Failed to create proxy player with option", e);
+            throw new RuntimeException("[mk_proxy_player_create2]: " + e.getMessage(), e);
         }
+        return MK_PROXY_PLAYER.of(result);
     }
 
-    public static MK_PROXY_PLAYER mk_proxy_player_create3(String vhost, String app, String stream,
-                                                          int hls_enabled, int mp4_enabled, int retry_count) {
-        try (Arena tempArena = Arena.ofConfined()) {
-            MemorySegment result = (MemorySegment) mk_proxy_player_create3.invokeExact(
-                    writeCString(tempArena, vhost),
-                    writeCString(tempArena, app),
-                    writeCString(tempArena, stream),
+    /**
+     * 创建代理播放器（带重试次数）
+     */
+    public  MK_PROXY_PLAYER mk_proxy_player_create3(String vhost, String app, String stream,
+                                                          int hls_enabled, int mp4_enabled, int retry_count, Arena arena) {
+        MemorySegment result;
+        try {
+            result = (MemorySegment) mk_proxy_player_create3.invokeExact(
+                    writeCString(arena, vhost),
+                    writeCString(arena, app),
+                    writeCString(arena, stream),
                     hls_enabled,
                     mp4_enabled,
                     retry_count
             );
-            return new MK_PROXY_PLAYER(result.address());
         } catch (Throwable e) {
-            throw new IllegalStateException("Failed to create proxy player with retry count", e);
+            throw new RuntimeException("[mk_proxy_player_create3]: " + e.getMessage(), e);
         }
+        return MK_PROXY_PLAYER.of(result);
     }
 
-    public static MK_PROXY_PLAYER mk_proxy_player_create4(String vhost, String app, String stream,
-                                                          MK_INI option, int retry_count) {
-        try (Arena tempArena = Arena.ofConfined()) {
-            MemorySegment result = (MemorySegment) mk_proxy_player_create4.invokeExact(
-                    writeCString(tempArena, vhost),
-                    writeCString(tempArena, app),
-                    writeCString(tempArena, stream),
+    /**
+     * 创建代理播放器（带配置和重试次数）
+     */
+    public  MK_PROXY_PLAYER mk_proxy_player_create4(String vhost, String app, String stream,
+                                                          MK_INI option, int retry_count, Arena arena) {
+        MemorySegment result;
+        try {
+            result = (MemorySegment) mk_proxy_player_create4.invokeExact(
+                    writeCString(arena, vhost),
+                    writeCString(arena, app),
+                    writeCString(arena, stream),
                     option.getPointer(),
                     retry_count
             );
-            return new MK_PROXY_PLAYER(result.address());
         } catch (Throwable e) {
-            throw new IllegalStateException("Failed to create proxy player with option and retry count", e);
+            throw new RuntimeException("[mk_proxy_player_create4]: " + e.getMessage(), e);
         }
-    }
-
-    // 字符串参数方法 - 每次调用创建临时字符串
-    public void mk_proxy_player_set_option(String key, String val)  {
-        if (closed) return;
-
-            try {
-                mk_proxy_player_set_option.invokeExact(
-                        MemorySegment.ofAddress(ptr),
-                        writeCString(SHARED_ARENA, key),
-                        writeCString( SHARED_ARENA, val)
-                );
-            } catch (Throwable e) {
-                throw new RuntimeException(e);
-            }
-
-    }
-
-    public void mk_proxy_player_play(String url)  {
-        if (closed) return;
-            try {
-                mk_proxy_player_play.invokeExact(MemorySegment.ofAddress(ptr), writeCString(SHARED_ARENA, url));
-            } catch (Throwable e) {
-                throw new RuntimeException(e);
-            }
-
+        return MK_PROXY_PLAYER.of(result);
     }
 
     /**
-     * 设置代理第一次播放结果回调
-     * <p>
-     * 如果第一次播放失败，可以认作是启动失败
-     * </p>
-     *
-     * @param cb              回调指针
-     * @param user_data       用户数据指针
-     * @param user_data_free  用户数据释放回调
-     * @throws IllegalStateException 如果播放器已关闭
+     * 设置代理播放器选项
      */
-    public void mk_proxy_player_set_on_play_result(IMKProxyPlayerCallBack cb, MemorySegment user_data, IMKFreeUserDataCallBack user_data_free)  {
-        MemorySegment segment = user_data_free == null ? MemorySegment.NULL : user_data_free.toUpcall(SHARED_ARENA);
-        MemorySegment userData = user_data == null ? MemorySegment.NULL : user_data;
+    public  void mk_proxy_player_set_option( String key, String val, Arena arena) {
         try {
-            mk_proxy_player_set_on_play_result.invokeExact(MemorySegment.ofAddress(ptr), cb.toUpcall(SHARED_ARENA), userData,segment );
+            mk_proxy_player_set_option.invokeExact(
+                    ptr,
+                    writeCString(arena, key),
+                    writeCString(arena, val)
+            );
         } catch (Throwable e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("[mk_proxy_player_set_option]: " + e.getMessage(), e);
         }
     }
-
 
     /**
-     * 监听MediaSource.close()事件
-     * 在选择关闭一个关联的MediaSource时，将会最终触发到该回调
-     * 你应该通过该事件调用mk_proxy_player_release函数并且释放其他资源
-     *
-     * @param cb        回调指针
-     * @param user_data 用户数据指针
+     * 开始代理播放
      */
-    public void mk_proxy_player_set_on_close(IMKProxyPlayerCallBack cb,MemorySegment user_data)  {
-        MemorySegment proxy_callback_ptr =cb.toUpcall(SHARED_ARENA);
-        MemorySegment userData = user_data == null ? MemorySegment.NULL : user_data;
+    public  void mk_proxy_player_play( String url, Arena arena) {
         try {
-            mk_proxy_player_set_on_close.invokeExact(MemorySegment.ofAddress(ptr), proxy_callback_ptr, userData);
+            mk_proxy_player_play.invokeExact(ptr, writeCString(arena, url));
         } catch (Throwable e) {
-            throw new RuntimeException(e);
-        }
-    }
-    public void mk_proxy_player_set_on_close2(IMKProxyPlayerCallBack cb,MemorySegment user_data,IMKFreeUserDataCallBack user_data_free_callback) {
-        MemorySegment proxy_callback_ptr =cb.toUpcall(SHARED_ARENA);
-        MemorySegment userData = user_data == null ? MemorySegment.NULL : user_data;
-        MemorySegment user_data_free_ptr =user_data_free_callback.toUpcall(SHARED_ARENA);
-        try {
-            mk_proxy_player_set_on_close2.invokeExact(MemorySegment.ofAddress(ptr), proxy_callback_ptr, userData, user_data_free_ptr);
-        } catch (Throwable e) {
-            throw new RuntimeException(e);
-        }
-    }
-    public int mk_proxy_player_total_reader_count() {
-        if (closed) return 0;
-        try {
-            return (int) mk_proxy_player_total_reader_count.invokeExact(MemorySegment.ofAddress(ptr));
-        } catch (Throwable e) {
-            return 0;
+            throw new RuntimeException("[mk_proxy_player_play]: " + e.getMessage(), e);
         }
     }
 
-    public void mk_proxy_player_release() {
-        if (closed) return;
-
-        synchronized (this) {
-            if (closed) return;
-            closed = true;
-        }
-
+    /**
+     * 设置代理播放结果回调
+     */
+    public  void mk_proxy_player_set_on_play_result( IMKProxyPlayerCallBack cb,
+                                                          MemorySegment userData, IMKFreeUserDataCallBack userDataFree, Arena arena) {
+        MemorySegment segment = userDataFree == null ? MemorySegment.NULL : userDataFree.toUpcall(arena);
+        MemorySegment userDataSeg = userData == null ? MemorySegment.NULL : userData;
         try {
-            mk_proxy_player_release.invokeExact(MemorySegment.ofAddress(ptr));
+            mk_proxy_player_set_on_play_result.invokeExact(ptr, cb.toUpcall(arena), userDataSeg, segment);
         } catch (Throwable e) {
-            System.err.println("Error releasing proxy player: " + e.getMessage());
+            throw new RuntimeException("[mk_proxy_player_set_on_play_result]: " + e.getMessage(), e);
         }
-        // 注意：不关闭 SHARED_ARENA，因为它是所有实例共享的
     }
 
+    /**
+     * 设置代理播放器关闭回调
+     */
+    public  void mk_proxy_player_set_on_close( IMKProxyPlayerCallBack cb, MemorySegment userData, Arena arena) {
+        MemorySegment proxyCallbackPtr = cb.toUpcall(arena);
+        MemorySegment userDataSeg = userData == null ? MemorySegment.NULL : userData;
+        try {
+            mk_proxy_player_set_on_close.invokeExact(ptr, proxyCallbackPtr, userDataSeg);
+        } catch (Throwable e) {
+            throw new RuntimeException("[mk_proxy_player_set_on_close]: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 设置代理播放器关闭回调（带释放回调）
+     */
+    public  void mk_proxy_player_set_on_close2( IMKProxyPlayerCallBack cb,
+                                                     MemorySegment userData, IMKFreeUserDataCallBack userDataFreeCb, Arena arena) {
+        MemorySegment proxyCallbackPtr = cb.toUpcall(arena);
+        MemorySegment userDataSeg = userData == null ? MemorySegment.NULL : userData;
+        MemorySegment userDataFreePtr = userDataFreeCb.toUpcall(arena);
+        try {
+            mk_proxy_player_set_on_close2.invokeExact(ptr, proxyCallbackPtr, userDataSeg, userDataFreePtr);
+        } catch (Throwable e) {
+            throw new RuntimeException("[mk_proxy_player_set_on_close2]: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 获取代理播放器总读者数
+     */
+    public  int mk_proxy_player_total_reader_count() {
+        try {
+            return (int) mk_proxy_player_total_reader_count.invokeExact(ptr);
+        } catch (Throwable e) {
+            throw new RuntimeException("[mk_proxy_player_total_reader_count]: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 释放代理播放器
+     */
+    public  void mk_proxy_player_release() {
+        try {
+            mk_proxy_player_release.invokeExact(ptr);
+        } catch (Throwable e) {
+            throw new RuntimeException("[mk_proxy_player_release]: " + e.getMessage(), e);
+        }
+    }
 
 }
