@@ -3122,9 +3122,9 @@ public final class ZLMApi {
      */
     public static MK_FRAME mk_frame_create(int codecId, long dts, long pts,
                                                 MemorySegment data, long size,
-                                                IMKFrameDataReleaseCallBack cb, MemorySegment userData) {
+                                                IMKFrameDataReleaseCallBack cb, MemorySegment userData,Arena arena) {
 
-        try(Arena arena=Arena.ofConfined()) {
+        try {
             MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
             MemorySegment segment = userData == null ? MemorySegment.NULL : userData;
             return MK_FRAME.of((MemorySegment) mk_frame_create.invokeExact(codecId, dts, pts, data, size, cbSegment, segment));
@@ -3155,9 +3155,9 @@ public final class ZLMApi {
 
     public static MemorySegment mk_frame_create3(int codecId, long dts, long pts,
                                                  MemorySegment data, long size,
-                                                 IMKFrameDataReleaseCallBack cb, MemorySegment userData) {
+                                                 IMKFrameDataReleaseCallBack cb, MemorySegment userData, Arena arena) {
 
-        try(Arena arena=Arena.ofConfined()) {
+        try {
             MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
             MemorySegment segment = userData == null ? MemorySegment.NULL : userData;
             return (MemorySegment) mk_frame_create.invokeExact(codecId, dts, pts, data, size, cbSegment, segment);

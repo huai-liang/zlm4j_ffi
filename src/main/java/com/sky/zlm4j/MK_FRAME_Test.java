@@ -97,7 +97,7 @@ public class MK_FRAME_Test {
             // 直接发送 NAL 单元（不带起始码）
             MemorySegment dataSegment = arena.allocate(frameData.length);
             dataSegment.copyFrom(MemorySegment.ofArray(frameData));
-            MK_FRAME mkFrame = mk_frame_create(0, dts, dts, dataSegment, frameData.length, null, null);
+            MK_FRAME mkFrame = mk_frame_create(0, dts, dts, dataSegment, frameData.length, null, null,Arena.ofConfined());
 
             int ret = media.mk_media_input_frame(mkFrame);
 
