@@ -3,7 +3,7 @@ package com.sky.zlm4j.callback;
 import com.sky.zlm4j.structure.MK_BUFFER;
 import com.sky.zlm4j.structure.MK_TCP_CLIENT;
 
-public interface IMKTcpClientCallBack extends BaseCallBack{
+public interface IMKTcpClientCallBack {
 
     /**
      * 连接服务器成功或失败回调

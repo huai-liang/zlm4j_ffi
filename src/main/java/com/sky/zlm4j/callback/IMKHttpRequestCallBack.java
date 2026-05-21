@@ -13,6 +13,7 @@ import static com.sky.zlm4j.Util.Util.readCString;
 /**
  * 收到http api请求广播(包括GET/POST)
  */
+@CallbackMeta(value = "HTTP_REQUEST", returnType = void.class)
 public interface IMKHttpRequestCallBack  {
     /**
      * 收到http api请求广播(包括GET/POST)

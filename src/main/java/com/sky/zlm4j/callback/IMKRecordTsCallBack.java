@@ -8,6 +8,7 @@ import java.lang.foreign.MemorySegment;
 /**
  * 录制ts分片文件成功后广播
  */
+@CallbackMeta(value = "RECORD_TS", returnType = void.class)
 public interface IMKRecordTsCallBack {
     /**
      * 录制ts分片文件成功后广播

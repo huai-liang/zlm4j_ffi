@@ -6,7 +6,7 @@ import com.sky.zlm4j.structure.MK_FRAME;
 
 import java.lang.foreign.MemorySegment;
 
-
+@CallbackMeta(value = "FRAME_MERGER", returnType = void.class)
 public interface IMKFrameMergerCallBack extends BaseCallBack {
 
     /**

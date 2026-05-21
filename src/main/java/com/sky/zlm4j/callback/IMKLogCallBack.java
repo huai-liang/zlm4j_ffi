@@ -11,6 +11,7 @@ import static com.sky.zlm4j.Util.Util.readCString;
 /**
  * 日志输出广播
  */
+@CallbackMeta(value = "LOG", returnType = void.class)
 public interface IMKLogCallBack  {
     /**
      * 日志输出广播

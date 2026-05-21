@@ -9,6 +9,7 @@ import java.lang.foreign.MemorySegment;
  * @author lidaofu
  * @since 2023/11/23
  **/
+@CallbackMeta(value = "RTP_SERVER_DETACH", returnType = void.class)
 public interface IMKRtpServerDetachCallBack  extends BaseCallBack{
 
     /**

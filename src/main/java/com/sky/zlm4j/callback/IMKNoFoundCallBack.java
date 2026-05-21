@@ -12,6 +12,7 @@ import java.lang.foreign.MemorySegment;
  * @author lidaofu
  * @since 2023/11/23
  **/
+@CallbackMeta(value = "NO_FOUND", returnType = void.class)
 public interface IMKNoFoundCallBack  {
     /**
      * 未找到流后会广播该事件，请在监听该事件后去拉流或其他方式产生流，这样就能按需拉流了

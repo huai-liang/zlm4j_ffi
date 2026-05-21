@@ -6,7 +6,7 @@ import com.sky.zlm4j.structure.MK_MEDIA_SOURCE;
 
 import java.lang.foreign.MemorySegment;
 
-
+@CallbackMeta(value = "FRAME_OUT", returnType = void.class)
 public interface IMKFrameOutCallBack extends BaseCallBack{
     /**
      * 输出frame回调

@@ -7,9 +7,8 @@ import java.lang.foreign.MemorySegment;
 
 /**
  * rtc sctp连接中回调
- *
-
  **/
+@CallbackMeta(value = "RTC_SCTP_CONNECTING", returnType = void.class)
 public interface IMKRtcSctpConnectingCallBack {
 
     /**

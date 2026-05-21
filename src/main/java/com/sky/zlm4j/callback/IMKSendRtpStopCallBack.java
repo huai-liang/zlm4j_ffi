@@ -14,6 +14,7 @@ import static com.sky.zlm4j.Util.Util.readCString;
 /**
  * 发送rtp流失败回调，适用于mk_media_source_start_send_rtp/mk_media_start_send_rtp接口触发的rtp发送
  */
+@CallbackMeta(value = "SEND_RTP_STOP", returnType = void.class)
 public interface IMKSendRtpStopCallBack  {
     /**
      * 发送rtp流失败回调，适用于mk_media_source_start_send_rtp/mk_media_start_send_rtp接口触发的rtp发送

@@ -6,6 +6,7 @@ import java.lang.foreign.MemorySegment;
 /**
  * 收到客户端的seek请求时触发该回调
  */
+@CallbackMeta(value = "SEEK_EVENT", returnType = void.class)
 public interface IMKSeekEventCallBack {
     /**
      * 收到客户端的seek请求时触发该回调

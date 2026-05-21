@@ -14,6 +14,7 @@ import static com.sky.zlm4j.Util.Util.readCString;
 /**
  * 在http文件服务器中,收到http访问文件或目录前的广播,通过该事件可以控制http url到文件路径的映射
  */
+@CallbackMeta(value = "HTTP_BEFORE_ACCESS", returnType = void.class)
 public interface IMKHttpBeforeAccessCallBack {
     /**
      * 在http文件服务器中,收到http访问文件或目录前的广播,通过该事件可以控制http url到文件路径的映射

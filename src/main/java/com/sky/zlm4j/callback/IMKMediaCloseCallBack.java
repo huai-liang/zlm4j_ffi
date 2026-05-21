@@ -7,6 +7,7 @@ import java.lang.foreign.MemorySegment;
 /**
  * MediaSource.close()回调事件
  */
+@CallbackMeta(value = "MEDIA_CLOSE", returnType = void.class)
 public interface IMKMediaCloseCallBack  {
     /**
      * MediaSource.close()回调事件

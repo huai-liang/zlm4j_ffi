@@ -9,6 +9,7 @@ import static com.sky.zlm4j.Util.Util.readCString;
 /**
  * WebRTC-注册到信令服务器、WebRTC-从信令服务器注销回调函数
  */
+@CallbackMeta(value = "WEBRTC_ROOM_KEEPER_INFO", returnType = void.class)
 public interface IMKWebRtcRoomKeeperInfoCallBack {
     /**
      * WebRTC-注册到信令服务器、WebRTC-从信令服务器注销回调函数

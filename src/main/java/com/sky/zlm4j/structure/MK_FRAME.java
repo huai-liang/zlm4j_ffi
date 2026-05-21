@@ -43,19 +43,33 @@ public class MK_FRAME extends Struct<MK_FRAME>{
      * @param userData data指针free释放回调用户指针
      * @return frame对象
      */
-    public static MK_FRAME mk_frame_create(int codecId, long dts, long pts,
-                                  MemorySegment data, long size,
-                                  IMKFrameDataReleaseCallBack  cb, MemorySegment userData)  {
+//    public static MK_FRAME mk_frame_create(int codecId, long dts, long pts,
+//                                  MemorySegment data, long size,
+//                                  IMKFrameDataReleaseCallBack  cb, MemorySegment userData)  {
+//        MemorySegment cbSegment = cb != null ? cb.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
+//        MemorySegment segment = userData == null ? MemorySegment.NULL : userData;
+//        MemorySegment result;
+//        try {
+//            result = (MemorySegment) ZLMediaKit.mk_frame_create.invokeExact(codecId, dts, pts, data, size, cbSegment, segment);
+//        } catch (Throwable e) {
+//            throw new RuntimeException(e);
+//        }
+//        return of(result);
+//    }
+    public static MemorySegment mk_frame_create(int codecId, long dts, long pts,
+                                                MemorySegment data, long size,
+                                                IMKFrameDataReleaseCallBack  cb, MemorySegment userData)  {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
         MemorySegment segment = userData == null ? MemorySegment.NULL : userData;
         MemorySegment result;
         try {
-            result = (MemorySegment) ZLMediaKit.mk_frame_create.invokeExact(codecId, dts, pts, data, size, cbSegment, segment);
+            return (MemorySegment) ZLMediaKit.mk_frame_create.invokeExact(codecId, dts, pts, data, size, cbSegment, segment);
         } catch (Throwable e) {
             throw new RuntimeException(e);
         }
-        return of(result);
+
     }
+
 
     /**
      * 创建frame对象（带用户数据释放回调）
@@ -99,6 +113,13 @@ public class MK_FRAME extends Struct<MK_FRAME>{
     public void mk_frame_unref()  {
         try {
             mk_frame_unref.invokeExact(MemorySegment.ofAddress(ptr));
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
+    }
+    public static void mk_frame_unref(MemorySegment frame)  {
+        try {
+            mk_frame_unref.invokeExact(frame);
         } catch (Throwable e) {
             throw new RuntimeException(e);
         }

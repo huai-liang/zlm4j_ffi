@@ -14,6 +14,7 @@ import java.lang.foreign.MemorySegment;
  * @author lidaofu
  * @since 2023/11/23
  **/
+@CallbackMeta(value = "PUBLISH", returnType = void.class)
 public interface IMKPublishCallBack extends BaseCallBack  {
     /**
      * 收到rtsp/rtmp推流事件广播，通过该事件控制推流鉴权

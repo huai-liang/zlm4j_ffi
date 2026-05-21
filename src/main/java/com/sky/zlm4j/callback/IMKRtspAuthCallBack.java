@@ -12,6 +12,7 @@ import static com.sky.zlm4j.Util.Util.readCString;
 /**
  * 请求认证用户密码事件，user_name为用户名，must_no_encrypt如果为true，则必须提供明文密码(因为此时是base64认证方式),否则会导致认证失败
  */
+@CallbackMeta(value = "RTSP_AUTH", returnType = void.class)
 public interface IMKRtspAuthCallBack {
     /**
      * 请求认证用户密码事件，user_name为用户名，must_no_encrypt如果为true，则必须提供明文密码(因为此时是base64认证方式),否则会导致认证失败

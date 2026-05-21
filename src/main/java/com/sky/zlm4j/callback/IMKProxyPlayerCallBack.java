@@ -2,7 +2,7 @@ package com.sky.zlm4j.callback;
 
 import java.lang.foreign.MemorySegment;
 
-
+@CallbackMeta(value = "PROXY_PLAYER", returnType = void.class)
 public interface IMKProxyPlayerCallBack extends BaseCallBack {
     /**
      * MediaSource.close()回调事件

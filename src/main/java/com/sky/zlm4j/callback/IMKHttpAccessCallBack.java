@@ -12,6 +12,7 @@ import static com.sky.zlm4j.Util.Util.readCString;
 /**
  * 在http文件服务器中,收到http访问文件或目录的广播,通过该事件控制访问http目录的权限
  */
+@CallbackMeta(value = "HTTP_ACCESS", returnType = void.class)
 public interface IMKHttpAccessCallBack  {
     /**
      * 在http文件服务器中,收到http访问文件或目录的广播,通过该事件控制访问http目录的权限

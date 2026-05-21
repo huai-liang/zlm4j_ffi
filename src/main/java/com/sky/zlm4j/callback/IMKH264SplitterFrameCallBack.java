@@ -4,6 +4,8 @@ import com.sky.zlm4j.structure.MK_H264_SPLITTER;
 
 import java.lang.foreign.MemorySegment;
 
+
+@CallbackMeta(value = "H264_SPLITTER_FRAME", returnType = void.class)
 public interface IMKH264SplitterFrameCallBack extends BaseCallBack{
 
     /**

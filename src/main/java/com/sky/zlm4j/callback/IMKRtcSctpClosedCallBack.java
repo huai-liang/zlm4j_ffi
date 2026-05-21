@@ -8,8 +8,8 @@ import java.lang.foreign.MemorySegment;
 /**
  * rtc sctp连接关闭回调
  *
-
  **/
+@CallbackMeta(value = "RTC_SCTP_CLOSED", returnType = void.class)
 public interface IMKRtcSctpClosedCallBack  {
 
     /**

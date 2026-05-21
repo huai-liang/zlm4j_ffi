@@ -1,93 +1,141 @@
 package com.sky.zlm4j.callback;
 
+import org.jspecify.annotations.NonNull;
+
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
-
-
-import static com.sky.zlm4j.callback.CallbackType.*;
+import java.lang.invoke.MethodHandles;
 import static com.sky.zlm4j.core.ZLMediaKit.LINKER;
 public interface BaseCallBack {
+    /**
+     * ClassValue 缓存 - 比 ConcurrentHashMap 性能更好，专门针对 Class 类型键优化
+     * 内部实现了线程安全、无锁竞争，且会自动随 ClassLoader 卸载
+     */
+    ClassValue<CachedMeta> CACHE = new ClassValue<>() {
+        @Override
+        protected CachedMeta computeValue(@NonNull Class<?> interfaceClass) {
+            return buildMeta(interfaceClass);
+        }
+    };
+
+    record CachedMeta(FunctionDescriptor descriptor, MethodHandle rawHandle) {}
 
     /**
-     * 根据接口类获取枚举值 - 使用 switch 表达式
-     * 这是性能关键路径，JVM 会进行内联和优化
+     * 预加载指定回调接口的元数据（可选优化）
+     * 提前触发 computeValue，避免首次调用时的延迟
      */
-    private static CallbackType resolveCallbackType(Class<?> interfaceType) {
-        return switch (interfaceType.getSimpleName()) {
-            case "IMKCloseEventCallBack" -> CLOSE_EVENT;
-            case "IMKFlowReportCallBack" -> FLOW_REPORT;
-            case "IMKFrameDataRelease" -> FRAME_DATA_RELEASE;
-            case "IMKFrameMergerCallBack" -> FRAME_MERGER;
-            case "IMKFrameOutCallBack" -> FRAME_OUT;
-            case "IMKFreeUserDataCallBack" -> FREE_USER_DATA;
-            case "IMKGetStatisticCallBack" -> GET_STATISTIC;
-            case "IMKH264SplitterFrame" -> H264_SPLITTER;
-            case "IMKHttpAccessCallBack" -> HTTP_ACCESS;
-            case "IMKHttpBeforeAccessCallBack" -> HTTP_BEFORE_ACCESS;
-            case "IMKHttpRequestCallBack" -> HTTP_REQUEST;
-            case "IMKLogCallBack" -> LOG;
-            case "IMKMediaCloseCallBack" -> MEDIA_CLOSE;
-            case "IMKMpegMuxerFrameCallBack" -> MPEG_MUXER;
-            case "IMKNoFoundCallBack" -> NOT_FOUND;
-            case "IMKNoReaderCallBack" -> NO_READER;
-            case "IMKParserHeaderCallBack" -> PARSER_HEADER;
-            case "IMKPauseEventCallBack" -> PAUSE_EVENT;
-            case "IMKPlayCallBack" -> PLAY;
-            case "IMKPlayEventCallBack" -> PLAY_EVENT;
-            case "IMKProxyPlayerCallBack" -> PROXY_PLAYER;
-            case "IMKPsDecoderFrameCallBack" -> PS_DECODER_FRAME;
-            case "IMKPsDecoderStreamCallBack" -> PS_DECODER_STREAM;
-            case "IMKPublishCallBack" -> PUBLISH;
-            case "IMKPushEventCallBack" -> PUSH_EVENT;
-            case "IMKRecordMp4CallBack" -> RECORD_MP4;
-            case "IMKRecordTsCallBack" -> RECORD_TS;
-            case "IMKRtcSctpClosed" -> RTC_SCTP_CLOSED;
-            case "IMKRtcSctpConnected" -> RTC_SCTP_CONNECTED;
-            case "IMKRtcSctpConnecting" -> RTC_SCTP_CONNECTING;
-            case "IMKRtcSctpFailed" -> RTC_SCTP_FAILED;
-            case "IMKRtcSctpReceived" -> RTC_SCTP_RECEIVED;
-            case "IMKRtcSctpSend" -> RTC_SCTP_SEND;
-            case "IMKRtpGetInfoCallBack" -> RTP_GET_INFO;
-            case "IMKRtpServerConnectedCallBack" -> RTP_SERVER_CONNECTED;
-            case "IMKRtpServerDetachCallBack" -> RTP_SERVER_DETACH;
-            case "IMKRtspAuthCallBack" -> RTSP_AUTH;
-            case "IMKRtspGetRealmCallBack" -> RTSP_GET_REALM;
-            case "IMKSeekEventCallBack" -> SEEK_EVENT;
-            case "IMKSendRtpStopCallBack" -> SEND_RTP_STOP;
-            case "IMKShellLoginCallBack" -> SHELL_LOGIN;
-            case "IMKSourceFindCallBack" -> SOURCE_FIND;
-            case "IMKSourceRegisterEventCallBack" -> SOURCE_REGISTER_EVENT;
-            case "IMKSourceSendRtpResultCallBack" -> SOURCE_SEND_RTP_RESULT;
-            case "IMKSpeedEventCallBack" -> SPEED_EVENT;
-            case "IMKStreamChangeCallBack", "AdapterStreamChangeCallback"-> STREAM_CHANGE;
-            case "IMKWebRtcGetAnwerSdpCallBack" -> WEBRTC_ANSWER_SDP;
-            case "IMKWebRtcGetProxyPlayerInfoCallBack" -> WEBRTC_PROXY_PLAYER_INFO;
-            case "IMKWebRtcRoomKeeperDataCallBack" -> WEBRTC_ROOM_KEEPER_DATA;
-            case "IMKWebRtcRoomKeeperInfoCallBack" -> WEBRTC_ROOM_KEEPER_INFO;
-            default -> throw new IllegalArgumentException("Unknown callback type: " + interfaceType);
-        };
+    static void preloadCallbackInterface(Class<? extends BaseCallBack> callbackInterface) {
+        if (!callbackInterface.isInterface()) {
+            throw new IllegalArgumentException("必须是接口: " + callbackInterface);
+        }
+        // 触发 ClassValue 的计算和缓存
+        CACHE.get(callbackInterface);
     }
 
     /**
-     * 转换为 native upcall stub
-     * 使用枚举优化，O(1) 时间复杂度
+     * 将当前回调实例转换为 native 可调用的 upcall stub
+     * @param arena 内存分配器，用于控制 stub 生命周期
+     * @return native 函数指针（MemorySegment）
      */
-
     default MemorySegment toUpcall(Arena arena) {
-        Class<?>[] interfaces = this.getClass().getInterfaces();
-        Class<?> classType;
-        if (interfaces.length == 0) {
-            classType = this.getClass().getSuperclass();
-        }else{
-            classType = interfaces[0];
-        }
+        Class<?> targetInterface = resolveTargetInterface();
+        CachedMeta meta = CACHE.get(targetInterface);
         try {
-            CallbackType type = resolveCallbackType(classType);
-            return LINKER.upcallStub(type.bindTo(this), type.getFunctionDescriptor(), arena);
+            return LINKER.upcallStub(meta.rawHandle().bindTo(this), meta.descriptor(), arena);
         } catch (Exception e) {
-            return MemorySegment.NULL;
+            throw new RuntimeException("创建 upcall stub 失败: " + targetInterface, e);
         }
     }
 
-}
+    /**
+     * 解析当前实例实际实现的回调接口类型
+     * 查找实现了 BaseCallBack 且非 BaseCallBack 本身的直接接口
+     */
+    private Class<?> resolveTargetInterface() {
+        Class<?> clazz = this.getClass();
+        while (clazz != null) {
+            for (Class<?> iface : clazz.getInterfaces()) {
+                if (BaseCallBack.class.isAssignableFrom(iface) && iface != BaseCallBack.class) {
+                    return iface;
+                }
+            }
+            clazz = clazz.getSuperclass();
+        }
+        throw new IllegalStateException("无法确定回调接口类型: " + this.getClass());
+    }
 
+    /**
+     * 构建回调接口的元数据
+     * @param interfaceClass 回调接口类
+     * @return 包含 FunctionDescriptor 和 MethodHandle 的元数据
+     */
+    private static CachedMeta buildMeta(Class<?> interfaceClass) {
+        try {
+            java.lang.reflect.Method method = getInterfaceMethod(interfaceClass);
+            FunctionDescriptor descriptor = buildDescriptor(method);
+            MethodHandle rawHandle = MethodHandles.lookup().unreflect(method);
+            return new CachedMeta(descriptor, rawHandle);
+        } catch (Exception e) {
+            throw new RuntimeException("构建回调元数据失败: " + interfaceClass, e);
+        }
+    }
+
+    /**
+     * 获取接口中唯一的抽象方法（SAM）
+     * 确保接口符合单抽象方法模式
+     */
+    private static java.lang.reflect.Method getInterfaceMethod(Class<?> interfaceClass) {
+        java.lang.reflect.Method target = null;
+        for (java.lang.reflect.Method method : interfaceClass.getDeclaredMethods()) {
+            if (!method.isDefault() && !java.lang.reflect.Modifier.isStatic(method.getModifiers())) {
+                if (target != null) {
+                    throw new IllegalStateException("仅支持单抽象方法接口: " + interfaceClass);
+                }
+                target = method;
+            }
+        }
+        if (target == null) {
+            throw new IllegalStateException("接口没有抽象方法: " + interfaceClass);
+        }
+        return target;
+    }
+
+    /**
+     * 根据方法的参数和返回类型构建 FunctionDescriptor
+     */
+    private static FunctionDescriptor buildDescriptor(java.lang.reflect.Method method) {
+        Class<?> returnType = method.getReturnType();
+        Class<?>[] paramTypes = method.getParameterTypes();
+
+        MemoryLayout[] paramLayouts = new MemoryLayout[paramTypes.length];
+        for (int i = 0; i < paramTypes.length; i++) {
+            paramLayouts[i] = toMemoryLayout(paramTypes[i]);
+        }
+
+        if (returnType == void.class) {
+            return FunctionDescriptor.ofVoid(paramLayouts);
+        }
+        return FunctionDescriptor.of(toMemoryLayout(returnType), paramLayouts);
+    }
+
+    /**
+     * Java 类型到 MemoryLayout 的映射
+     */
+
+    private static MemoryLayout toMemoryLayout(Class<?> type) {
+        // 基本类型映射
+        if (type == MemorySegment.class) return ValueLayout.ADDRESS;
+        if (type == int.class || type == Integer.class) return ValueLayout.JAVA_INT;
+        if (type == long.class || type == Long.class) return ValueLayout.JAVA_LONG;
+        // 引用类型映射
+        if (type == String.class) return ValueLayout.ADDRESS; // ⚠️ 注意：需确保 native 端兼容
+        if (type == short.class || type == Short.class) return ValueLayout.JAVA_SHORT;
+        if (type == byte.class || type == Byte.class) return ValueLayout.JAVA_BYTE;
+        if (type == float.class || type == Float.class) return ValueLayout.JAVA_FLOAT;
+        if (type == double.class || type == Double.class) return ValueLayout.JAVA_DOUBLE;
+        if (type == boolean.class || type == Boolean.class) return ValueLayout.JAVA_BOOLEAN;
+
+        // 默认按指针处理
+        return ValueLayout.ADDRESS;
+    }
+}

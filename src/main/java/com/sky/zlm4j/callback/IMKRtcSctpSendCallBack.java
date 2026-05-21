@@ -8,9 +8,8 @@ import java.lang.foreign.MemorySegment;
 
 /**
  * rtc数据通道发送数据回调
- *
-
  **/
+@CallbackMeta(value = "RTC_SCTP_SEND", returnType = void.class)
 public interface IMKRtcSctpSendCallBack {
 
     /**

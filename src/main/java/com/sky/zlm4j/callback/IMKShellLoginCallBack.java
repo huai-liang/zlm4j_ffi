@@ -14,6 +14,7 @@ import static com.sky.zlm4j.Util.Util.readCString;
  * @author lidaofu
  * @since 2023/11/23
  **/
+@CallbackMeta(value = "SHELL_LOGIN", returnType = void.class)
 public interface IMKShellLoginCallBack  {
     /**
      * shell登录鉴权

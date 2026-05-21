@@ -2,10 +2,9 @@ package com.sky.zlm4j;
 
 import com.sky.zlm4j.callback.IMKProxyPlayerCallBack;
 import com.sky.zlm4j.callback.IMKStreamChangeCallBack;
+import com.sky.zlm4j.core.ZLMApi;
 import com.sky.zlm4j.structure.*;
-
 import java.lang.foreign.MemorySegment;
-
 import static com.sky.zlm4j.Util.ZLM_API.*;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
@@ -15,8 +14,10 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
 public class MK_PROXY_PLAYER_Test {
     static void main(String[] args)  {
         // 1. 初始化环境
+        MK_CONFIG mk_config=new MK_CONFIG(8, 1, 1, null, 0, 0, null, 0, null, null);
+        ZLMApi.mk_env_init(mk_config);
         //MK_CONFIG.mk_env_init2(8, 1, 1, null, 0, 0, null, 0, null, null);
-        MK_CONFIG.mk_env_init2(8, 1, 1, null, 0, 0, null, 0, null, null);
+        //MK_CONFIG.mk_env_init2(8, 1, 1, null, 0, 0, null, 0, null, null);
         // 2. 启动 RTMP 服务器
         MK_INI mkIni = MK_INI.mk_ini_default();
         mkIni.mk_ini_set_option("general.mediaServerId", "JMediaServer");
@@ -54,7 +55,7 @@ public class MK_PROXY_PLAYER_Test {
         mkEvents.on_mk_media_no_reader = sender -> {
             System.out.println("这里是无人观看回调通知");
             try {
-                mk_media_source_close.invokeExact(sender, 1);
+               int ret= (int) mk_media_source_close.invokeExact(sender, 1);
             } catch (Throwable e) {
                 throw new RuntimeException(e);
             }

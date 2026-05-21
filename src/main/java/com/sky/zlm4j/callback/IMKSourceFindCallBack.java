@@ -6,6 +6,7 @@ import java.lang.foreign.MemorySegment;
 /**
  * 寻找流回调
  */
+@CallbackMeta(value = "SOURCE_FIND", returnType = void.class)
 public interface IMKSourceFindCallBack extends BaseCallBack  {
 
 

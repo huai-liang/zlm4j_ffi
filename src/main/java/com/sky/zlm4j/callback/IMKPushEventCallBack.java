@@ -6,6 +6,7 @@ import java.lang.foreign.MemorySegment;
 /**
  * 推流结果或推流中断事件的回调
  */
+@CallbackMeta(value = "PUSH_EVENT", returnType = void.class)
 public interface IMKPushEventCallBack  {
     /**
      * 推流结果或推流中断事件的回调

@@ -10,6 +10,7 @@ import static com.sky.zlm4j.Util.Util.readCString;
 /**
  * TCP 主动模式时连接到服务器是否成功的回调
  */
+@CallbackMeta(value = "SERVER_CONNECTED", returnType = void.class)
 public interface IMKRtpServerConnectedCallBack  extends BaseCallBack {
     /**
      * TCP 主动模式时连接到服务器是否成功的回调

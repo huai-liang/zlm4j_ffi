@@ -8,6 +8,7 @@ import static com.sky.zlm4j.Util.Util.readCString;
 /**
  * 获取webrtc proxy player 信息回调函数
  */
+@CallbackMeta(value = "WEBRTC_GET_PROXY_PLAYER_INFO", returnType = void.class)
 public interface IMKWebRtcGetProxyPlayerInfoCallBack {
     /**
      * 获取webrtc proxy player信息回调函数

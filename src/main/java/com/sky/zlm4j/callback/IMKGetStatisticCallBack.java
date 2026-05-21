@@ -10,6 +10,7 @@ import java.lang.foreign.MemorySegment;
  * 获取内存数据统计
  *
  **/
+@CallbackMeta(value = "GET_STATISTIC", returnType = void.class)
 public interface IMKGetStatisticCallBack  {
 
      void invokeExact(MemorySegment user_data, MemorySegment ini);

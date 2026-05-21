@@ -8,6 +8,7 @@ import java.lang.foreign.MemorySegment;
 /**
  * 生成的MediaSource注册或注销事件
  */
+@CallbackMeta(value = "SOURCE_REGISTER_EVENT", returnType = void.class)
 public interface IMKSourceRegisterEventCallBack {
     /**
      * 生成的MediaSource注册或注销事件

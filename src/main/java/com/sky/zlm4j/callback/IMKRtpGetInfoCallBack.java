@@ -1,12 +1,10 @@
 package com.sky.zlm4j.callback;
 
 
-import com.sky.zlm4j.structure.MK_RTC_TRANSPORT;
-
 import java.lang.foreign.MemorySegment;
 
 import static com.sky.zlm4j.Util.Util.readCString;
-
+@CallbackMeta(value = "RTP_GET_INFO", returnType = void.class)
 public interface IMKRtpGetInfoCallBack  {
 
     /**

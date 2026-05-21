@@ -110,12 +110,7 @@ public class MK_EVENTS {
         listening = true;
     }
 
-    // 更新单个回调
-    public void update(String fieldName, Object callback)  {
-        if (!listening) mk_events_listen();
-        setPointer(fieldName, callback == null ? MemorySegment.NULL : toUpcall(callback));
-        setFieldValue(fieldName, callback);
-    }
+
 
     // 获取回调指针
     private MemorySegment toUpcall(Object callback)  {

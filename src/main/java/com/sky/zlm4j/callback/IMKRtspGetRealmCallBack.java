@@ -12,6 +12,7 @@ import static com.sky.zlm4j.Util.Util.readCString;
 /**
  * 该rtsp流是否需要认证？是的话调用invoker并传入realm,否则传入空的realm
  */
+@CallbackMeta(value = "RTSP_GET_REALM", returnType = void.class)
 public interface IMKRtspGetRealmCallBack {
     /**
      * 该rtsp流是否需要认证？是的话调用invoker并传入realm,否则传入空的realm

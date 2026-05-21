@@ -10,6 +10,7 @@ import java.lang.foreign.MemorySegment;
 /**
  * 停止rtsp/rtmp/http-flv会话后流量汇报事件广播
  */
+@CallbackMeta(value = "FLOW_REPORT", returnType = void.class)
 public interface IMKFlowReportCallBack {
     /**
      * 停止rtsp/rtmp/http-flv会话后流量汇报事件广播

@@ -14,6 +14,7 @@ import java.lang.foreign.MemorySegment;
  * @author lidaofu
  * @since 2023/11/23
  **/
+@CallbackMeta(value = "PLAY", returnType = void.class)
 public interface IMKPlayCallBack {
     /**
      * 播放rtsp/rtmp/http-flv/hls事件广播，通过该事件控制播放鉴权

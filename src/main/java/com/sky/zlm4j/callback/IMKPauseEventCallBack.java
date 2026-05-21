@@ -6,6 +6,7 @@ import java.lang.foreign.MemorySegment;
 /**
  * 收到客户端的pause或resume请求时触发该回调
  */
+@CallbackMeta(value = "PAUSE_EVENT", returnType = void.class)
 public interface IMKPauseEventCallBack  {
     /**
      * 收到客户端的pause或resume请求时触发该回调

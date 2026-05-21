@@ -10,6 +10,7 @@ import static com.sky.zlm4j.Util.Util.readCString;
 /**
  * rtp推流成功与否的回调(第一次成功后，后面将一直重试)
  */
+@CallbackMeta(value = "SOURCE_SEND_RTP_RESULT", returnType = void.class)
 public interface IMKSourceSendRtpResultCallBack {
 
 

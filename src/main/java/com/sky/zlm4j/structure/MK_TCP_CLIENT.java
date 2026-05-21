@@ -37,16 +37,16 @@ public class MK_TCP_CLIENT extends  Struct<MK_TCP_CLIENT> {
      * @param type 客户端类型: 0=TCP, 1=SSL, 2=WS, 3=WSS
      * @return 客户端对象
      */
-    public static MK_TCP_CLIENT mk_tcp_client_create(IMKTcpClientCallBack events, int type)  {
-        MemorySegment eventsSegment = events != null ? events.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
-        MemorySegment result ;
-        try {
-            result = (MemorySegment) mk_tcp_client_create.invokeExact(eventsSegment, type);
-        } catch (Throwable e) {
-            throw new RuntimeException(e);
-        }
-        return of(result);
-    }
+//    public static MK_TCP_CLIENT mk_tcp_client_create(IMKTcpClientCallBack events, int type)  {
+//        MemorySegment eventsSegment = events != null ? events.toUpcall(SHARED_ARENA) : MemorySegment.NULL;
+//        MemorySegment result ;
+//        try {
+//            result = (MemorySegment) mk_tcp_client_create.invokeExact(eventsSegment, type);
+//        } catch (Throwable e) {
+//            throw new RuntimeException(e);
+//        }
+//        return of(result);
+//    }
 
     // ==================== 网络信息获取 ====================
 

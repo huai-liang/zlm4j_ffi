@@ -9,6 +9,7 @@ import java.lang.foreign.MemorySegment;
 /**
  * 请求头回调
  */
+@CallbackMeta(value = "PARSER_HEADER", returnType = void.class)
 public interface IMKParserHeaderCallBack  extends BaseCallBack{
     /**
      * 请求头回调

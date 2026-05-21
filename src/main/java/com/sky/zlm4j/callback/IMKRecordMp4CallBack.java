@@ -11,6 +11,7 @@ import java.lang.foreign.MemorySegment;
 /**
  * 录制mp4分片文件成功后广播
  */
+@CallbackMeta(value = "RECORD_MP4", returnType = void.class)
 public interface IMKRecordMp4CallBack {
     /**
      * 录制mp4分片文件成功后广播

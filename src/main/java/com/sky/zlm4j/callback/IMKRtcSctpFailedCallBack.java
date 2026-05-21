@@ -7,9 +7,8 @@ import java.lang.foreign.MemorySegment;
 
 /**
  * rtc sctp连接失败回调
- *
-
  **/
+@CallbackMeta(value = "RTC_SCTP_FAILED", returnType = void.class)
 public interface IMKRtcSctpFailedCallBack  {
 
     /**

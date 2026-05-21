@@ -7,6 +7,8 @@ import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 
+
+@CallbackMeta(value = "TIMER", returnType = long.class)
 public interface IMKTimerCallBack extends BaseCallBack {
     /**
      * 定时器触发事件

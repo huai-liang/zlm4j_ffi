@@ -4,6 +4,7 @@ import java.lang.foreign.MemorySegment;
 /**
  * 收到客户端的speed请求时触发该回调
  */
+@CallbackMeta(value = "SPEED_EVENT", returnType = void.class)
 public interface IMKSpeedEventCallBack {
     /**
      * 收到客户端的speed请求时触发该回调

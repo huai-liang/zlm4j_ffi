@@ -13,6 +13,7 @@ import java.lang.foreign.MemorySegment;
  * @author lidaofu
  * @since 2023/11/23
  **/
+@CallbackMeta(value = "NO_READER", returnType = void.class)
 public interface IMKNoReaderCallBack  extends BaseCallBack {
     /**
      * 某个流无人消费时触发，目的为了实现无人观看时主动断开拉流等业务逻辑

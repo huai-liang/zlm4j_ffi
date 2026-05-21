@@ -11,6 +11,7 @@ import java.lang.foreign.MemorySegment;
  * @author lidaofu
  * @since 2023/11/23
  **/
+@CallbackMeta(value = "STREAM_CHANGE", returnType = void.class)
 public interface IMKStreamChangeCallBack  extends BaseCallBack{
     /**
      * 注册或反注册MediaSource事件广播

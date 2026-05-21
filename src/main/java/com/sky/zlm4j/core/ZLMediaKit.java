@@ -2,6 +2,7 @@ package com.sky.zlm4j.core;
 
 import com.sky.zlm4j.callback.*;
 import com.sky.zlm4j.structure.MK_MEDIA_SOURCE;
+import lombok.SneakyThrows;
 
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
@@ -23,7 +24,6 @@ public final class ZLMediaKit {
     public static final SymbolLookup LIB = SymbolLookup.loaderLookup();
     public static final Linker LINKER = Linker.nativeLinker();
     static {
-
         loadLibrary();
     }
     private static MethodHandle getHandle(String name, FunctionDescriptor descriptor) {
@@ -37,6 +37,9 @@ public final class ZLMediaKit {
         return LIB.find(name)
                 .orElseThrow(() -> new RuntimeException("Symbol not found: " + name));
     }
+
+
+
     // ==================== mk_common.h ====================
     /**
      * 初始化环境，调用该库前需要先调用此函数
@@ -57,8 +60,6 @@ public final class ZLMediaKit {
      *  ssl           ssl证书内容或路径，可以为NULL
      *  ssl_pwd       证书密码，可以为NULL
      */
-    //void mk_env_init2(int thread_num, int log_level, int log_mask, String log_file_path, int log_file_days, int ini_is_path, Pointer ini, int ssl_is_path, String ssl, String ssl_pwd);
-
     public static final MethodHandle mk_env_init2 = getHandle("mk_env_init2", FunctionDescriptor.ofVoid(C_INT, C_INT, C_INT, C_POINTER, C_INT, C_INT, C_POINTER, C_INT, C_POINTER, C_POINTER));
 
     /**
