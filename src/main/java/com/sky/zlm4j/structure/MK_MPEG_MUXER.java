@@ -16,7 +16,7 @@ public final class MK_MPEG_MUXER extends  Struct<MK_MPEG_MUXER> {
         super(ptr,null);
     }
     public static MK_MPEG_MUXER of(MemorySegment ptr) {
-        return of(ptr, MK_MPEG_MUXER::new);
+        return new MK_MPEG_MUXER(ptr);
     }
     @Override
     protected void freeNative() {

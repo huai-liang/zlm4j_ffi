@@ -14,9 +14,11 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * 用于获取网络连接的相关信息（IP、端口等）
  */
 public final class MK_SOCK_INFO extends  Struct<MK_SOCK_INFO> {
-    private MK_SOCK_INFO(MemorySegment ptr) {super(ptr,null);}
+    private MK_SOCK_INFO(MemorySegment ptr) {
+        super(ptr,null);
+    }
     public static MK_SOCK_INFO of(MemorySegment ptr) {
-        return of(ptr, MK_SOCK_INFO::new);
+        return new MK_SOCK_INFO(ptr);
     }
     @Override
     protected void freeNative() {

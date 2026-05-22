@@ -17,7 +17,7 @@ public final class MK_RECORD_INFO extends  Struct<MK_RECORD_INFO>{
         super(ptr,null);
     }
     public static MK_RECORD_INFO of(MemorySegment ptr) {
-        return of(ptr, MK_RECORD_INFO::new);
+        return new MK_RECORD_INFO(ptr);
     }
     @Override
     protected void freeNative() {

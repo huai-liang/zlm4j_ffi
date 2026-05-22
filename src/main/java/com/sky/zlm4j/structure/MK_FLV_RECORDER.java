@@ -11,9 +11,8 @@ public final class MK_FLV_RECORDER extends  Struct<MK_FLV_RECORDER> {
     private MK_FLV_RECORDER(MemorySegment ptr) {
         super(ptr,null);
     }
-
     public static MK_FLV_RECORDER of(MemorySegment ptr) {
-        return of(ptr, MK_FLV_RECORDER::new);
+        return new MK_FLV_RECORDER(ptr);
     }
     @Override
     protected void freeNative() {

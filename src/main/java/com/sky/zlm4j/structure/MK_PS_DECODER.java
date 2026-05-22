@@ -20,7 +20,7 @@ public final class MK_PS_DECODER extends  Struct<MK_PS_DECODER>{
         super(ptr,null);
     }
     public static MK_PS_DECODER of(MemorySegment ptr) {
-        return of(ptr, MK_PS_DECODER::new);
+        return new MK_PS_DECODER(ptr);
     }
     @Override
     protected void freeNative() {

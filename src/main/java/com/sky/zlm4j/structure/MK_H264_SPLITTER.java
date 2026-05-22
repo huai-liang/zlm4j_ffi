@@ -18,9 +18,8 @@ public final class MK_H264_SPLITTER  extends  Struct<MK_H264_SPLITTER>{
     private MK_H264_SPLITTER(MemorySegment ptr) {
         super(ptr,null);
     }
-
     public static MK_H264_SPLITTER of(MemorySegment ptr) {
-        return of(ptr, MK_H264_SPLITTER::new);
+        return new MK_H264_SPLITTER(ptr);
     }
     @Override
     protected void freeNative() {

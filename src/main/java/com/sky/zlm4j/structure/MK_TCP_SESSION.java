@@ -18,7 +18,7 @@ public final class MK_TCP_SESSION extends  Struct<MK_TCP_SESSION> {
         super(ptr,null);
     }
     public static MK_TCP_SESSION of(MemorySegment ptr) {
-        return of(ptr, MK_TCP_SESSION::new);
+        return new MK_TCP_SESSION(ptr);
     }
     @Override
     protected void freeNative() {

@@ -9,7 +9,7 @@ public final class MK_TIMER extends  Struct<MK_TIMER>{
         super(ptr,null);
     }
     public static MK_TIMER of(MemorySegment ptr) {
-        return of(ptr, MK_TIMER::new);
+        return new MK_TIMER(ptr);
     }
 
     @Override

@@ -21,7 +21,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
     }
 
     public static MK_MEDIA_SOURCE of(MemorySegment ptr) {
-        return of(ptr, MK_MEDIA_SOURCE::new);
+        return new MK_MEDIA_SOURCE(ptr);
     }
     @Override
     protected void freeNative() {

@@ -19,7 +19,7 @@ public final class MK_HTTP_RESPONSE_INVOKER extends  Struct<MK_HTTP_RESPONSE_INV
         super(ptr,null);
     }
     public static MK_HTTP_RESPONSE_INVOKER of(MemorySegment ptr) {
-        return of(ptr, MK_HTTP_RESPONSE_INVOKER::new);
+        return new MK_HTTP_RESPONSE_INVOKER(ptr);
     }
     @Override
     protected void freeNative() {

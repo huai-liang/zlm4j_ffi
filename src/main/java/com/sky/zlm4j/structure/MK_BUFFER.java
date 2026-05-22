@@ -10,9 +10,8 @@ public final class MK_BUFFER extends  Struct<MK_BUFFER> {
     private MK_BUFFER(MemorySegment ptr) {
         super(ptr,null);
     }
-
     public static MK_BUFFER of(MemorySegment ptr) {
-        return of(ptr, MK_BUFFER::new);
+        return new MK_BUFFER(ptr);
     }
     @Override
     protected void freeNative() {

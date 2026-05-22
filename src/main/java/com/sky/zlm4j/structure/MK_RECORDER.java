@@ -16,7 +16,7 @@ public final class MK_RECORDER extends  Struct<MK_RECORDER>{
         super(ptr,null);
     }
     public static MK_RECORDER of(MemorySegment ptr) {
-        return of(ptr, MK_RECORDER::new);
+        return new MK_RECORDER(ptr);
     }
     @Override
     protected void freeNative() {

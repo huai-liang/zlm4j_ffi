@@ -19,7 +19,7 @@ public final class MK_RTP_SERVER extends  Struct<MK_RTP_SERVER>{
         super(ptr,null);
     }
     public static MK_RTP_SERVER of(MemorySegment ptr) {
-        return of(ptr, MK_RTP_SERVER::new);
+        return new MK_RTP_SERVER(ptr);
     }
     @Override
     protected void freeNative() {

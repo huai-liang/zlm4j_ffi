@@ -13,7 +13,7 @@ public final class MK_RTSP_GET_REALM_INVOKER extends  Struct<MK_RTSP_GET_REALM_I
         super(ptr,null);
     }
     public static MK_RTSP_GET_REALM_INVOKER of(MemorySegment ptr) {
-        return of(ptr, MK_RTSP_GET_REALM_INVOKER::new);
+        return new MK_RTSP_GET_REALM_INVOKER(ptr);
     }
     @Override
     protected void freeNative() {

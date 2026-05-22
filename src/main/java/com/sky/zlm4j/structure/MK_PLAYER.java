@@ -16,7 +16,7 @@ public final class MK_PLAYER extends  Struct<MK_PLAYER> {
         super(ptr,null);
     }
     public static MK_PLAYER of(MemorySegment ptr) {
-        return of(ptr, MK_PLAYER::new);
+        return new MK_PLAYER(ptr);
     }
 
     @Override

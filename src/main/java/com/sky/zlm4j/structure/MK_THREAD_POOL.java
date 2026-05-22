@@ -13,7 +13,7 @@ public final class MK_THREAD_POOL extends  Struct<MK_THREAD_POOL>{
         super(ptr,null);
     }
     public static MK_THREAD_POOL of(MemorySegment ptr) {
-        return of(ptr, MK_THREAD_POOL::new);
+        return new MK_THREAD_POOL(ptr);
     }
     @Override
     protected void freeNative() {

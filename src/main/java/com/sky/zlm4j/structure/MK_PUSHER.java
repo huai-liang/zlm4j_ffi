@@ -21,7 +21,7 @@ public final class MK_PUSHER extends  Struct<MK_PUSHER>{
         super(ptr,null);
     }
     public static MK_PUSHER of(MemorySegment ptr) {
-        return of(ptr, MK_PUSHER::new);
+        return new MK_PUSHER(ptr);
     }
     @Override
     protected void freeNative() {

@@ -19,7 +19,7 @@ public final class MK_MEDIA_INFO extends Struct<MK_MEDIA_INFO> {
     }
 
     public static MK_MEDIA_INFO of(MemorySegment ptr) {
-        return of(ptr, MK_MEDIA_INFO::new);
+        return new MK_MEDIA_INFO(ptr);
     }
 
     @Override

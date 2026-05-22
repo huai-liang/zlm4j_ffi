@@ -4,17 +4,26 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.util.function.Function;
 
+import static com.sky.zlm4j.core.ZLMediaKit.mk_free;
+
 /**
  * Native对象抽象基类
  * @param <T> 子类类型，用于链式调用
  */
 public abstract class Struct<T extends Struct<T>> implements AutoCloseable {
-    protected final MemorySegment ptr;
-    protected final Arena arena;
-
+    public static final MemorySegment NULL_PTR = MemorySegment.NULL;
+    protected MemorySegment ptr;
+    protected  Arena arena;
     protected Struct(MemorySegment ptr, Arena arena) {
         this.ptr = ptr;
         this.arena = arena;
+    }
+
+    public Struct() {
+    }
+
+    protected Struct(MemorySegment ptr) {
+        this(ptr, null);
     }
 
     /**
@@ -23,26 +32,16 @@ public abstract class Struct<T extends Struct<T>> implements AutoCloseable {
     public MemorySegment getPointer() {
         return ptr;
     }
-
-    /**
-     * 获取原始指针地址
-     */
-    public long getAddress() {
-        return ptr.address();
-    }
-
     /**
      * 检查对象是否有效
      */
     public boolean isValid() {
-        return ptr != null && ptr != MemorySegment.NULL;
+        return ptr != null && !ptr.equals(NULL_PTR);
     }
-
     /**
      * 子类实现具体的 native 资源释放逻辑
      */
     protected abstract void freeNative();
-
     /**
      * 关闭并释放所有资源
      * 模板方法：先释放 native 资源，再关闭 arena
@@ -60,12 +59,25 @@ public abstract class Struct<T extends Struct<T>> implements AutoCloseable {
         }
     }
 
+    protected void resetPointer(MemorySegment newPtr) {
+        this.ptr = newPtr;
+    }
+
     /**
-     * 工厂方法辅助函数
+     * 释放 C 层分配的内存
      */
-    protected static <T extends Struct<T>> T of(MemorySegment segment,
-                                                Function<MemorySegment, T> constructor) {
-        return segment == null || segment.address() == 0 ? null : constructor.apply(segment);
+    public void mk_free() {
+        try {
+            if (isValid()) {
+                mk_free.invokeExact(ptr);
+            }
+        } catch (Throwable e) {
+            throw new RuntimeException("[mk_free]: " + e.getMessage(), e);
+        }finally {
+            if (arena != null && arena.scope().isAlive()) {
+                arena.close(); // 关闭 Arena，释放 Java 管理的内存
+            }
+        }
     }
 
     // ==================== 比较和哈希 ====================

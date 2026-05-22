@@ -7,7 +7,7 @@ public final class MK_THREAD  extends  Struct<MK_THREAD>{
         super(ptr,null);
     }
     public static MK_THREAD of(MemorySegment ptr) {
-        return of(ptr, MK_THREAD::new);
+        return new MK_THREAD(ptr);
     }
     @Override
     protected void freeNative() {

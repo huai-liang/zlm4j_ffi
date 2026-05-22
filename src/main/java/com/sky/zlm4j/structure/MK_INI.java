@@ -20,7 +20,7 @@ public final class MK_INI  extends Struct<MK_INI> {
         super(ptr,null);
     }
     public static MK_INI of(MemorySegment ptr) {
-        return of(ptr, MK_INI::new);
+        return new MK_INI(ptr);
     }
     @Override
     protected void freeNative() {
@@ -146,15 +146,6 @@ public final class MK_INI  extends Struct<MK_INI> {
         }
     }
 
-    /**
-     * 释放 C 层分配的内存
-     */
-    public  void mk_free(MemorySegment ptr) {
-        try {
-            mk_free.invokeExact(ptr);
-        } catch (Throwable e) {
-            throw new RuntimeException("[mk_free]: " + e.getMessage(), e);
-        }
-    }
+
    
 }

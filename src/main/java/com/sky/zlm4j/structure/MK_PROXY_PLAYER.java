@@ -18,7 +18,7 @@ public final class MK_PROXY_PLAYER  extends  Struct<MK_PROXY_PLAYER>{
         super(ptr,Arena.ofShared());
     }
     public static MK_PROXY_PLAYER of(MemorySegment ptr) {
-        return of(ptr, MK_PROXY_PLAYER::new);
+        return new MK_PROXY_PLAYER(ptr);
     }
 
     @Override

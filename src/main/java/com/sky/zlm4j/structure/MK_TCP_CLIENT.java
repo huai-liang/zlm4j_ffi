@@ -19,7 +19,7 @@ public final class MK_TCP_CLIENT extends  Struct<MK_TCP_CLIENT> {
         super(ptr,null);
     }
     public static MK_TCP_CLIENT of(MemorySegment ptr) {
-        return of(ptr, MK_TCP_CLIENT::new);
+        return new MK_TCP_CLIENT(ptr);
     }
     @Override
     protected void freeNative() {

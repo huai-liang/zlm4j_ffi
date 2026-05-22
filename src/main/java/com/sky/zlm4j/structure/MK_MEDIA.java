@@ -16,7 +16,7 @@ public final class MK_MEDIA extends  Struct<MK_MEDIA>{
         super(ptr,null);
     }
     public static MK_MEDIA of(MemorySegment ptr) {
-        return of(ptr, MK_MEDIA::new);
+        return new MK_MEDIA(ptr);
     }
     @Override
     protected void freeNative() {

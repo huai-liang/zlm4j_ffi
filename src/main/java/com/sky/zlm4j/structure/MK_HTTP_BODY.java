@@ -20,7 +20,7 @@ public final class MK_HTTP_BODY extends  Struct<MK_HTTP_BODY>{
         super(ptr,null);
     }
     public static MK_HTTP_BODY of(MemorySegment ptr) {
-        return of(ptr, MK_HTTP_BODY::new);
+        return new MK_HTTP_BODY(ptr);
     }
     @Override
     protected void freeNative() {

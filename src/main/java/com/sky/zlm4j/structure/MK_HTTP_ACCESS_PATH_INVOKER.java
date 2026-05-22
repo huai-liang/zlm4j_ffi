@@ -18,7 +18,9 @@ public final class MK_HTTP_ACCESS_PATH_INVOKER extends  Struct<MK_HTTP_ACCESS_PA
     private MK_HTTP_ACCESS_PATH_INVOKER(MemorySegment ptr) {
         super(ptr,null);
     }
-    public static MK_HTTP_ACCESS_PATH_INVOKER of(MemorySegment ptr) { return of(ptr, MK_HTTP_ACCESS_PATH_INVOKER::new); }
+    public static MK_HTTP_ACCESS_PATH_INVOKER of(MemorySegment ptr) {
+        return new MK_HTTP_ACCESS_PATH_INVOKER(ptr);
+    }
     @Override
     protected void freeNative() {
 

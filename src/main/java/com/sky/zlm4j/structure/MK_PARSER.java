@@ -24,7 +24,7 @@ public final class MK_PARSER extends  Struct<MK_PARSER>{
     }
 
     public static MK_PARSER of(MemorySegment ptr) {
-        return of(ptr, MK_PARSER::new);
+        return new MK_PARSER(ptr);
     }
     @Override
     protected void freeNative() {

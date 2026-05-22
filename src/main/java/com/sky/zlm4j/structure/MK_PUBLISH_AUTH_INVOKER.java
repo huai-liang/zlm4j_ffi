@@ -13,7 +13,7 @@ public final class MK_PUBLISH_AUTH_INVOKER extends  Struct<MK_PUBLISH_AUTH_INVOK
         super(ptr,null);
     }
     public static MK_PUBLISH_AUTH_INVOKER of(MemorySegment ptr) {
-        return of(ptr, MK_PUBLISH_AUTH_INVOKER::new);
+        return new MK_PUBLISH_AUTH_INVOKER(ptr);
     }
     @Override
     protected void freeNative() {
