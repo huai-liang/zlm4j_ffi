@@ -15,15 +15,18 @@ import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.mk_media_source_get_schema;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
-public class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
+public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
     private MK_MEDIA_SOURCE(MemorySegment ptr) {
-        super(ptr);
+        super(ptr,null);
     }
 
     public static MK_MEDIA_SOURCE of(MemorySegment ptr) {
         return of(ptr, MK_MEDIA_SOURCE::new);
     }
+    @Override
+    protected void freeNative() {
 
+    }
     /**
      * 获取 MediaSource 的 schema
      */

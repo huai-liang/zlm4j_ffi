@@ -31,7 +31,6 @@ public class MK_FRAME_Test {
         // 4. 初始化服务器
         MK_CONFIG mk_config=new MK_CONFIG(8, 1, 1, null, 0, 0, null, 0, null, null);
         mk_config.mk_env_init(mk_config);
-
         // 5. 启动服务器
         MK_INI mkIni = ZLMApi.mk_ini_default();
         mkIni.mk_ini_set_option("general.mediaServerId", "JMediaServer");
@@ -70,56 +69,56 @@ public class MK_FRAME_Test {
         mk_rtmp_server_start(1935, false);
         mk_rtc_server_start(8000);
         System.out.println("\n✅ 服务器启动完成");
-        // 6. 创建媒体流并设置 extra data
         MK_INI option = ZLMApi.mk_ini_create();
         option.mk_ini_set_option_int("enable_audio", 0);
         option.mk_ini_set_option_int("enable_rtmp", 1);
         option.mk_ini_set_option_int("enable_rtsp", 1);
         option.mk_ini_set_option_int("enable_hls", 1);
         option.mk_ini_set_option_int("auto_close", 0);
-        MK_MEDIA media = ZLMApi.mk_media_create2(
-                "__defaultVhost__", "live", "test_stream", 0, option);
-        option.mk_ini_release();
-        // 8. 添加视频轨道，包含 extra data
-        CodecArgs videoArgs = new CodecArgs.Builder()
-                .video(1920, 1080, 60)
-                .build();
-        MK_TRACK track = ZLMApi.mk_track_create(0, videoArgs);
-        media.mk_media_init_track(track);
-        media.mk_media_init_complete();
-        // 9. 推流循环
-        final int FRAME_DURATION_90K = 1200; // 25fps = 40ms = 3600个90kHz时钟单位
-        long dts = 0;
-        int frameCount = 0;
         try(Arena arena=Arena.ofConfined()) {
-        for (byte[] frameData : nalUnits) {
+            MK_MEDIA media = ZLMApi.mk_media_create2(
+                    "__defaultVhost__", "live", "test_stream", 0, option,arena);
+            option.mk_ini_release();
+            // 8. 添加视频轨道，包含 extra data
+            CodecArgs videoArgs = new CodecArgs.Builder()
+                    .video(1920, 1080, 60)
+                    .build();
+            MK_TRACK track = ZLMApi.mk_track_create(0, videoArgs,arena);
+            media.mk_media_init_track(track);
+            media.mk_media_init_complete();
+            // 9. 推流循环
+            final int FRAME_DURATION_90K = 1200; // 25fps = 40ms = 3600个90kHz时钟单位
+            long dts = 0;
+            int frameCount = 0;
+             for (byte[] frameData : nalUnits) {
 
-            // 直接发送 NAL 单元（不带起始码）
-            MemorySegment dataSegment = arena.allocate(frameData.length);
-            dataSegment.copyFrom(MemorySegment.ofArray(frameData));
-            MK_FRAME mkFrame = mk_frame_create(0, dts, dts, dataSegment, frameData.length, null, null,Arena.ofConfined());
+                    // 直接发送 NAL 单元（不带起始码）
+                    MemorySegment dataSegment = arena.allocate(frameData.length);
+                    dataSegment.copyFrom(MemorySegment.ofArray(frameData));
+                    MK_FRAME mkFrame = mk_frame_create(0, dts, dts, dataSegment, frameData.length, null, null,Arena.ofConfined());
 
-            int ret = media.mk_media_input_frame(mkFrame);
+                    int ret = media.mk_media_input_frame(mkFrame);
 
-            if (ret != 1 && frameCount > 0) {
-                System.err.println("推流失败，帧索引: " + frameCount + ", ret=" + ret);
+                    if (ret != 1 && frameCount > 0) {
+                        System.err.println("推流失败，帧索引: " + frameCount + ", ret=" + ret);
+                    }
+
+                    frameCount++;
+                    dts += FRAME_DURATION_90K;
+
+                    // 控制帧率
+                    Thread.sleep(20);
+
+
+                }
+                System.out.println("\n推流完成，共推送 " + frameCount + " 帧");
+                System.out.println("等待 50 秒后退出...");
+                Thread.sleep(50000);
+
+                media.mk_media_release();
+                mk_stop_all_server();
+                System.out.println("程序退出");
             }
-
-            frameCount++;
-            dts += FRAME_DURATION_90K;
-
-            // 控制帧率
-            Thread.sleep(20);
-
-
-            }
-            System.out.println("\n推流完成，共推送 " + frameCount + " 帧");
-            System.out.println("等待 50 秒后退出...");
-            Thread.sleep(50000);
-
-            media.mk_media_release();
-            mk_stop_all_server();
-            System.out.println("程序退出");
         }
 
 
@@ -128,7 +127,9 @@ public class MK_FRAME_Test {
 
 
 
-    }
+
+
+
 
 
 
@@ -149,8 +150,8 @@ public class MK_FRAME_Test {
 
             while (i <= allData.length - 4) {
                 // 查找 4 字节起始码 00 00 00 01
-                if (allData[i] == 0x00 && allData[i+1] == 0x00 &&
-                        allData[i+2] == 0x00 && allData[i+3] == 0x01) {
+                if (allData[i] == 0x00 && allData[i + 1] == 0x00 &&
+                        allData[i + 2] == 0x00 && allData[i + 3] == 0x01) {
 
                     // 不是第一个起始码，提取上一个 NAL 单元（包含起始码）
                     if (start != i) {
@@ -178,8 +179,8 @@ public class MK_FRAME_Test {
                     nalUnits.add(nal);
                 }
             }
-        }
 
+        }
         return nalUnits;
     }
 }

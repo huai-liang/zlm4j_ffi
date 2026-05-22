@@ -13,15 +13,18 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * 对应 MediaInfo 对象的 C 映射
  * 用于描述媒体流的相关信息，包括协议、虚拟主机、应用名、流ID等
  */
-public class MK_MEDIA_INFO extends Struct<MK_MEDIA_INFO> {
+public final class MK_MEDIA_INFO extends Struct<MK_MEDIA_INFO> {
     private MK_MEDIA_INFO(MemorySegment ptr) {
-        super(ptr);
+        super(ptr,null);
     }
 
     public static MK_MEDIA_INFO of(MemorySegment ptr) {
         return of(ptr, MK_MEDIA_INFO::new);
     }
 
+    @Override
+    protected void freeNative() {
 
+    }
 
 }

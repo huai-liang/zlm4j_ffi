@@ -21,9 +21,9 @@ public final class ZLMApi {
      * @param args 视频或音频参数
      * @return track对象
      */
-    public static MK_TRACK mk_track_create(int codecId, CodecArgs args) {
+    public static MK_TRACK mk_track_create(int codecId, CodecArgs args,Arena arena) {
         MemorySegment result;
-        try (Arena arena=Arena.ofConfined()){
+        try {
             MemorySegment argsSegment = args != null ? args.getPointer(arena) : MemorySegment.NULL;
             result = (MemorySegment) mk_track_create.invokeExact(codecId, argsSegment);
         } catch (Throwable e) {
@@ -1800,9 +1800,9 @@ public final class ZLMApi {
     /**
      * 创建代理播放器（带配置）
      */
-    public static MK_PROXY_PLAYER mk_proxy_player_create2(String vhost, String app, String stream, MK_INI option) {
+    public static MK_PROXY_PLAYER mk_proxy_player_create2(String vhost, String app, String stream, MK_INI option, Arena arena) {
         MemorySegment result;
-        try(Arena arena=Arena.ofConfined()) {
+        try{
             result = (MemorySegment) mk_proxy_player_create2.invokeExact(
                     writeCString(arena, vhost),
                     writeCString(arena, app),
@@ -2632,9 +2632,9 @@ public final class ZLMApi {
     /**
      * 创建一个媒体源（带配置）
      */
-    public static MK_MEDIA mk_media_create2(String vhost, String app, String stream, float duration, MK_INI option) {
+    public static MK_MEDIA mk_media_create2(String vhost, String app, String stream, float duration, MK_INI option,Arena arena) {
         MemorySegment result;
-        try (Arena arena=Arena.ofConfined()){
+        try {
             result = (MemorySegment) mk_media_create2.invokeExact(
                     writeCString(arena, vhost),
                     writeCString(arena, app),
@@ -3687,9 +3687,9 @@ public final class ZLMApi {
     /**
      * 从字符串加载配置内容
      */
-    public static void mk_ini_load_string(MK_INI ini, String str) {
+    public static void mk_ini_load_string(MK_INI ini, String str,Arena arena) {
 
-        try (Arena arena=Arena.ofConfined()){
+        try {
             MemorySegment strSegment = writeCString(arena, str);
             mk_ini_load_string.invokeExact(ini.getPointer(), strSegment);
         } catch (Throwable e) {
@@ -3700,8 +3700,8 @@ public final class ZLMApi {
     /**
      * 从文件加载配置
      */
-    public static void mk_ini_load_file(MK_INI ini, String filePath) {
-        try (Arena arena=Arena.ofConfined()){
+    public static void mk_ini_load_file(MK_INI ini, String filePath,Arena arena) {
+        try {
             MemorySegment fileSegment = writeCString(arena, filePath) ;
             mk_ini_load_file.invokeExact(ini.getPointer(), fileSegment);
         } catch (Throwable e) {
@@ -3712,8 +3712,8 @@ public final class ZLMApi {
     /**
      * 添加或覆盖配置项（字符串）
      */
-    public static void mk_ini_set_option(MK_INI ini, String key, String value) {
-        try (Arena arena=Arena.ofConfined()){
+    public static void mk_ini_set_option(MK_INI ini, String key, String value,Arena arena) {
+        try{
             mk_ini_set_option.invokeExact(ini.getPointer(), writeCString(arena, key), writeCString(arena, value));
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_set_option]: " + e.getMessage(), e);
@@ -3723,8 +3723,8 @@ public final class ZLMApi {
     /**
      * 添加或覆盖配置项（整型）
      */
-    public static void mk_ini_set_option_int(MK_INI ini, String key, int value) {
-        try (Arena arena=Arena.ofConfined()){
+    public static void mk_ini_set_option_int(MK_INI ini, String key, int value,Arena arena) {
+        try {
             MemorySegment keySegment = writeCString(arena, key);
             mk_ini_set_option_int.invokeExact(ini.getPointer(), keySegment, value);
         } catch (Throwable e) {
@@ -3735,9 +3735,9 @@ public final class ZLMApi {
     /**
      * 获取配置项
      */
-    public static String mk_ini_get_option(MK_INI ini, String key) {
+    public static String mk_ini_get_option(MK_INI ini, String key,Arena arena) {
         MemorySegment result;
-        try (Arena arena=Arena.ofConfined()){
+        try {
             MemorySegment keySegment = writeCString(arena, key);
             result = (MemorySegment) mk_ini_get_option.invokeExact(ini.getPointer(), keySegment);
         } catch (Throwable e) {
@@ -3750,9 +3750,9 @@ public final class ZLMApi {
      * 删除配置项
      * @return true 表示成功，false 表示该配置不存在
      */
-    public static boolean mk_ini_del_option(MK_INI ini, String key) {
+    public static boolean mk_ini_del_option(MK_INI ini, String key,Arena arena) {
         int result;
-        try (Arena arena=Arena.ofConfined()){
+        try {
             MemorySegment keySegment = writeCString(arena, key);
             result = (int) mk_ini_del_option.invokeExact(ini.getPointer(), keySegment);
         } catch (Throwable e) {
@@ -3785,8 +3785,8 @@ public final class ZLMApi {
     /**
      * 导出配置文件到文件
      */
-    public static void mk_ini_dump_file(MK_INI ini, String filePath) {
-        try (Arena arena=Arena.ofConfined()){
+    public static void mk_ini_dump_file(MK_INI ini, String filePath,Arena arena) {
+        try {
             MemorySegment fileSegment = writeCString(arena, filePath);
             mk_ini_dump_file.invokeExact(ini.getPointer(), fileSegment);
         } catch (Throwable e) {

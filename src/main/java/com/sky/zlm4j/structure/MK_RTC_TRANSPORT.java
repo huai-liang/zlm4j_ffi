@@ -11,13 +11,13 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * 对应 WebRtcTransport 对象的 C 映射
  * 用于 WebRTC 数据通道的发送和接收
  */
-public class MK_RTC_TRANSPORT extends  Struct<MK_RTC_TRANSPORT>{
-    private MK_RTC_TRANSPORT(MemorySegment ptr) {
-        super(ptr);
-    }
+public final class MK_RTC_TRANSPORT extends  Struct<MK_RTC_TRANSPORT>{
+    private MK_RTC_TRANSPORT(MemorySegment ptr) { super(ptr,null); }
+    public static MK_RTC_TRANSPORT of(MemorySegment ptr) { return of(ptr, MK_RTC_TRANSPORT::new);}
 
-    public static MK_RTC_TRANSPORT of(MemorySegment ptr) {
-        return of(ptr, MK_RTC_TRANSPORT::new);
+    @Override
+    protected void freeNative() {
+
     }
 
 }

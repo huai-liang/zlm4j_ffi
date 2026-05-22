@@ -18,14 +18,17 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * 对应 Parser 对象的 C 映射
  * 用于解析 HTTP 请求，获取请求方法、URL、参数、头部等信息
  */
-public class MK_PARSER extends  Struct<MK_PARSER>{
-   private MK_PARSER(MemorySegment ptr) {
-        super(ptr);
+public final class MK_PARSER extends  Struct<MK_PARSER>{
+    private MK_PARSER(MemorySegment ptr) {
+        super(ptr,null);
     }
 
     public static MK_PARSER of(MemorySegment ptr) {
         return of(ptr, MK_PARSER::new);
     }
+    @Override
+    protected void freeNative() {
 
+    }
 
 }

@@ -6,16 +6,23 @@ import  com.sky.zlm4j.core.ZLMediaKit.*;
 import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
-public class MK_AUTH_INVOKER extends  Struct<MK_AUTH_INVOKER>{
+public final class MK_AUTH_INVOKER extends  Struct<MK_AUTH_INVOKER>{
     private MK_AUTH_INVOKER(MemorySegment ptr) {
-        super(ptr);
+        super(ptr,null);
     }
     public static MK_AUTH_INVOKER of(MemorySegment ptr) {
         return of(ptr, MK_AUTH_INVOKER::new);
     }
 
 
-
+    @Override
+    protected void freeNative() {
+        try {
+            mk_auth_invoker_clone_release.invokeExact(ptr);
+        } catch (Throwable e) {
+            throw new RuntimeException("[mk_auth_invoker_clone_release]: " + e.getMessage(), e);
+        }
+    }
     /**
      * 执行鉴权结果
      * @param errMsg 为空或null则代表鉴权成功，否则为错误提示
@@ -43,16 +50,16 @@ public class MK_AUTH_INVOKER extends  Struct<MK_AUTH_INVOKER>{
         return MK_AUTH_INVOKER.of(result);
     }
 
-    /**
-     * 销毁堆上的克隆对象
-     */
-    public  void mk_auth_invoker_clone_release() {
-        try {
-            mk_auth_invoker_clone_release.invokeExact(ptr);
-        } catch (Throwable e) {
-            throw new RuntimeException("[mk_auth_invoker_clone_release]: " + e.getMessage(), e);
-        }
-    }
+//    /**
+//     * 销毁堆上的克隆对象
+//     */
+//    public  void mk_auth_invoker_clone_release() {
+//        try {
+//            mk_auth_invoker_clone_release.invokeExact(ptr);
+//        } catch (Throwable e) {
+//            throw new RuntimeException("[mk_auth_invoker_clone_release]: " + e.getMessage(), e);
+//        }
+//    }
 
 
 }

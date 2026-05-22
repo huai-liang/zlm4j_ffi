@@ -14,13 +14,16 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * H264/H265 分帧器
  * 用于从H264/H265码流中提取完整的一帧数据
  */
-public class MK_H264_SPLITTER  extends  Struct<MK_H264_SPLITTER>{
+public final class MK_H264_SPLITTER  extends  Struct<MK_H264_SPLITTER>{
     private MK_H264_SPLITTER(MemorySegment ptr) {
-        super(ptr);
+        super(ptr,null);
     }
 
     public static MK_H264_SPLITTER of(MemorySegment ptr) {
         return of(ptr, MK_H264_SPLITTER::new);
     }
+    @Override
+    protected void freeNative() {
 
+    }
 }

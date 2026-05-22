@@ -14,15 +14,18 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * INI 配置对象
  * 用于管理和操作配置项
  */
-public class MK_INI  extends Struct<MK_INI> {
+public final class MK_INI  extends Struct<MK_INI> {
 
     private MK_INI(MemorySegment ptr) {
-        super(ptr);
+        super(ptr,null);
     }
     public static MK_INI of(MemorySegment ptr) {
         return of(ptr, MK_INI::new);
     }
+    @Override
+    protected void freeNative() {
 
+    }
 
     /**
      * 销毁 INI 配置对象

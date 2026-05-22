@@ -10,14 +10,12 @@ import java.lang.foreign.MemorySegment;
 import static com.sky.zlm4j.Util.Util.readCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
-public class MK_TRACK extends  Struct<MK_TRACK>{
-    private MK_TRACK(MemorySegment ptr) {
-        super(ptr);
+public final class MK_TRACK extends  Struct<MK_TRACK>{
+    private MK_TRACK(MemorySegment ptr) { super(ptr,null); }
+    public static MK_TRACK of(MemorySegment ptr) {return of(ptr, MK_TRACK::new);}
+
+    @Override
+    protected void freeNative() {
+
     }
-
-    public static MK_TRACK of(MemorySegment ptr) {
-        return of(ptr, MK_TRACK::new);
-    }
-
-
 }

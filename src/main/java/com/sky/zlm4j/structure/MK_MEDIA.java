@@ -11,17 +11,17 @@ import  com.sky.zlm4j.core.ZLMediaKit.*;
 import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
-public class MK_MEDIA extends  Struct<MK_MEDIA>{
-
+public final class MK_MEDIA extends  Struct<MK_MEDIA>{
     private MK_MEDIA(MemorySegment ptr) {
-        super(ptr);
+        super(ptr,null);
     }
-
     public static MK_MEDIA of(MemorySegment ptr) {
         return of(ptr, MK_MEDIA::new);
     }
+    @Override
+    protected void freeNative() {
 
-
+    }
     /**
      * 创建一个媒体源
      */

@@ -1,5 +1,6 @@
 package com.sky.zlm4j.callback;
 
+import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
 @CallbackMeta(value = "PROXY_PLAYER", returnType = void.class)

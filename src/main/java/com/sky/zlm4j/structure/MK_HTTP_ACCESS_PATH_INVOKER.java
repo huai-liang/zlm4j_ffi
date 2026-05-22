@@ -14,14 +14,14 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * 对应 HttpSession::HttpAccessPathInvoker
  * 用于控制HTTP文件服务器的目录访问权限
  */
-public class MK_HTTP_ACCESS_PATH_INVOKER extends  Struct<MK_HTTP_ACCESS_PATH_INVOKER>{
+public final class MK_HTTP_ACCESS_PATH_INVOKER extends  Struct<MK_HTTP_ACCESS_PATH_INVOKER>{
     private MK_HTTP_ACCESS_PATH_INVOKER(MemorySegment ptr) {
-        super(ptr);
+        super(ptr,null);
     }
+    public static MK_HTTP_ACCESS_PATH_INVOKER of(MemorySegment ptr) { return of(ptr, MK_HTTP_ACCESS_PATH_INVOKER::new); }
+    @Override
+    protected void freeNative() {
 
-    public static MK_HTTP_ACCESS_PATH_INVOKER of(MemorySegment ptr) {
-        return of(ptr, MK_HTTP_ACCESS_PATH_INVOKER::new);
     }
-
 
 }
