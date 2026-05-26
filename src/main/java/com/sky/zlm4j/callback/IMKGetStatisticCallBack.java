@@ -16,7 +16,7 @@ public interface IMKGetStatisticCallBack  {
 
      // 辅助方法：接收 MK_MEDIA_SOURCE 类型
      static IMKGetStatisticCallBack of(AdapterFunction adapter) {
-          return (user_data, ini) -> adapter.accept(user_data, MK_INI.of(ini));
+          return (user_data, ini) -> adapter.accept(user_data, new MK_INI(ini));
      }
 
      @FunctionalInterface

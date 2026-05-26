@@ -30,7 +30,7 @@ public interface IMKPublishCallBack extends BaseCallBack  {
 
     static IMKPublishCallBack of(AdapterFunction adapter) {
         return ( url_info,invoker,sender) ->
-                adapter.accept(MK_MEDIA_INFO.of(url_info),MK_PUBLISH_AUTH_INVOKER.of(invoker), MK_SOCK_INFO.of(sender));
+                adapter.accept(new MK_MEDIA_INFO(url_info),new MK_PUBLISH_AUTH_INVOKER(invoker),new  MK_SOCK_INFO(sender));
     }
 
     @FunctionalInterface

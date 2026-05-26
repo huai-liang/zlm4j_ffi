@@ -1,38 +1,22 @@
 package com.sky.zlm4j.structure;
 
-import com.sky.zlm4j.Util.Util;
 import com.sky.zlm4j.callback.IMKSourceFindCallBack;
 import com.sky.zlm4j.core.ZLMediaKit;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
-import java.nio.charset.StandardCharsets;
-
-import  com.sky.zlm4j.core.ZLMediaKit.*;
 
 import static com.sky.zlm4j.Util.Util.readCString;
 import static com.sky.zlm4j.Util.Util.writeCString;
-import static com.sky.zlm4j.core.ZLMediaKit.mk_media_source_get_schema;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
-public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
-    private MK_MEDIA_SOURCE(MemorySegment ptr) {
-        super(ptr,null);
-    }
-
-    public static MK_MEDIA_SOURCE of(MemorySegment ptr) {
-        return new MK_MEDIA_SOURCE(ptr);
-    }
-    @Override
-    protected void freeNative() {
-
-    }
+public record MK_MEDIA_SOURCE(MemorySegment segment) implements SegmentHolder {
     /**
      * 获取 MediaSource 的 schema
      */
     public  String mk_media_source_get_schema() {
         try {
-            MemorySegment result = (MemorySegment) mk_media_source_get_schema.invokeExact(ptr);
+            MemorySegment result = (MemorySegment) mk_media_source_get_schema.invokeExact(segment);
             return result == null ? null : readCString(result);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_schema]: " + e.getMessage(), e);
@@ -44,7 +28,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
      */
     public  String mk_media_source_get_vhost() {
         try {
-            MemorySegment result = (MemorySegment) mk_media_source_get_vhost.invokeExact(ptr);
+            MemorySegment result = (MemorySegment) mk_media_source_get_vhost.invokeExact(segment);
             return result == null ? null : readCString(result);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_vhost]: " + e.getMessage(), e);
@@ -56,7 +40,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
      */
     public  String mk_media_source_get_app() {
         try {
-            MemorySegment result = (MemorySegment) mk_media_source_get_app.invokeExact(ptr);
+            MemorySegment result = (MemorySegment) mk_media_source_get_app.invokeExact(segment);
             return result == null ? null : readCString(result);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_app]: " + e.getMessage(), e);
@@ -68,7 +52,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
      */
     public  String mk_media_source_get_stream() {
         try {
-            MemorySegment result = (MemorySegment) mk_media_source_get_stream.invokeExact(ptr);
+            MemorySegment result = (MemorySegment) mk_media_source_get_stream.invokeExact(segment);
             return result == null ? null : readCString(result);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_stream]: " + e.getMessage(), e);
@@ -80,7 +64,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
      */
     public  int mk_media_source_get_reader_count() {
         try {
-            return (int) mk_media_source_get_reader_count.invokeExact(ptr);
+            return (int) mk_media_source_get_reader_count.invokeExact(segment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_reader_count]: " + e.getMessage(), e);
         }
@@ -91,7 +75,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
      */
     public  int mk_media_source_get_track_count() {
         try {
-            return (int) mk_media_source_get_track_count.invokeExact(ptr);
+            return (int) mk_media_source_get_track_count.invokeExact(segment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_track_count]: " + e.getMessage(), e);
         }
@@ -102,8 +86,8 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
      */
     public  MK_TRACK mk_media_source_get_track(int index) {
         try {
-            MemorySegment trackPtr = (MemorySegment) mk_media_source_get_track.invokeExact(ptr, index);
-            return MK_TRACK.of(trackPtr);
+            MemorySegment trackPtr = (MemorySegment) mk_media_source_get_track.invokeExact(segment, index);
+            return new MK_TRACK(trackPtr);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_track]: " + e.getMessage(), e);
         }
@@ -114,7 +98,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
      */
     public  float mk_media_source_get_track_loss( MK_TRACK track) {
         try {
-            return (float) mk_media_source_get_track_loss.invokeExact(ptr, track.getPointer());
+            return (float) mk_media_source_get_track_loss.invokeExact(segment, track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_track_loss]: " + e.getMessage(), e);
         }
@@ -126,7 +110,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
     public  int mk_media_source_broadcast_msg(String msg, Arena arena) {
         try {
             MemorySegment msgSeg = writeCString(arena, msg);
-            return (int) mk_media_source_broadcast_msg.invokeExact(ptr, msgSeg, (long) msg.length());
+            return (int) mk_media_source_broadcast_msg.invokeExact(segment, msgSeg, (long) msg.length());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_broadcast_msg]: " + e.getMessage(), e);
         }
@@ -137,7 +121,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
      */
     public  String mk_media_source_get_origin_url() {
         try {
-            MemorySegment result = (MemorySegment) mk_media_source_get_origin_url.invokeExact(ptr);
+            MemorySegment result = (MemorySegment) mk_media_source_get_origin_url.invokeExact(segment);
             return result == null ? null : readCString(result);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_origin_url]: " + e.getMessage(), e);
@@ -149,7 +133,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
      */
     public  int mk_media_source_get_origin_type() {
         try {
-            return (int) mk_media_source_get_origin_type.invokeExact(ptr);
+            return (int) mk_media_source_get_origin_type.invokeExact(segment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_origin_type]: " + e.getMessage(), e);
         }
@@ -161,7 +145,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
     public  String mk_media_source_get_origin_type_str() {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_media_source_get_origin_type_str.invokeExact(ptr);
+            result = (MemorySegment) mk_media_source_get_origin_type_str.invokeExact(segment);
             if (result == null) return null;
             return readCString(result);
         } catch (Throwable e) {
@@ -174,7 +158,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
      */
     public  long mk_media_source_get_create_stamp() {
         try {
-            return (long) mk_media_source_get_create_stamp.invokeExact(ptr);
+            return (long) mk_media_source_get_create_stamp.invokeExact(segment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_create_stamp]: " + e.getMessage(), e);
         }
@@ -185,7 +169,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
      */
     public  boolean mk_media_source_is_recording(int type) {
         try {
-            return (int) mk_media_source_is_recording.invokeExact(ptr, type) != 0;
+            return (int) mk_media_source_is_recording.invokeExact(segment, type) != 0;
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_is_recording]: " + e.getMessage(), e);
         }
@@ -196,7 +180,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
      */
     public  int mk_media_source_get_bytes_speed() {
         try {
-            return (int) mk_media_source_get_bytes_speed.invokeExact(ptr);
+            return (int) mk_media_source_get_bytes_speed.invokeExact(segment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_bytes_speed]: " + e.getMessage(), e);
         }
@@ -207,7 +191,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
      */
     public  long mk_media_source_get_alive_second() {
         try {
-            return (long) mk_media_source_get_alive_second.invokeExact(ptr);
+            return (long) mk_media_source_get_alive_second.invokeExact(segment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_alive_second]: " + e.getMessage(), e);
         }
@@ -218,7 +202,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
      */
     public  boolean mk_media_source_close( boolean force) {
         try {
-            return (int) mk_media_source_close.invokeExact(ptr, force ? 1 : 0) != 0;
+            return (int) mk_media_source_close.invokeExact(segment, force ? 1 : 0) != 0;
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_close]: " + e.getMessage(), e);
         }
@@ -229,7 +213,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
      */
     public  boolean mk_media_source_seek_to( int stamp) {
         try {
-            return (int) mk_media_source_seek_to.invokeExact(ptr, stamp) != 0;
+            return (int) mk_media_source_seek_to.invokeExact(segment, stamp) != 0;
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_seek_to]: " + e.getMessage(), e);
         }
@@ -240,7 +224,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
      */
     public  void mk_media_source_set_speed( float speed) {
         try {
-            mk_media_source_set_speed.invokeExact(ptr, speed);
+            mk_media_source_set_speed.invokeExact(segment, speed);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_set_speed]: " + e.getMessage(), e);
         }
@@ -250,7 +234,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
      * 查找 MediaSource（异步）
      */
     public  MK_MEDIA_SOURCE mk_media_source_find(String schema, String vhost, String app, String stream,
-                                                       int from_mp4, MemorySegment userData, IMKSourceFindCallBack cb, Arena arena) {
+                                                 int from_mp4, MemorySegment userData, IMKSourceFindCallBack cb, Arena arena) {
         MemorySegment segment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         MemorySegment result;
         try {
@@ -264,7 +248,7 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_find]: " + e.getMessage(), e);
         }
-        return MK_MEDIA_SOURCE.of(result);
+        return new MK_MEDIA_SOURCE(result);
     }
 
     /**
@@ -282,9 +266,8 @@ public final class MK_MEDIA_SOURCE extends  Struct<MK_MEDIA_SOURCE>{
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_find2]: " + e.getMessage(), e);
         }
-        return MK_MEDIA_SOURCE.of(result);
+        return new MK_MEDIA_SOURCE(result);
     }
 
-
-
 }
+

@@ -12,15 +12,4 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * 帧合并器
  * 用于将多个帧合并成完整帧
  */
-public final class MK_FRAME_MERGER extends  Struct<MK_FRAME_MERGER>{
-    private MK_FRAME_MERGER(MemorySegment ptr) {
-        super(ptr,null);
-    }
-    public static MK_FRAME_MERGER of(MemorySegment ptr) {
-        return new MK_FRAME_MERGER(ptr);
-    }
-    @Override
-    protected void freeNative() {
-
-    }
-}
+public record MK_FRAME_MERGER(MemorySegment segment) implements SegmentHolder {}

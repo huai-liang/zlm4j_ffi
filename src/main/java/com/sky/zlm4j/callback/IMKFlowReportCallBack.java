@@ -23,7 +23,7 @@ public interface IMKFlowReportCallBack {
 
     static IMKFlowReportCallBack of(AdapterFunction adapter) {
         return (url_info,total_bytes,total_seconds,is_player, sender) ->
-                adapter.accept(MK_MEDIA_INFO.of(url_info),total_bytes,total_seconds,is_player,MK_SOCK_INFO.of(sender));
+                adapter.accept(new MK_MEDIA_INFO(url_info),total_bytes,total_seconds,is_player,new MK_SOCK_INFO(sender));
     }
     @FunctionalInterface
     interface AdapterFunction {

@@ -27,7 +27,7 @@ public interface IMKMpegMuxerFrameCallBack  extends BaseCallBack {
 
     static IMKMpegMuxerFrameCallBack of(AdapterFunction adapter) {
         return (user_data, muxer,frame,size,timestamp,key_pos) ->
-                adapter.accept(user_data,MK_MPEG_MUXER.of(muxer),frame,size,timestamp,key_pos);
+                adapter.accept(user_data,new MK_MPEG_MUXER(muxer),frame,size,timestamp,key_pos);
     }
 
     @FunctionalInterface

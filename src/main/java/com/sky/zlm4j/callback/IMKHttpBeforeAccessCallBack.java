@@ -29,7 +29,7 @@ public interface IMKHttpBeforeAccessCallBack {
 
      static IMKHttpBeforeAccessCallBack of(AdapterFunction adapter) {
         return (parser, path,sender) ->
-                adapter.accept(MK_PARSER.of(parser),readCString(path),MK_SOCK_INFO.of(sender));
+                adapter.accept(new MK_PARSER(parser),readCString(path),new MK_SOCK_INFO(sender));
      }
 
      @FunctionalInterface

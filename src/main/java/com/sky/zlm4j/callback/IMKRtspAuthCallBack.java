@@ -31,7 +31,7 @@ public interface IMKRtspAuthCallBack {
 
     static IMKRtspAuthCallBack of(AdapterFunction adapter) {
         return ( url_info,realm,user_name,must_no_encrypt,invoker,sender) ->
-                adapter.accept(MK_MEDIA_INFO.of(url_info),readCString(realm),readCString(user_name),must_no_encrypt,MK_RTSP_AUTH_INVOKER.of(invoker),MK_SOCK_INFO.of(sender));
+                adapter.accept(new MK_MEDIA_INFO(url_info),readCString(realm),readCString(user_name),must_no_encrypt,new MK_RTSP_AUTH_INVOKER(invoker),new MK_SOCK_INFO(sender));
     }
 
     @FunctionalInterface

@@ -24,7 +24,7 @@ public interface IMKNoReaderCallBack  extends BaseCallBack {
 
     static IMKNoReaderCallBack of(AdapterFunction adapter) {
         return ( sender) ->
-                adapter.accept(MK_MEDIA_SOURCE.of(sender));
+                adapter.accept(new MK_MEDIA_SOURCE(sender));
     }
 
     @FunctionalInterface

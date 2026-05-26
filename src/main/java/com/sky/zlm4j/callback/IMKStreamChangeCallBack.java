@@ -23,7 +23,7 @@ public interface IMKStreamChangeCallBack  extends BaseCallBack{
 
     // 辅助方法：接收 MK_MEDIA_SOURCE 类型
     static IMKStreamChangeCallBack of(AdapterFunction adapter) {
-        return (regist, sender) -> adapter.accept(regist, MK_MEDIA_SOURCE.of(sender));
+        return (regist, sender) -> adapter.accept(regist, new MK_MEDIA_SOURCE(sender));
     }
 
     @FunctionalInterface

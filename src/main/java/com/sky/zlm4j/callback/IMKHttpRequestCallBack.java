@@ -27,7 +27,7 @@ public interface IMKHttpRequestCallBack  {
     static IMKHttpRequestCallBack of(AdapterFunction adapter) {
         return (parser, invoker,consumed,sender) ->{
             int consumedValue = consumed.get(ValueLayout.JAVA_INT, 0);
-            adapter.accept(MK_PARSER.of(parser),MK_HTTP_RESPONSE_INVOKER.of(invoker),consumedValue,MK_SOCK_INFO.of(sender));
+            adapter.accept(new MK_PARSER(parser),new MK_HTTP_RESPONSE_INVOKER(invoker),consumedValue,new MK_SOCK_INFO(sender));
         };
     }
 

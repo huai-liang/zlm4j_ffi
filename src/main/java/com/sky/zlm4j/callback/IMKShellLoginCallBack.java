@@ -24,7 +24,7 @@ public interface IMKShellLoginCallBack  {
 
     static IMKShellLoginCallBack of(AdapterFunction adapter) {
         return ( user_name,passwd,invoker,sender) ->
-                adapter.accept(readCString(user_name),readCString(passwd),MK_AUTH_INVOKER.of(invoker),MK_SOCK_INFO.of(sender));
+                adapter.accept(readCString(user_name),readCString(passwd),new MK_AUTH_INVOKER(invoker),new MK_SOCK_INFO(sender));
     }
 
     @FunctionalInterface

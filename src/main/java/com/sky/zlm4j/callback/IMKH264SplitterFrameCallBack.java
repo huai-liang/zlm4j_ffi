@@ -19,7 +19,7 @@ public interface IMKH264SplitterFrameCallBack extends BaseCallBack{
     void invoke(MemorySegment user_data, MemorySegment splitter, MemorySegment frame, int size);
 
     static IMKH264SplitterFrameCallBack of(AdapterFunction adapter) {
-        return (user_data, splitter,frame,size) -> adapter.accept(user_data, MK_H264_SPLITTER.of(splitter),frame,size);
+        return (user_data, splitter,frame,size) -> adapter.accept(user_data, new MK_H264_SPLITTER(splitter),frame,size);
     }
     @FunctionalInterface
     interface AdapterFunction {

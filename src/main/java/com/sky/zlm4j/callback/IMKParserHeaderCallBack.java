@@ -20,7 +20,7 @@ public interface IMKParserHeaderCallBack  extends BaseCallBack{
 
     static IMKParserHeaderCallBack of(AdapterFunction adapter) {
         return ( user_data,frame) ->
-                adapter.accept(user_data, MK_FRAME.of(frame));
+                adapter.accept(user_data, new MK_FRAME(frame));
     }
 
     @FunctionalInterface

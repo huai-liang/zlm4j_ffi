@@ -14,16 +14,4 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * 对应 HttpSession::HttpResponseInvoker
  * 用于返回 HTTP 响应给客户端
  */
-public final class MK_HTTP_RESPONSE_INVOKER extends  Struct<MK_HTTP_RESPONSE_INVOKER>{
-    private MK_HTTP_RESPONSE_INVOKER(MemorySegment ptr) {
-        super(ptr,null);
-    }
-    public static MK_HTTP_RESPONSE_INVOKER of(MemorySegment ptr) {
-        return new MK_HTTP_RESPONSE_INVOKER(ptr);
-    }
-    @Override
-    protected void freeNative() {
-
-    }
-
-}
+public record MK_HTTP_RESPONSE_INVOKER(MemorySegment segment) implements SegmentHolder {}

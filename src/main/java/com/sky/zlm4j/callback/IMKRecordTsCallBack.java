@@ -19,7 +19,7 @@ public interface IMKRecordTsCallBack {
 
     static IMKRecordTsCallBack of(AdapterFunction adapter) {
         return ( record) ->
-                adapter.accept(MK_RECORD_INFO.of(record));
+                adapter.accept(new MK_RECORD_INFO(record));
     }
 
     @FunctionalInterface

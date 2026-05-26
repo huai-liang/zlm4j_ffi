@@ -21,7 +21,7 @@ public interface IMKSourceRegisterEventCallBack {
 
     static IMKSourceRegisterEventCallBack of(AdapterFunction adapter) {
         return ( user_data,sender,regist) ->
-                adapter.accept(user_data,MK_MEDIA_SOURCE.of(sender),regist);
+                adapter.accept(user_data,new MK_MEDIA_SOURCE(sender),regist);
     }
 
     @FunctionalInterface

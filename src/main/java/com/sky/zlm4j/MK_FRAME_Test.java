@@ -61,7 +61,6 @@ public class MK_FRAME_Test {
             System.out.println("状态: " + (regist == 1 ? "注册" : "注销") +
                     ", schema: " + mkMediaSource.mk_media_source_get_schema());
         });
-
         mkEvents.mk_events_listen();
 
         mk_http_server_start(7788, false);

@@ -14,7 +14,7 @@ public interface IMKSourceFindCallBack extends BaseCallBack  {
 
      static IMKSourceFindCallBack of(AdapterFunction adapter) {
           return ( user_data,ctx) ->
-                  adapter.accept(user_data,MK_MEDIA_SOURCE.of(ctx));
+                  adapter.accept(user_data,new MK_MEDIA_SOURCE(ctx));
      }
 
      @FunctionalInterface

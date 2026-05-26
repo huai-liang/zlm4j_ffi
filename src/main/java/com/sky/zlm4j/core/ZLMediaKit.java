@@ -1,17 +1,10 @@
 package com.sky.zlm4j.core;
 
 import com.sky.zlm4j.callback.*;
-import com.sky.zlm4j.structure.MK_MEDIA_SOURCE;
-import lombok.SneakyThrows;
-
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodType;
-
 import static com.sky.zlm4j.core.InitEnv.loadLibrary;
 import static java.lang.foreign.ValueLayout.*;
-
-
 /**
  * MediaKit C API 的 Java FFI 绑定
  */
@@ -21,21 +14,20 @@ public final class ZLMediaKit {
     public static final ValueLayout C_SHORT = JAVA_SHORT;
     public static final ValueLayout C_FLOAT = JAVA_FLOAT;
     public static final AddressLayout C_POINTER = ADDRESS;
-    public static final SymbolLookup LIB = SymbolLookup.loaderLookup();
+    public static final SymbolLookup LIB;
     public static final Linker LINKER = Linker.nativeLinker();
     static {
         loadLibrary();
+        LIB = SymbolLookup.loaderLookup();
     }
     private static MethodHandle getHandle(String name, FunctionDescriptor descriptor) {
         try {
-            return LINKER.downcallHandle(findSymbol(name), descriptor);
+            MemorySegment symbol = LIB.find(name)
+                    .orElseThrow(() -> new UnsatisfiedLinkError("Symbol not found: " + name));
+            return LINKER.downcallHandle(symbol, descriptor);
         } catch (Throwable e) {
             throw new RuntimeException("Failed to get handle for: " + name, e);
         }
-    }
-    private static MemorySegment findSymbol(String name) {
-        return LIB.find(name)
-                .orElseThrow(() -> new RuntimeException("Symbol not found: " + name));
     }
 
 
@@ -74,20 +66,22 @@ public final class ZLMediaKit {
      */
     public static final MethodHandle mk_set_log = getHandle("mk_set_log", FunctionDescriptor.ofVoid(C_INT, C_INT));
 
-//    /**
-//     * 设置配置项
-//     *  key 配置项名
-//     *  val 配置项值
-//     * @deprecated 请使用mk_ini_set_option替代
-//     */
-//    public static final MethodHandle mk_set_option = getHandle("mk_set_option", FunctionDescriptor.ofVoid(C_POINTER, C_POINTER));
-//
-//    /**
-//     * 获取配置项的值
-//     *  key 配置项名
-//     * @deprecated 请使用mk_ini_get_option替代
-//     */
-//    public static final MethodHandle mk_get_option = getHandle("mk_get_option", FunctionDescriptor.of(C_POINTER, C_POINTER));
+    /**
+     * 设置配置项
+     *  key 配置项名
+     *  val 配置项值
+     * @deprecated 请使用mk_ini_set_option替代
+     */
+    @Deprecated
+    public static final MethodHandle mk_set_option = getHandle("mk_set_option", FunctionDescriptor.ofVoid(C_POINTER, C_POINTER));
+
+    /**
+     * 获取配置项的值
+     *  key 配置项名
+     *  请使用mk_ini_get_option替代
+     */
+    @Deprecated
+    public static final MethodHandle mk_get_option = getHandle("mk_get_option", FunctionDescriptor.of(C_POINTER, C_POINTER));
 
     /**
      * 创建http[s]服务器
@@ -425,6 +419,7 @@ public final class ZLMediaKit {
      *  bit_rate 视频比特率,单位bps; 在编码时才有效
      *  1代表成功，0失败
      */
+    @Deprecated
     public static final MethodHandle mk_media_init_video = getHandle("mk_media_init_video", FunctionDescriptor.of(C_INT, C_POINTER, C_INT, C_INT, C_INT, C_FLOAT, C_INT));
 
     /**
@@ -436,6 +431,7 @@ public final class ZLMediaKit {
      *  sample_rate 采样率
      *  1代表成功，0失败
      */
+    @Deprecated
     public static final MethodHandle mk_media_init_audio = getHandle("mk_media_init_audio", FunctionDescriptor.of(C_INT, C_POINTER, C_INT, C_INT, C_INT, C_INT));
 
     /**
@@ -463,6 +459,7 @@ public final class ZLMediaKit {
      *  pts 播放时间戳，单位毫秒
      *  1代表成功，0失败
      */
+    @Deprecated
     public static final MethodHandle mk_media_input_h264 = getHandle("mk_media_input_h264", FunctionDescriptor.of(C_INT, C_POINTER, C_POINTER, C_INT, C_LONG_LONG, C_LONG_LONG));
 
     /**
@@ -474,6 +471,7 @@ public final class ZLMediaKit {
      *  pts 播放时间戳，单位毫秒
      *  1代表成功，0失败
      */
+    @Deprecated
     public static final MethodHandle mk_media_input_h265 = getHandle("mk_media_input_h265", FunctionDescriptor.of(C_INT, C_POINTER, C_POINTER, C_INT, C_LONG_LONG, C_LONG_LONG));
 
     /**
@@ -494,6 +492,7 @@ public final class ZLMediaKit {
      *  adts adts头，可以为null
      *  1代表成功，0失败
      */
+    @Deprecated
     public static final MethodHandle mk_media_input_aac = getHandle("mk_media_input_aac", FunctionDescriptor.of(C_INT, C_POINTER, C_POINTER, C_INT, C_LONG_LONG, C_POINTER));
 
     /**
@@ -504,6 +503,7 @@ public final class ZLMediaKit {
      *  pts 时间戳，毫秒
      *  1代表成功，0失败
      */
+    @Deprecated
     public static final MethodHandle mk_media_input_pcm = getHandle("mk_media_input_pcm", FunctionDescriptor.of(C_INT, C_POINTER, C_POINTER, C_INT, C_LONG_LONG));
 
     /**
@@ -514,6 +514,7 @@ public final class ZLMediaKit {
      *  dts 时间戳，毫秒
      *  1代表成功，0失败
      */
+    @Deprecated
     public static final MethodHandle mk_media_input_audio = getHandle("mk_media_input_audio", FunctionDescriptor.of(C_INT, C_POINTER, C_POINTER, C_INT, C_LONG_LONG));
 
     /**

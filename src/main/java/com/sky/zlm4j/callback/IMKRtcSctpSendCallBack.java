@@ -22,7 +22,7 @@ public interface IMKRtcSctpSendCallBack {
 
     static IMKRtcSctpSendCallBack of(AdapterFunction adapter) {
         return ( mkRtcTransport,msg,len) ->
-                adapter.accept(MK_RTC_TRANSPORT.of(mkRtcTransport),msg,len);
+                adapter.accept(new MK_RTC_TRANSPORT(mkRtcTransport),msg,len);
     }
 
     @FunctionalInterface

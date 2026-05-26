@@ -26,7 +26,7 @@ public interface IMKHttpAccessCallBack  {
 
      static IMKHttpAccessCallBack of(AdapterFunction adapter) {
         return (parser, path,is_dir,invoker,sender) ->
-                adapter.accept(MK_PARSER.of(parser),readCString(path),is_dir,MK_HTTP_ACCESS_PATH_INVOKER.of(invoker),MK_SOCK_INFO.of(sender));
+                adapter.accept(new MK_PARSER(parser),readCString(path),is_dir,new MK_HTTP_ACCESS_PATH_INVOKER(invoker),new MK_SOCK_INFO(sender));
      }
      @FunctionalInterface
      interface AdapterFunction {

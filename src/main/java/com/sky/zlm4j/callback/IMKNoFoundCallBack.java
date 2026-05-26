@@ -27,7 +27,7 @@ public interface IMKNoFoundCallBack  {
 
     static IMKNoFoundCallBack of(AdapterFunction adapter) {
         return (url_info, sender) ->
-                adapter.accept(MK_MEDIA_INFO.of(url_info), MK_SOCK_INFO.of(sender));
+                adapter.accept(new MK_MEDIA_INFO(url_info), new MK_SOCK_INFO(sender));
     }
 
     @FunctionalInterface

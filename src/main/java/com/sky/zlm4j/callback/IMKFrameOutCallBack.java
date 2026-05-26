@@ -15,7 +15,7 @@ public interface IMKFrameOutCallBack extends BaseCallBack{
 
     // 辅助方法：接收 MK_MEDIA_SOURCE 类型
     static IMKFrameOutCallBack of(AdapterFunction adapter) {
-        return (user_data, frame) -> adapter.accept(user_data, MK_FRAME.of(frame));
+        return (user_data, frame) -> adapter.accept(user_data, new MK_FRAME(frame));
     }
 
     @FunctionalInterface

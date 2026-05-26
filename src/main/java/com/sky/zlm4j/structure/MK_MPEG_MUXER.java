@@ -11,15 +11,5 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
 /**
  * MPEG-PS/TS 打包器
  */
-public final class MK_MPEG_MUXER extends  Struct<MK_MPEG_MUXER> {
-    private MK_MPEG_MUXER(MemorySegment ptr) {
-        super(ptr,null);
-    }
-    public static MK_MPEG_MUXER of(MemorySegment ptr) {
-        return new MK_MPEG_MUXER(ptr);
-    }
-    @Override
-    protected void freeNative() {
+public record MK_MPEG_MUXER(MemorySegment segment) implements SegmentHolder {}
 
-    }
-}

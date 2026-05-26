@@ -22,7 +22,7 @@ public interface IMKPlayCallBack {
      * @param url_info 播放url相关信息
      * @param invoker  执行invoker返回鉴权结果
      * @param sender   播放客户端相关信息
-     * @see mk_auth_invoker_do
+     * @see
      */
      void invoke(MemorySegment url_info, MemorySegment invoker, MemorySegment sender);
 
@@ -30,7 +30,7 @@ public interface IMKPlayCallBack {
 
     static IMKPlayCallBack of(AdapterFunction adapter) {
         return ( url_info,invoker,sender) ->
-                adapter.accept(MK_MEDIA_INFO.of(url_info),MK_AUTH_INVOKER.of(invoker) ,MK_SOCK_INFO.of(sender));
+                adapter.accept(new MK_MEDIA_INFO(url_info),new MK_AUTH_INVOKER(invoker) ,new MK_SOCK_INFO(sender));
     }
 
     @FunctionalInterface

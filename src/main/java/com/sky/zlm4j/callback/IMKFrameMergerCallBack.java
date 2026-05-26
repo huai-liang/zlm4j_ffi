@@ -24,7 +24,7 @@ public interface IMKFrameMergerCallBack extends BaseCallBack {
     // 辅助方法：接收 MK_MEDIA_SOURCE 类型
     static IMKFrameMergerCallBack of(AdapterFunction adapter) {
         return (user_data,dts,pts,buffer, have_key_frame) ->
-                adapter.accept(user_data,dts,pts, MK_BUFFER.of(buffer),have_key_frame);
+                adapter.accept(user_data,dts,pts, new MK_BUFFER(buffer),have_key_frame);
     }
     @FunctionalInterface
     interface AdapterFunction {

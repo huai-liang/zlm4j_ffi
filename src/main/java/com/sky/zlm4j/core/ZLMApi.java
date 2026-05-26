@@ -7,7 +7,6 @@ import com.sky.zlm4j.structure.*;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
-
 import static com.sky.zlm4j.Util.Util.readCString;
 import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
@@ -29,7 +28,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_create]: " + e.getMessage(), e);
         }
-        return MK_TRACK.of(result);
+        return new MK_TRACK(result);
     }
 
     /**
@@ -37,7 +36,7 @@ public final class ZLMApi {
      */
     public static void mk_track_unref(MK_TRACK track) {
         try {
-            mk_track_unref.invokeExact(track.getPointer());
+            mk_track_unref.invokeExact(track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_unref]: " + e.getMessage(), e);
         }
@@ -50,11 +49,11 @@ public final class ZLMApi {
     public static MK_TRACK mk_track_ref(MK_TRACK track) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_track_ref.invokeExact(track.getPointer());
+            result = (MemorySegment) mk_track_ref.invokeExact(track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_ref]: " + e.getMessage(), e);
         }
-        return MK_TRACK.of(result);
+        return new MK_TRACK(result);
     }
 
     /**
@@ -62,7 +61,7 @@ public final class ZLMApi {
      */
     public static int mk_track_codec_id(MK_TRACK track) {
         try {
-            return (int) mk_track_codec_id.invokeExact(track.getPointer());
+            return (int) mk_track_codec_id.invokeExact(track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_codec_id]: " + e.getMessage(), e);
         }
@@ -74,7 +73,7 @@ public final class ZLMApi {
     public static String mk_track_codec_name(MK_TRACK track) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_track_codec_name.invokeExact(track.getPointer());
+            result = (MemorySegment) mk_track_codec_name.invokeExact(track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_codec_name]: " + e.getMessage(), e);
         }
@@ -86,7 +85,7 @@ public final class ZLMApi {
      */
     public static int mk_track_bit_rate(MK_TRACK track) {
         try {
-            return (int) mk_track_bit_rate.invokeExact(track.getPointer());
+            return (int) mk_track_bit_rate.invokeExact(track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_bit_rate]: " + e.getMessage(), e);
         }
@@ -98,7 +97,7 @@ public final class ZLMApi {
      */
     public static int mk_track_ready(MK_TRACK track) {
         try {
-            return (int) mk_track_ready.invokeExact(track.getPointer());
+            return (int) mk_track_ready.invokeExact(track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_ready]: " + e.getMessage(), e);
         }
@@ -109,7 +108,7 @@ public final class ZLMApi {
      */
     public static long mk_track_frames(MK_TRACK track) {
         try {
-            return (long) mk_track_frames.invokeExact(track.getPointer());
+            return (long) mk_track_frames.invokeExact(track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_frames]: " + e.getMessage(), e);
         }
@@ -120,7 +119,7 @@ public final class ZLMApi {
      */
     public static long mk_track_duration(MK_TRACK track) {
         try {
-            return (long) mk_track_duration.invokeExact(track.getPointer());
+            return (long) mk_track_duration.invokeExact(track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_duration]: " + e.getMessage(), e);
         }
@@ -134,7 +133,7 @@ public final class ZLMApi {
      */
     public static MemorySegment mk_track_add_delegate(MK_TRACK track, IMKFrameOutCallBack cb, MemorySegment userData, Arena arena) {
         try {
-            return (MemorySegment) mk_track_add_delegate.invokeExact(track.getPointer(), cb.toUpcall(arena), userData);
+            return (MemorySegment) mk_track_add_delegate.invokeExact(track.getMemorySegment(), cb.toUpcall(arena), userData);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_add_delegate]: " + e.getMessage(), e);
         }
@@ -146,7 +145,7 @@ public final class ZLMApi {
      */
     public static void mk_track_del_delegate(MK_TRACK track, MemorySegment tag) {
         try {
-            mk_track_del_delegate.invokeExact(track.getPointer(), tag);
+            mk_track_del_delegate.invokeExact(track.getMemorySegment(), tag);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_del_delegate]: " + e.getMessage(), e);
         }
@@ -158,7 +157,7 @@ public final class ZLMApi {
      */
     public static void mk_track_input_frame(MK_TRACK track, MK_FRAME frame) {
         try {
-            mk_track_input_frame.invokeExact(track.getPointer(), frame.getPointer());
+            mk_track_input_frame.invokeExact(track.getMemorySegment(), frame.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_input_frame]: " + e.getMessage(), e);
         }
@@ -170,7 +169,7 @@ public final class ZLMApi {
      */
     public static int mk_track_is_video(MK_TRACK track) {
         try {
-            return (int) mk_track_is_video.invokeExact(track.getPointer());
+            return (int) mk_track_is_video.invokeExact(track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_is_video]: " + e.getMessage(), e);
         }
@@ -181,7 +180,7 @@ public final class ZLMApi {
      */
     public static int mk_track_video_width(MK_TRACK track) {
         try {
-            return (int) mk_track_video_width.invokeExact(track.getPointer());
+            return (int) mk_track_video_width.invokeExact(track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_video_width]: " + e.getMessage(), e);
         }
@@ -192,7 +191,7 @@ public final class ZLMApi {
      */
     public static int mk_track_video_height(MK_TRACK track) {
         try {
-            return (int) mk_track_video_height.invokeExact(track.getPointer());
+            return (int) mk_track_video_height.invokeExact(track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_video_height]: " + e.getMessage(), e);
         }
@@ -203,7 +202,7 @@ public final class ZLMApi {
      */
     public static int mk_track_video_fps(MK_TRACK track) {
         try {
-            return (int) mk_track_video_fps.invokeExact(track.getPointer());
+            return (int) mk_track_video_fps.invokeExact(track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_video_fps]: " + e.getMessage(), e);
         }
@@ -214,7 +213,7 @@ public final class ZLMApi {
      */
     public static long mk_track_video_key_frames(MK_TRACK track) {
         try {
-            return (long) mk_track_video_key_frames.invokeExact(track.getPointer());
+            return (long) mk_track_video_key_frames.invokeExact(track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_video_key_frames]: " + e.getMessage(), e);
         }
@@ -225,7 +224,7 @@ public final class ZLMApi {
      */
     public static int mk_track_video_gop_size(MK_TRACK track) {
         try {
-            return (int) mk_track_video_gop_size.invokeExact(track.getPointer());
+            return (int) mk_track_video_gop_size.invokeExact(track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_video_gop_size]: " + e.getMessage(), e);
         }
@@ -236,7 +235,7 @@ public final class ZLMApi {
      */
     public static int mk_track_video_gop_interval_ms(MK_TRACK track) {
         try {
-            return (int) mk_track_video_gop_interval_ms.invokeExact(track.getPointer());
+            return (int) mk_track_video_gop_interval_ms.invokeExact(track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_video_gop_interval_ms]: " + e.getMessage(), e);
         }
@@ -247,7 +246,7 @@ public final class ZLMApi {
      */
     public static int mk_track_audio_sample_rate(MK_TRACK track) {
         try {
-            return (int) mk_track_audio_sample_rate.invokeExact(track.getPointer());
+            return (int) mk_track_audio_sample_rate.invokeExact(track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_audio_sample_rate]: " + e.getMessage(), e);
         }
@@ -258,7 +257,7 @@ public final class ZLMApi {
      */
     public static int mk_track_audio_channel(MK_TRACK track) {
         try {
-            return (int) mk_track_audio_channel.invokeExact(track.getPointer());
+            return (int) mk_track_audio_channel.invokeExact(track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_audio_channel]: " + e.getMessage(), e);
         }
@@ -269,7 +268,7 @@ public final class ZLMApi {
      */
     public static int mk_track_audio_sample_bit(MK_TRACK track) {
         try {
-            return (int) mk_track_audio_sample_bit.invokeExact(track.getPointer());
+            return (int) mk_track_audio_sample_bit.invokeExact(track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_audio_sample_bit]: " + e.getMessage(), e);
         }
@@ -282,7 +281,7 @@ public final class ZLMApi {
      */
     public static void mk_timer_release(MK_TIMER ptr) {
         try {
-            mk_timer_release.invokeExact(ptr.getPointer());
+            mk_timer_release.invokeExact(ptr.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_timer_release]: " + e.getMessage(), e);
         }
@@ -305,7 +304,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_thread_pool_create]: " + e.getMessage(), e);
         }
-        return MK_THREAD_POOL.of(result);
+        return new MK_THREAD_POOL(result);
     }
 
     /**
@@ -314,7 +313,7 @@ public final class ZLMApi {
      */
     public static int mk_thread_pool_release(MK_THREAD_POOL mk_thread_pool) {
         try {
-            return (int) mk_thread_pool_release.invokeExact(mk_thread_pool.getPointer());
+            return (int) mk_thread_pool_release.invokeExact(mk_thread_pool.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_thread_pool_release]: " + e.getMessage(), e);
         }
@@ -330,11 +329,11 @@ public final class ZLMApi {
     public static MK_THREAD mk_thread_from_tcp_session(MK_TCP_SESSION session) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_thread_from_tcp_session.invokeExact(session.getPointer());
+            result = (MemorySegment) mk_thread_from_tcp_session.invokeExact(session.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_thread_from_tcp_session]: " + e.getMessage(), e);
         }
-        return MK_THREAD.of(result);
+        return new MK_THREAD(result);
     }
 
     /**
@@ -345,11 +344,11 @@ public final class ZLMApi {
     public static MK_THREAD mk_thread_from_tcp_client(MK_TCP_CLIENT client) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_thread_from_tcp_client.invokeExact(client.getPointer());
+            result = (MemorySegment) mk_thread_from_tcp_client.invokeExact(client.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_thread_from_tcp_client]: " + e.getMessage(), e);
         }
-        return MK_THREAD.of(result);
+        return new MK_THREAD(result);
     }
 
     /**
@@ -364,7 +363,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_thread_from_pool]: " + e.getMessage(), e);
         }
-        return MK_THREAD.of(result);
+        return new MK_THREAD(result);
     }
 
     /**
@@ -379,7 +378,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_thread_from_pool_work]: " + e.getMessage(), e);
         }
-        return MK_THREAD.of(result);
+        return new MK_THREAD(result);
     }
 
     /**
@@ -389,7 +388,7 @@ public final class ZLMApi {
      */
     public static void mk_async_do(MK_THREAD mk_thread, IMKAsyncCallBack cb, MemorySegment userData, Arena arena) {
         try {
-            mk_async_do.invokeExact(mk_thread.getPointer(), cb.toUpcall(arena), userData);
+            mk_async_do.invokeExact(mk_thread.getMemorySegment(), cb.toUpcall(arena), userData);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_async_do]: " + e.getMessage(), e);
         }
@@ -403,7 +402,7 @@ public final class ZLMApi {
      */
     public static void mk_async_do_delay(MK_THREAD mk_thread, long ms, IMKAsyncCallBack cb, MemorySegment userData, Arena arena) {
         try {
-            mk_async_do_delay.invokeExact(mk_thread.getPointer(), ms, cb.toUpcall(arena), userData);
+            mk_async_do_delay.invokeExact(mk_thread.getMemorySegment(), ms, cb.toUpcall(arena), userData);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_async_do_delay]: " + e.getMessage(), e);
         }
@@ -416,7 +415,7 @@ public final class ZLMApi {
      */
     public static void mk_sync_do(MK_THREAD mk_thread, IMKAsyncCallBack cb, MemorySegment userData, Arena arena) {
         try {
-            mk_sync_do.invokeExact(mk_thread.getPointer(), cb.toUpcall(arena), userData);
+            mk_sync_do.invokeExact(mk_thread.getMemorySegment(), cb.toUpcall(arena), userData);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_sync_do]: " + e.getMessage(), e);
         }
@@ -433,11 +432,11 @@ public final class ZLMApi {
         MemorySegment result;
         try {
             result = (MemorySegment) mk_timer_create.invokeExact(
-                    mk_thread.getPointer(), delayMs, cb.toUpcall(arena), userData);
+                    mk_thread.getMemorySegment(), delayMs, cb.toUpcall(arena), userData);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_timer_create]: " + e.getMessage(), e);
         }
-        return MK_TIMER.of(result);
+        return new MK_TIMER(result);
     }
 
     /**
@@ -448,11 +447,11 @@ public final class ZLMApi {
     public static MK_THREAD mk_thread_from_thread_pool(MK_THREAD_POOL pool) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_thread_from_thread_pool.invokeExact(pool.getPointer());
+            result = (MemorySegment) mk_thread_from_thread_pool.invokeExact(pool.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_thread_from_thread_pool]: " + e.getMessage(), e);
         }
-        return MK_THREAD.of(result);
+        return new MK_THREAD(result);
     }
 
 
@@ -462,7 +461,7 @@ public final class ZLMApi {
      */
     public static void mk_tcp_session_ref_release(MK_TCP_SESSION_REF sessionRef) {
         try {
-            mk_tcp_session_ref_release.invokeExact(sessionRef.getPointer());
+            mk_tcp_session_ref_release.invokeExact(sessionRef.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_session_ref_release]: " + e.getMessage(), e);
         }
@@ -474,11 +473,11 @@ public final class ZLMApi {
     public static MK_TCP_SESSION mk_tcp_session_from_ref(MK_TCP_SESSION_REF sessionRef) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_tcp_session_from_ref.invokeExact(sessionRef.getPointer());
+            result = (MemorySegment) mk_tcp_session_from_ref.invokeExact(sessionRef.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_session_from_ref]: " + e.getMessage(), e);
         }
-        return MK_TCP_SESSION.of(result);
+        return new MK_TCP_SESSION(result);
     }
 
 
@@ -496,7 +495,7 @@ public final class ZLMApi {
         MemorySegment bufSegment = arena.allocateFrom(new String(buf));
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_sock_info_peer_ip.invokeExact(sockInfo.getPointer(), bufSegment);
+            result = (MemorySegment) mk_sock_info_peer_ip.invokeExact(sockInfo.getMemorySegment(), bufSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_sock_info_peer_ip]: " + e.getMessage(), e);
         }
@@ -516,7 +515,7 @@ public final class ZLMApi {
         MemorySegment bufSegment = arena.allocateFrom(new String(buf));
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_sock_info_local_ip.invokeExact(sockInfo.getPointer(), bufSegment);
+            result = (MemorySegment) mk_sock_info_local_ip.invokeExact(sockInfo.getMemorySegment(), bufSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_sock_info_local_ip]: " + e.getMessage(), e);
         }
@@ -528,7 +527,7 @@ public final class ZLMApi {
      */
     public static short mk_sock_info_peer_port(MK_SOCK_INFO sockInfo) {
         try {
-            return (short) mk_sock_info_peer_port.invokeExact(sockInfo.getPointer());
+            return (short) mk_sock_info_peer_port.invokeExact(sockInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_sock_info_peer_port]: " + e.getMessage(), e);
         }
@@ -539,7 +538,7 @@ public final class ZLMApi {
      */
     public static short mk_sock_info_local_port(MK_SOCK_INFO sockInfo) {
         try {
-            return (short) mk_sock_info_local_port.invokeExact(sockInfo.getPointer());
+            return (short) mk_sock_info_local_port.invokeExact(sockInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_sock_info_local_port]: " + e.getMessage(), e);
         }
@@ -551,11 +550,11 @@ public final class ZLMApi {
     public static MK_SOCK_INFO mk_tcp_session_get_sock_info(MK_TCP_SESSION session) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_tcp_session_get_sock_info.invokeExact(session.getPointer());
+            result = (MemorySegment) mk_tcp_session_get_sock_info.invokeExact(session.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_session_get_sock_info]: " + e.getMessage(), e);
         }
-        return MK_SOCK_INFO.of(result);
+        return new MK_SOCK_INFO(result);
     }
 
     /**
@@ -566,7 +565,7 @@ public final class ZLMApi {
     public static void mk_tcp_session_shutdown(MK_TCP_SESSION session, int err, String errMsg, Arena arena) {
         MemorySegment errMsgSegment = writeCString(arena, errMsg);
         try {
-            mk_tcp_session_shutdown.invokeExact(session.getPointer(), err, errMsgSegment);
+            mk_tcp_session_shutdown.invokeExact(session.getMemorySegment(), err, errMsgSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_session_shutdown]: " + e.getMessage(), e);
         }
@@ -580,7 +579,7 @@ public final class ZLMApi {
     public static void mk_tcp_session_send(MK_TCP_SESSION session, String data, int len, Arena arena) {
         MemorySegment dataSegment = writeCString(arena, data);
         try {
-            mk_tcp_session_send.invokeExact(session.getPointer(), dataSegment, len);
+            mk_tcp_session_send.invokeExact(session.getMemorySegment(), dataSegment, len);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_session_send]: " + e.getMessage(), e);
         }
@@ -592,7 +591,7 @@ public final class ZLMApi {
      */
     public static void mk_tcp_session_send_buffer(MK_TCP_SESSION session, MK_BUFFER buffer) {
         try {
-            mk_tcp_session_send_buffer.invokeExact(session.getPointer(), buffer.getPointer());
+            mk_tcp_session_send_buffer.invokeExact(session.getMemorySegment(), buffer.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_session_send_buffer]: " + e.getMessage(), e);
         }
@@ -606,7 +605,7 @@ public final class ZLMApi {
     public static void mk_tcp_session_send_safe(MK_TCP_SESSION session, String data, int len, Arena arena) {
         MemorySegment dataSegment = writeCString(arena, data);
         try {
-            mk_tcp_session_send_safe.invokeExact(session.getPointer(), dataSegment, len);
+            mk_tcp_session_send_safe.invokeExact(session.getMemorySegment(), dataSegment, len);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_session_send_safe]: " + e.getMessage(), e);
         }
@@ -618,7 +617,7 @@ public final class ZLMApi {
      */
     public static void mk_tcp_session_send_buffer_safe(MK_TCP_SESSION session, MK_BUFFER buffer) {
         try {
-            mk_tcp_session_send_buffer_safe.invokeExact(session.getPointer(), buffer.getPointer());
+            mk_tcp_session_send_buffer_safe.invokeExact(session.getMemorySegment(), buffer.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_session_send_buffer_safe]: " + e.getMessage(), e);
         }
@@ -630,7 +629,7 @@ public final class ZLMApi {
      */
     public static void mk_tcp_session_set_user_data(MK_TCP_SESSION session, MemorySegment userData) {
         try {
-            mk_tcp_session_set_user_data.invokeExact(session.getPointer(), userData);
+            mk_tcp_session_set_user_data.invokeExact(session.getMemorySegment(), userData);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_session_set_user_data]: " + e.getMessage(), e);
         }
@@ -643,7 +642,7 @@ public final class ZLMApi {
      */
     public static void mk_tcp_session_set_user_data2(MK_TCP_SESSION session, MemorySegment userData, IMKFreeUserDataCallBack freeCb, Arena arena) {
         try {
-            mk_tcp_session_set_user_data2.invokeExact(session.getPointer(), userData, freeCb.toUpcall(arena));
+            mk_tcp_session_set_user_data2.invokeExact(session.getMemorySegment(), userData, freeCb.toUpcall(arena));
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_session_set_user_data2]: " + e.getMessage(), e);
         }
@@ -654,7 +653,7 @@ public final class ZLMApi {
      */
     public static MemorySegment mk_tcp_session_get_user_data(MK_TCP_SESSION session) {
         try {
-            return (MemorySegment) mk_tcp_session_get_user_data.invokeExact(session.getPointer());
+            return (MemorySegment) mk_tcp_session_get_user_data.invokeExact(session.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_session_get_user_data]: " + e.getMessage(), e);
         }
@@ -667,11 +666,11 @@ public final class ZLMApi {
     public static MK_TCP_SESSION_REF mk_tcp_session_ref_from(MK_TCP_SESSION session) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_tcp_session_ref_from.invokeExact(session.getPointer());
+            result = (MemorySegment) mk_tcp_session_ref_from.invokeExact(session.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_session_ref_from]: " + e.getMessage(), e);
         }
-        return MK_TCP_SESSION_REF.of(result);
+        return new MK_TCP_SESSION_REF(result);
     }
 
 
@@ -682,11 +681,11 @@ public final class ZLMApi {
     public static MK_SOCK_INFO mk_tcp_client_get_sock_info(MK_TCP_CLIENT client) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_tcp_client_get_sock_info.invokeExact(client.getPointer());
+            result = (MemorySegment) mk_tcp_client_get_sock_info.invokeExact(client.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_client_get_sock_info]: " + e.getMessage(), e);
         }
-        return MK_SOCK_INFO.of(result);
+        return new MK_SOCK_INFO(result);
     }
 
     /**
@@ -694,7 +693,7 @@ public final class ZLMApi {
      */
     public static void mk_tcp_client_release(MK_TCP_CLIENT client) {
         try {
-            mk_tcp_client_release.invokeExact(client.getPointer());
+            mk_tcp_client_release.invokeExact(client.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_client_release]: " + e.getMessage(), e);
         }
@@ -709,7 +708,7 @@ public final class ZLMApi {
     public static void mk_tcp_client_connect(MK_TCP_CLIENT client, String host, short port, float timeOutSec, Arena arena) {
         MemorySegment hostSegment = writeCString(arena, host);
         try {
-            mk_tcp_client_connect.invokeExact(client.getPointer(), hostSegment, port, timeOutSec);
+            mk_tcp_client_connect.invokeExact(client.getMemorySegment(), hostSegment, port, timeOutSec);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_client_connect]: " + e.getMessage(), e);
         }
@@ -723,7 +722,7 @@ public final class ZLMApi {
     public static void mk_tcp_client_send(MK_TCP_CLIENT client, String data, int len, Arena arena) {
         MemorySegment dataSegment = writeCString(arena, data);
         try {
-            mk_tcp_client_send.invokeExact(client.getPointer(), dataSegment, len);
+            mk_tcp_client_send.invokeExact(client.getMemorySegment(), dataSegment, len);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_client_send]: " + e.getMessage(), e);
         }
@@ -735,7 +734,7 @@ public final class ZLMApi {
      */
     public static void mk_tcp_client_send_buffer(MK_TCP_CLIENT client, MK_BUFFER buffer) {
         try {
-            mk_tcp_client_send_buffer.invokeExact(client.getPointer(), buffer.getPointer());
+            mk_tcp_client_send_buffer.invokeExact(client.getMemorySegment(), buffer.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_client_send_buffer]: " + e.getMessage(), e);
         }
@@ -749,7 +748,7 @@ public final class ZLMApi {
     public static void mk_tcp_client_send_safe(MK_TCP_CLIENT client, String data, int len, Arena arena) {
         MemorySegment dataSegment = writeCString(arena, data);
         try {
-            mk_tcp_client_send_safe.invokeExact(client.getPointer(), dataSegment, len);
+            mk_tcp_client_send_safe.invokeExact(client.getMemorySegment(), dataSegment, len);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_client_send_safe]: " + e.getMessage(), e);
         }
@@ -761,7 +760,7 @@ public final class ZLMApi {
      */
     public static void mk_tcp_client_send_buffer_safe(MK_TCP_CLIENT client, MK_BUFFER buffer) {
         try {
-            mk_tcp_client_send_buffer_safe.invokeExact(client.getPointer(), buffer.getPointer());
+            mk_tcp_client_send_buffer_safe.invokeExact(client.getMemorySegment(), buffer.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_client_send_buffer_safe]: " + e.getMessage(), e);
         }
@@ -773,7 +772,7 @@ public final class ZLMApi {
      */
     public static void mk_tcp_client_set_user_data(MK_TCP_CLIENT client, MemorySegment userData) {
         try {
-            mk_tcp_client_set_user_data.invokeExact(client.getPointer(), userData);
+            mk_tcp_client_set_user_data.invokeExact(client.getMemorySegment(), userData);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_client_set_user_data]: " + e.getMessage(), e);
         }
@@ -786,7 +785,7 @@ public final class ZLMApi {
      */
     public static void mk_tcp_client_set_user_data2(MK_TCP_CLIENT client, MemorySegment userData, IMKFreeUserDataCallBack freeCb, Arena arena) {
         try {
-            mk_tcp_client_set_user_data2.invokeExact(client.getPointer(), userData, freeCb.toUpcall(arena));
+            mk_tcp_client_set_user_data2.invokeExact(client.getMemorySegment(), userData, freeCb.toUpcall(arena));
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_client_set_user_data2]: " + e.getMessage(), e);
         }
@@ -797,7 +796,7 @@ public final class ZLMApi {
      */
     public static MemorySegment mk_tcp_client_get_user_data(MK_TCP_CLIENT client) {
         try {
-            return (MemorySegment) mk_tcp_client_get_user_data.invokeExact(client.getPointer());
+            return (MemorySegment) mk_tcp_client_get_user_data.invokeExact(client.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_tcp_client_get_user_data]: " + e.getMessage(), e);
         }
@@ -813,7 +812,7 @@ public final class ZLMApi {
         MemorySegment bufSegment = arena.allocate(64);
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_sock_info_peer_ip.invokeExact(sockInfo.getPointer(), bufSegment);
+            result = (MemorySegment) mk_sock_info_peer_ip.invokeExact(sockInfo.getMemorySegment(), bufSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_sock_info_peer_ip_auto]: " + e.getMessage(), e);
         }
@@ -829,7 +828,7 @@ public final class ZLMApi {
         MemorySegment bufSegment = arena.allocateFrom(new String(buf));
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_sock_info_peer_ip.invokeExact(sockInfo.getPointer(), bufSegment);
+            result = (MemorySegment) mk_sock_info_peer_ip.invokeExact(sockInfo.getMemorySegment(), bufSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_sock_info_peer_ip_with_buf]: " + e.getMessage(), e);
         }
@@ -844,7 +843,7 @@ public final class ZLMApi {
         MemorySegment bufSegment = arena.allocate(64);
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_sock_info_local_ip.invokeExact(sockInfo.getPointer(), bufSegment);
+            result = (MemorySegment) mk_sock_info_local_ip.invokeExact(sockInfo.getMemorySegment(), bufSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_sock_info_local_ip_auto]: " + e.getMessage(), e);
         }
@@ -860,7 +859,7 @@ public final class ZLMApi {
         MemorySegment bufSegment = arena.allocateFrom(new String(buf));
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_sock_info_local_ip.invokeExact(sockInfo.getPointer(), bufSegment);
+            result = (MemorySegment) mk_sock_info_local_ip.invokeExact(sockInfo.getMemorySegment(), bufSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_sock_info_local_ip_with_buf]: " + e.getMessage(), e);
         }
@@ -872,7 +871,7 @@ public final class ZLMApi {
      */
     public static int mk_sock_info_peer_port_int(MK_SOCK_INFO sockInfo) {
         try {
-            return (int) mk_sock_info_peer_port.invokeExact(sockInfo.getPointer());
+            return (int) mk_sock_info_peer_port.invokeExact(sockInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_sock_info_peer_port_int]: " + e.getMessage(), e);
         }
@@ -883,7 +882,7 @@ public final class ZLMApi {
      */
     public static int mk_sock_info_local_port_int(MK_SOCK_INFO sockInfo) {
         try {
-            return (int) mk_sock_info_local_port.invokeExact(sockInfo.getPointer());
+            return (int) mk_sock_info_local_port.invokeExact(sockInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_sock_info_local_port_int]: " + e.getMessage(), e);
         }
@@ -898,7 +897,7 @@ public final class ZLMApi {
     public static void mk_rtsp_get_realm_invoker_do(MK_RTSP_GET_REALM_INVOKER invoker, String realm, Arena arena) {
         MemorySegment realmSegment = writeCString(arena, realm);
         try {
-            mk_rtsp_get_realm_invoker_do.invokeExact(invoker.getPointer(), realmSegment);
+            mk_rtsp_get_realm_invoker_do.invokeExact(invoker.getMemorySegment(), realmSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtsp_get_realm_invoker_do]: " + e.getMessage(), e);
         }
@@ -910,11 +909,11 @@ public final class ZLMApi {
     public static MK_RTSP_GET_REALM_INVOKER mk_rtsp_get_realm_invoker_clone(MK_RTSP_GET_REALM_INVOKER invoker) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_rtsp_get_realm_invoker_clone.invokeExact(invoker.getPointer());
+            result = (MemorySegment) mk_rtsp_get_realm_invoker_clone.invokeExact(invoker.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtsp_get_realm_invoker_clone]: " + e.getMessage(), e);
         }
-        return MK_RTSP_GET_REALM_INVOKER.of(result);
+        return new MK_RTSP_GET_REALM_INVOKER(result);
     }
 
     /**
@@ -922,7 +921,7 @@ public final class ZLMApi {
      */
     public static void mk_rtsp_get_realm_invoker_clone_release(MK_RTSP_GET_REALM_INVOKER invoker) {
         try {
-            mk_rtsp_get_realm_invoker_clone_release.invokeExact(invoker.getPointer());
+            mk_rtsp_get_realm_invoker_clone_release.invokeExact(invoker.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtsp_get_realm_invoker_clone_release]: " + e.getMessage(), e);
         }
@@ -939,7 +938,7 @@ public final class ZLMApi {
     public static void mk_rtsp_auth_invoker_do(MK_RTSP_AUTH_INVOKER invoker, int encrypted, String pwdOrMd5, Arena arena) {
         MemorySegment pwdSegment = writeCString(arena, pwdOrMd5);
         try {
-            mk_rtsp_auth_invoker_do.invokeExact(invoker.getPointer(), encrypted, pwdSegment);
+            mk_rtsp_auth_invoker_do.invokeExact(invoker.getMemorySegment(), encrypted, pwdSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtsp_auth_invoker_do]: " + e.getMessage(), e);
         }
@@ -951,11 +950,11 @@ public final class ZLMApi {
     public static MK_RTSP_AUTH_INVOKER mk_rtsp_auth_invoker_clone(MK_RTSP_AUTH_INVOKER invoker) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_rtsp_auth_invoker_clone.invokeExact(invoker.getPointer());
+            result = (MemorySegment) mk_rtsp_auth_invoker_clone.invokeExact(invoker.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtsp_auth_invoker_clone]: " + e.getMessage(), e);
         }
-        return MK_RTSP_AUTH_INVOKER.of(result);
+        return new MK_RTSP_AUTH_INVOKER(result);
     }
 
     /**
@@ -963,7 +962,7 @@ public final class ZLMApi {
      */
     public static void mk_rtsp_auth_invoker_clone_release(MK_RTSP_AUTH_INVOKER invoker) {
         try {
-            mk_rtsp_auth_invoker_clone_release.invokeExact(invoker.getPointer());
+            mk_rtsp_auth_invoker_clone_release.invokeExact(invoker.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtsp_auth_invoker_clone_release]: " + e.getMessage(), e);
         }
@@ -986,7 +985,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtp_server_create]: " + e.getMessage(), e);
         }
-        return MK_RTP_SERVER.of(result);
+        return new MK_RTP_SERVER(result);
     }
 
     /**
@@ -1008,7 +1007,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtp_server_create2]: " + e.getMessage(), e);
         }
-        return MK_RTP_SERVER.of(result);
+        return new MK_RTP_SERVER(result);
     }
 
     /**
@@ -1031,7 +1030,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtp_server_create3]: " + e.getMessage(), e);
         }
-        return MK_RTP_SERVER.of(result);
+        return new MK_RTP_SERVER(result);
     }
 
     /**
@@ -1045,7 +1044,7 @@ public final class ZLMApi {
         MemorySegment dstUrlSegment = writeCString(arena, dstUrl);
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         try {
-            mk_rtp_server_connect.invokeExact(server.getPointer(), dstUrlSegment, dstPort, cbSegment, userData);
+            mk_rtp_server_connect.invokeExact(server.getMemorySegment(), dstUrlSegment, dstPort, cbSegment, userData);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtp_server_connect]: " + e.getMessage(), e);
         }
@@ -1065,7 +1064,7 @@ public final class ZLMApi {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         MemorySegment freeSegment = userDataFree != null ? userDataFree.toUpcall(arena) : MemorySegment.NULL;
         try {
-            mk_rtp_server_connect2.invokeExact(server.getPointer(), dstUrlSegment, dstPort, cbSegment, userData, freeSegment);
+            mk_rtp_server_connect2.invokeExact(server.getMemorySegment(), dstUrlSegment, dstPort, cbSegment, userData, freeSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtp_server_connect2]: " + e.getMessage(), e);
         }
@@ -1076,7 +1075,7 @@ public final class ZLMApi {
      */
     public static void mk_rtp_server_release(MK_RTP_SERVER server) {
         try {
-            mk_rtp_server_release.invokeExact(server.getPointer());
+            mk_rtp_server_release.invokeExact(server.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtp_server_release]: " + e.getMessage(), e);
         }
@@ -1088,7 +1087,7 @@ public final class ZLMApi {
      */
     public static int mk_rtp_server_port(MK_RTP_SERVER server) {
         try {
-            return (int) mk_rtp_server_port.invokeExact(server.getPointer());
+            return (int) mk_rtp_server_port.invokeExact(server.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtp_server_port]: " + e.getMessage(), e);
         }
@@ -1102,7 +1101,7 @@ public final class ZLMApi {
     public static void mk_rtp_server_set_on_detach(MK_RTP_SERVER server, IMKRtpServerDetachCallBack cb, MemorySegment userData, Arena arena) {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         try {
-            mk_rtp_server_set_on_detach.invokeExact(server.getPointer(), cbSegment, userData);
+            mk_rtp_server_set_on_detach.invokeExact(server.getMemorySegment(), cbSegment, userData);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtp_server_set_on_detach]: " + e.getMessage(), e);
         }
@@ -1118,7 +1117,7 @@ public final class ZLMApi {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         MemorySegment freeSegment = userDataFree != null ? userDataFree.toUpcall(arena) : MemorySegment.NULL;
         try {
-            mk_rtp_server_set_on_detach2.invokeExact(server.getPointer(), cbSegment, userData, freeSegment);
+            mk_rtp_server_set_on_detach2.invokeExact(server.getMemorySegment(), cbSegment, userData, freeSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtp_server_set_on_detach2]: " + e.getMessage(), e);
         }
@@ -1130,7 +1129,7 @@ public final class ZLMApi {
      */
     public static void mk_rtp_server_update_ssrc(MK_RTP_SERVER server, int ssrc) {
         try {
-            mk_rtp_server_update_ssrc.invokeExact(server.getPointer(), ssrc);
+            mk_rtp_server_update_ssrc.invokeExact(server.getMemorySegment(), ssrc);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtp_server_update_ssrc]: " + e.getMessage(), e);
         }
@@ -1195,7 +1194,7 @@ public final class ZLMApi {
      */
     public static void mk_rtc_send_datachannel(MK_RTC_TRANSPORT transport, int streamId, int ppid, MemorySegment msg, long len) {
         try {
-            mk_rtc_send_datachannel.invokeExact(transport.getPointer(), streamId, ppid, msg, len);
+            mk_rtc_send_datachannel.invokeExact(transport.getMemorySegment(), streamId, ppid, msg, len);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtc_send_datachannel]: " + e.getMessage(), e);
         }
@@ -1210,7 +1209,7 @@ public final class ZLMApi {
         MemorySegment textSegment = writeCString(arena, text);
         long len = text != null ? text.length() : 0;
         try {
-            mk_rtc_send_datachannel.invokeExact(transport.getPointer(), streamId, 50, textSegment, len);
+            mk_rtc_send_datachannel.invokeExact(transport.getMemorySegment(), streamId, 50, textSegment, len);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtc_send_text]: " + e.getMessage(), e);
         }
@@ -1224,7 +1223,7 @@ public final class ZLMApi {
      */
     public static void mk_rtc_send_binary(MK_RTC_TRANSPORT transport, int streamId, MemorySegment data, long len) {
         try {
-            mk_rtc_send_datachannel.invokeExact(transport.getPointer(), streamId, 51, data, len);
+            mk_rtc_send_datachannel.invokeExact(transport.getMemorySegment(), streamId, 51, data, len);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtc_send_binary]: " + e.getMessage(), e);
         }
@@ -1239,7 +1238,7 @@ public final class ZLMApi {
         MemorySegment jsonSegment = writeCString(arena, json);
         long len = json != null ? json.length() : 0;
         try {
-            mk_rtc_send_datachannel.invokeExact(transport.getPointer(), streamId, 50, jsonSegment, len);
+            mk_rtc_send_datachannel.invokeExact(transport.getMemorySegment(), streamId, 50, jsonSegment, len);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_rtc_send_json]: " + e.getMessage(), e);
         }
@@ -1376,7 +1375,7 @@ public final class ZLMApi {
         MemorySegment appSegment = writeCString(arena, app);
         MemorySegment streamSegment = writeCString(arena, stream);
         MemorySegment filePathSegment = writeCString(arena, filePath);
-        MemorySegment iniSegment = ini != null ? ini.getPointer() : MemorySegment.NULL;
+        MemorySegment iniSegment = ini != null ? ini.getMemorySegment() : MemorySegment.NULL;
         try {
             mk_load_mp4_file2.invokeExact(vhostSegment, appSegment, streamSegment, filePathSegment, fileRepeat, iniSegment);
         } catch (Throwable e) {
@@ -1392,7 +1391,7 @@ public final class ZLMApi {
      */
     public static long mk_record_info_get_start_time(MK_RECORD_INFO recordInfo) {
         try {
-            return (long) mk_record_info_get_start_time.invokeExact(recordInfo.getPointer());
+            return (long) mk_record_info_get_start_time.invokeExact(recordInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_record_info_get_start_time]: " + e.getMessage(), e);
         }
@@ -1404,7 +1403,7 @@ public final class ZLMApi {
      */
     public static float mk_record_info_get_time_len(MK_RECORD_INFO recordInfo) {
         try {
-            return (float) mk_record_info_get_time_len.invokeExact(recordInfo.getPointer());
+            return (float) mk_record_info_get_time_len.invokeExact(recordInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_record_info_get_time_len]: " + e.getMessage(), e);
         }
@@ -1416,7 +1415,7 @@ public final class ZLMApi {
      */
     public static long mk_record_info_get_file_size(MK_RECORD_INFO recordInfo) {
         try {
-            return (long) mk_record_info_get_file_size.invokeExact(recordInfo.getPointer());
+            return (long) mk_record_info_get_file_size.invokeExact(recordInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_record_info_get_file_size]: " + e.getMessage(), e);
         }
@@ -1429,7 +1428,7 @@ public final class ZLMApi {
     public static String mk_record_info_get_file_path(MK_RECORD_INFO recordInfo) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_record_info_get_file_path.invokeExact(recordInfo.getPointer());
+            result = (MemorySegment) mk_record_info_get_file_path.invokeExact(recordInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_record_info_get_file_path]: " + e.getMessage(), e);
         }
@@ -1443,7 +1442,7 @@ public final class ZLMApi {
     public static String mk_record_info_get_file_name(MK_RECORD_INFO recordInfo) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_record_info_get_file_name.invokeExact(recordInfo.getPointer());
+            result = (MemorySegment) mk_record_info_get_file_name.invokeExact(recordInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_record_info_get_file_name]: " + e.getMessage(), e);
         }
@@ -1457,7 +1456,7 @@ public final class ZLMApi {
     public static String mk_record_info_get_folder(MK_RECORD_INFO recordInfo) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_record_info_get_folder.invokeExact(recordInfo.getPointer());
+            result = (MemorySegment) mk_record_info_get_folder.invokeExact(recordInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_record_info_get_folder]: " + e.getMessage(), e);
         }
@@ -1471,7 +1470,7 @@ public final class ZLMApi {
     public static String mk_record_info_get_url(MK_RECORD_INFO recordInfo) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_record_info_get_url.invokeExact(recordInfo.getPointer());
+            result = (MemorySegment) mk_record_info_get_url.invokeExact(recordInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_record_info_get_url]: " + e.getMessage(), e);
         }
@@ -1485,7 +1484,7 @@ public final class ZLMApi {
     public static String mk_record_info_get_vhost(MK_RECORD_INFO recordInfo) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_record_info_get_vhost.invokeExact(recordInfo.getPointer());
+            result = (MemorySegment) mk_record_info_get_vhost.invokeExact(recordInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_record_info_get_vhost]: " + e.getMessage(), e);
         }
@@ -1499,7 +1498,7 @@ public final class ZLMApi {
     public static String mk_record_info_get_app(MK_RECORD_INFO recordInfo) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_record_info_get_app.invokeExact(recordInfo.getPointer());
+            result = (MemorySegment) mk_record_info_get_app.invokeExact(recordInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_record_info_get_app]: " + e.getMessage(), e);
         }
@@ -1513,7 +1512,7 @@ public final class ZLMApi {
     public static String mk_record_info_get_stream(MK_RECORD_INFO recordInfo) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_record_info_get_stream.invokeExact(recordInfo.getPointer());
+            result = (MemorySegment) mk_record_info_get_stream.invokeExact(recordInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_record_info_get_stream]: " + e.getMessage(), e);
         }
@@ -1541,7 +1540,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_pusher_create]: " + e.getMessage(), e);
         }
-        return MK_PUSHER.of(result);
+        return new MK_PUSHER(result);
     }
 
     /**
@@ -1552,11 +1551,11 @@ public final class ZLMApi {
     public static MK_PUSHER mk_pusher_create_src(MK_MEDIA_SOURCE mediaSource) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_pusher_create_src.invokeExact(mediaSource.getPointer());
+            result = (MemorySegment) mk_pusher_create_src.invokeExact(mediaSource.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_pusher_create_src]: " + e.getMessage(), e);
         }
-        return MK_PUSHER.of(result);
+        return new MK_PUSHER(result);
     }
 
     /**
@@ -1569,7 +1568,7 @@ public final class ZLMApi {
         MemorySegment keySegment = writeCString(arena, key);
         MemorySegment valSegment = writeCString(arena, val);
         try {
-            mk_pusher_set_option.invokeExact(pusher.getPointer(), keySegment, valSegment);
+            mk_pusher_set_option.invokeExact(pusher.getMemorySegment(), keySegment, valSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_pusher_set_option]: " + e.getMessage(), e);
         }
@@ -1583,7 +1582,7 @@ public final class ZLMApi {
     public static void mk_pusher_publish(MK_PUSHER pusher, String url, Arena arena) {
         MemorySegment urlSegment = writeCString(arena, url);
         try {
-            mk_pusher_publish.invokeExact(pusher.getPointer(), urlSegment);
+            mk_pusher_publish.invokeExact(pusher.getMemorySegment(), urlSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_pusher_publish]: " + e.getMessage(), e);
         }
@@ -1594,7 +1593,7 @@ public final class ZLMApi {
      */
     public static void mk_pusher_release(MK_PUSHER pusher) {
         try {
-            mk_pusher_release.invokeExact(pusher.getPointer());
+            mk_pusher_release.invokeExact(pusher.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_pusher_release]: " + e.getMessage(), e);
         }
@@ -1609,7 +1608,7 @@ public final class ZLMApi {
     public static void mk_pusher_set_on_result(MK_PUSHER pusher, IMKPublishCallBack cb, MemorySegment userData, Arena arena) {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         try {
-            mk_pusher_set_on_result.invokeExact(pusher.getPointer(), cbSegment, userData);
+            mk_pusher_set_on_result.invokeExact(pusher.getMemorySegment(), cbSegment, userData);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_pusher_set_on_result]: " + e.getMessage(), e);
         }
@@ -1627,7 +1626,7 @@ public final class ZLMApi {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         MemorySegment freeSegment = userDataFree != null ? userDataFree.toUpcall(arena) : MemorySegment.NULL;
         try {
-            mk_pusher_set_on_result2.invokeExact(pusher.getPointer(), cbSegment, userData, freeSegment);
+            mk_pusher_set_on_result2.invokeExact(pusher.getMemorySegment(), cbSegment, userData, freeSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_pusher_set_on_result2]: " + e.getMessage(), e);
         }
@@ -1642,7 +1641,7 @@ public final class ZLMApi {
     public static void mk_pusher_set_on_shutdown(MK_PUSHER pusher, IMKPublishCallBack cb, MemorySegment userData, Arena arena) {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         try {
-            mk_pusher_set_on_shutdown.invokeExact(pusher.getPointer(), cbSegment, userData);
+            mk_pusher_set_on_shutdown.invokeExact(pusher.getMemorySegment(), cbSegment, userData);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_pusher_set_on_shutdown]: " + e.getMessage(), e);
         }
@@ -1660,7 +1659,7 @@ public final class ZLMApi {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         MemorySegment freeSegment = userDataFree != null ? userDataFree.toUpcall(arena) : MemorySegment.NULL;
         try {
-            mk_pusher_set_on_shutdown2.invokeExact(pusher.getPointer(), cbSegment, userData, freeSegment);
+            mk_pusher_set_on_shutdown2.invokeExact(pusher.getMemorySegment(), cbSegment, userData, freeSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_pusher_set_on_shutdown2]: " + e.getMessage(), e);
         }
@@ -1678,7 +1677,7 @@ public final class ZLMApi {
     public static void mk_publish_auth_invoker_do(MK_PUBLISH_AUTH_INVOKER invoker, String errMsg, int enableHls, int enableMp4, Arena arena) {
         MemorySegment errMsgSegment = errMsg != null ? writeCString(arena, errMsg) : MemorySegment.NULL;
         try {
-            mk_publish_auth_invoker_do.invokeExact(invoker.getPointer(), errMsgSegment, enableHls, enableMp4);
+            mk_publish_auth_invoker_do.invokeExact(invoker.getMemorySegment(), errMsgSegment, enableHls, enableMp4);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_publish_auth_invoker_do]: " + e.getMessage(), e);
         }
@@ -1692,9 +1691,9 @@ public final class ZLMApi {
      */
     public static void mk_publish_auth_invoker_do2(MK_PUBLISH_AUTH_INVOKER invoker, String errMsg, MK_INI option, Arena arena) {
         MemorySegment errMsgSegment = errMsg != null ? writeCString(arena, errMsg) : MemorySegment.NULL;
-        MemorySegment optionSegment = option != null ? option.getPointer() : MemorySegment.NULL;
+        MemorySegment optionSegment = option != null ? option.getMemorySegment() : MemorySegment.NULL;
         try {
-            mk_publish_auth_invoker_do2.invokeExact(invoker.getPointer(), errMsgSegment, optionSegment);
+            mk_publish_auth_invoker_do2.invokeExact(invoker.getMemorySegment(), errMsgSegment, optionSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_publish_auth_invoker_do2]: " + e.getMessage(), e);
         }
@@ -1708,11 +1707,11 @@ public final class ZLMApi {
     public static MK_PUBLISH_AUTH_INVOKER mk_publish_auth_invoker_clone(MK_PUBLISH_AUTH_INVOKER invoker) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_publish_auth_invoker_clone.invokeExact(invoker.getPointer());
+            result = (MemorySegment) mk_publish_auth_invoker_clone.invokeExact(invoker.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_publish_auth_invoker_clone]: " + e.getMessage(), e);
         }
-        return MK_PUBLISH_AUTH_INVOKER.of(result);
+        return new MK_PUBLISH_AUTH_INVOKER(result);
     }
 
     /**
@@ -1721,7 +1720,7 @@ public final class ZLMApi {
      */
     public static void mk_publish_auth_invoker_clone_release(MK_PUBLISH_AUTH_INVOKER invoker) {
         try {
-            mk_publish_auth_invoker_clone_release.invokeExact(invoker.getPointer());
+            mk_publish_auth_invoker_clone_release.invokeExact(invoker.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_publish_auth_invoker_clone_release]: " + e.getMessage(), e);
         }
@@ -1746,7 +1745,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ps_decoder_create]: " + e.getMessage(), e);
         }
-        return MK_PS_DECODER.of(result);
+        return new MK_PS_DECODER(result);
     }
 
     /**
@@ -1755,7 +1754,7 @@ public final class ZLMApi {
      */
     public static void mk_ps_decoder_release(MK_PS_DECODER decoder) {
         try {
-            mk_ps_decoder_release.invokeExact(decoder.getPointer());
+            mk_ps_decoder_release.invokeExact(decoder.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ps_decoder_release]: " + e.getMessage(), e);
         }
@@ -1769,7 +1768,7 @@ public final class ZLMApi {
      */
     public static void mk_ps_decoder_input(MK_PS_DECODER decoder, MemorySegment data, long bytes) {
         try {
-            mk_ps_decoder_input.invokeExact(decoder.getPointer(), data, bytes);
+            mk_ps_decoder_input.invokeExact(decoder.getMemorySegment(), data, bytes);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ps_decoder_input]: " + e.getMessage(), e);
         }
@@ -1794,7 +1793,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_proxy_player_create]: " + e.getMessage(), e);
         }
-        return MK_PROXY_PLAYER.of(result);
+        return new MK_PROXY_PLAYER(result);
     }
 
     /**
@@ -1807,12 +1806,12 @@ public final class ZLMApi {
                     writeCString(arena, vhost),
                     writeCString(arena, app),
                     writeCString(arena, stream),
-                    option.getPointer()
+                    option.getMemorySegment()
             );
         } catch (Throwable e) {
             throw new RuntimeException("[mk_proxy_player_create2]: " + e.getMessage(), e);
         }
-        return MK_PROXY_PLAYER.of(result);
+        return new MK_PROXY_PLAYER(result);
     }
 
     /**
@@ -1833,7 +1832,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_proxy_player_create3]: " + e.getMessage(), e);
         }
-        return MK_PROXY_PLAYER.of(result);
+        return new MK_PROXY_PLAYER(result);
     }
 
     /**
@@ -1847,13 +1846,13 @@ public final class ZLMApi {
                     writeCString(arena, vhost),
                     writeCString(arena, app),
                     writeCString(arena, stream),
-                    option.getPointer(),
+                    option.getMemorySegment(),
                     retry_count
             );
         } catch (Throwable e) {
             throw new RuntimeException("[mk_proxy_player_create4]: " + e.getMessage(), e);
         }
-        return MK_PROXY_PLAYER.of(result);
+        return new MK_PROXY_PLAYER(result);
     }
 
     /**
@@ -1862,7 +1861,7 @@ public final class ZLMApi {
     public static void mk_proxy_player_set_option(MK_PROXY_PLAYER player, String key, String val, Arena arena) {
         try {
             mk_proxy_player_set_option.invokeExact(
-                    player.getPointer(),
+                    player.getMemorySegment(),
                     writeCString(arena, key),
                     writeCString(arena, val)
             );
@@ -1876,7 +1875,7 @@ public final class ZLMApi {
      */
     public static void mk_proxy_player_play(MK_PROXY_PLAYER player, String url, Arena arena) {
         try {
-            mk_proxy_player_play.invokeExact(player.getPointer(), writeCString(arena, url));
+            mk_proxy_player_play.invokeExact(player.getMemorySegment(), writeCString(arena, url));
         } catch (Throwable e) {
             throw new RuntimeException("[mk_proxy_player_play]: " + e.getMessage(), e);
         }
@@ -1890,7 +1889,7 @@ public final class ZLMApi {
         MemorySegment segment = userDataFree == null ? MemorySegment.NULL : userDataFree.toUpcall(arena);
         MemorySegment userDataSeg = userData == null ? MemorySegment.NULL : userData;
         try {
-            mk_proxy_player_set_on_play_result.invokeExact(player.getPointer(), cb.toUpcall(arena), userDataSeg, segment);
+            mk_proxy_player_set_on_play_result.invokeExact(player.getMemorySegment(), cb.toUpcall(arena), userDataSeg, segment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_proxy_player_set_on_play_result]: " + e.getMessage(), e);
         }
@@ -1903,7 +1902,7 @@ public final class ZLMApi {
         MemorySegment proxyCallbackPtr = cb.toUpcall(arena);
         MemorySegment userDataSeg = userData == null ? MemorySegment.NULL : userData;
         try {
-            mk_proxy_player_set_on_close.invokeExact(player.getPointer(), proxyCallbackPtr, userDataSeg);
+            mk_proxy_player_set_on_close.invokeExact(player.getMemorySegment(), proxyCallbackPtr, userDataSeg);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_proxy_player_set_on_close]: " + e.getMessage(), e);
         }
@@ -1918,7 +1917,7 @@ public final class ZLMApi {
         MemorySegment userDataSeg = userData == null ? MemorySegment.NULL : userData;
         MemorySegment userDataFreePtr = userDataFreeCb.toUpcall(arena);
         try {
-            mk_proxy_player_set_on_close2.invokeExact(player.getPointer(), proxyCallbackPtr, userDataSeg, userDataFreePtr);
+            mk_proxy_player_set_on_close2.invokeExact(player.getMemorySegment(), proxyCallbackPtr, userDataSeg, userDataFreePtr);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_proxy_player_set_on_close2]: " + e.getMessage(), e);
         }
@@ -1929,7 +1928,7 @@ public final class ZLMApi {
      */
     public static int mk_proxy_player_total_reader_count(MK_PROXY_PLAYER player) {
         try {
-            return (int) mk_proxy_player_total_reader_count.invokeExact(player.getPointer());
+            return (int) mk_proxy_player_total_reader_count.invokeExact(player.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_proxy_player_total_reader_count]: " + e.getMessage(), e);
         }
@@ -1940,7 +1939,7 @@ public final class ZLMApi {
      */
     public static void mk_proxy_player_release(MK_PROXY_PLAYER player) {
         try {
-            mk_proxy_player_release.invokeExact(player.getPointer());
+            mk_proxy_player_release.invokeExact(player.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_proxy_player_release]: " + e.getMessage(), e);
         }
@@ -1959,7 +1958,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_player_create]: " + e.getMessage(), e);
         }
-        return MK_PLAYER.of(result);
+        return new MK_PLAYER(result);
     }
 
     /**
@@ -1967,7 +1966,7 @@ public final class ZLMApi {
      */
     public static void mk_player_set_option(MK_PLAYER player, String key, String value, Arena arena) {
         try {
-            mk_player_set_option.invokeExact(player.getPointer(),
+            mk_player_set_option.invokeExact(player.getMemorySegment(),
                     writeCString(arena, key),
                     writeCString(arena, value));
         } catch (Throwable e) {
@@ -1980,7 +1979,7 @@ public final class ZLMApi {
      */
     public static void mk_player_play(MK_PLAYER player, String url, Arena arena) {
         try {
-            mk_player_play.invokeExact(player.getPointer(), writeCString(arena, url));
+            mk_player_play.invokeExact(player.getMemorySegment(), writeCString(arena, url));
         } catch (Throwable e) {
             throw new RuntimeException("[mk_player_play]: " + e.getMessage(), e);
         }
@@ -1992,7 +1991,7 @@ public final class ZLMApi {
      */
     public static void mk_player_pause(MK_PLAYER player, boolean pause) {
         try {
-            mk_player_pause.invokeExact(player.getPointer(), pause ? 1 : 0);
+            mk_player_pause.invokeExact(player.getMemorySegment(), pause ? 1 : 0);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_player_pause]: " + e.getMessage(), e);
         }
@@ -2004,7 +2003,7 @@ public final class ZLMApi {
      */
     public static void mk_player_speed(MK_PLAYER player, float speed) {
         try {
-            mk_player_speed.invokeExact(player.getPointer(), speed);
+            mk_player_speed.invokeExact(player.getMemorySegment(), speed);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_player_speed]: " + e.getMessage(), e);
         }
@@ -2016,7 +2015,7 @@ public final class ZLMApi {
      */
     public static void mk_player_seekto(MK_PLAYER player, float progress) {
         try {
-            mk_player_seekto.invokeExact(player.getPointer(), progress);
+            mk_player_seekto.invokeExact(player.getMemorySegment(), progress);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_player_seekto]: " + e.getMessage(), e);
         }
@@ -2028,7 +2027,7 @@ public final class ZLMApi {
      */
     public static void mk_player_seekto_pos(MK_PLAYER player, int seconds) {
         try {
-            mk_player_seekto_pos.invokeExact(player.getPointer(), seconds);
+            mk_player_seekto_pos.invokeExact(player.getMemorySegment(), seconds);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_player_seekto_pos]: " + e.getMessage(), e);
         }
@@ -2040,7 +2039,7 @@ public final class ZLMApi {
      */
     public static float mk_player_duration(MK_PLAYER player) {
         try {
-            return (float) mk_player_duration.invokeExact(player.getPointer());
+            return (float) mk_player_duration.invokeExact(player.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_player_duration]: " + e.getMessage(), e);
         }
@@ -2052,7 +2051,7 @@ public final class ZLMApi {
      */
     public static float mk_player_progress(MK_PLAYER player) {
         try {
-            return (float) mk_player_progress.invokeExact(player.getPointer());
+            return (float) mk_player_progress.invokeExact(player.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_player_progress]: " + e.getMessage(), e);
         }
@@ -2064,7 +2063,7 @@ public final class ZLMApi {
      */
     public static int mk_player_progress_pos(MK_PLAYER player) {
         try {
-            return (int) mk_player_progress_pos.invokeExact(player.getPointer());
+            return (int) mk_player_progress_pos.invokeExact(player.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_player_progress_pos]: " + e.getMessage(), e);
         }
@@ -2077,7 +2076,7 @@ public final class ZLMApi {
      */
     public static float mk_player_loss_rate(MK_PLAYER player, boolean video) {
         try {
-            return (float) mk_player_loss_rate.invokeExact(player.getPointer(), video ? 0 : 1);
+            return (float) mk_player_loss_rate.invokeExact(player.getMemorySegment(), video ? 0 : 1);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_player_loss_rate]: " + e.getMessage(), e);
         }
@@ -2100,7 +2099,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_mpeg_muxer_create]: " + e.getMessage(), e);
         }
-        return MK_MPEG_MUXER.of(result);
+        return new MK_MPEG_MUXER(result);
     }
 
     /**
@@ -2108,7 +2107,7 @@ public final class ZLMApi {
      */
     public static void mk_mpeg_muxer_release(MK_MPEG_MUXER muxer) {
         try {
-            mk_mpeg_muxer_release.invokeExact(muxer.getPointer());
+            mk_mpeg_muxer_release.invokeExact(muxer.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_mpeg_muxer_release]: " + e.getMessage(), e);
         }
@@ -2120,7 +2119,7 @@ public final class ZLMApi {
      */
     public static void mk_mpeg_muxer_init_track(MK_MPEG_MUXER muxer, MK_TRACK track) {
         try {
-            mk_mpeg_muxer_init_track.invokeExact(muxer.getPointer(), track.getPointer());
+            mk_mpeg_muxer_init_track.invokeExact(muxer.getMemorySegment(), track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_mpeg_muxer_init_track]: " + e.getMessage(), e);
         }
@@ -2132,7 +2131,7 @@ public final class ZLMApi {
      */
     public static void mk_mpeg_muxer_init_complete(MK_MPEG_MUXER muxer) {
         try {
-            mk_mpeg_muxer_init_complete.invokeExact(muxer.getPointer());
+            mk_mpeg_muxer_init_complete.invokeExact(muxer.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_mpeg_muxer_init_complete]: " + e.getMessage(), e);
         }
@@ -2145,7 +2144,7 @@ public final class ZLMApi {
      */
     public static int mk_mpeg_muxer_input_frame(MK_MPEG_MUXER muxer, MK_FRAME frame) {
         try {
-            return (int) mk_mpeg_muxer_input_frame.invokeExact(muxer.getPointer(), frame.getPointer());
+            return (int) mk_mpeg_muxer_input_frame.invokeExact(muxer.getMemorySegment(), frame.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_mpeg_muxer_input_frame]: " + e.getMessage(), e);
         }
@@ -2159,7 +2158,7 @@ public final class ZLMApi {
     public static String mk_parser_get_method(MK_PARSER parser) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_parser_get_method.invokeExact(parser.getPointer());
+            result = (MemorySegment) mk_parser_get_method.invokeExact(parser.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_parser_get_method]: " + e.getMessage(), e);
         }
@@ -2172,7 +2171,7 @@ public final class ZLMApi {
     public static String mk_parser_get_url(MK_PARSER parser) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_parser_get_url.invokeExact(parser.getPointer());
+            result = (MemorySegment) mk_parser_get_url.invokeExact(parser.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_parser_get_url]: " + e.getMessage(), e);
         }
@@ -2185,7 +2184,7 @@ public final class ZLMApi {
     public static String mk_parser_get_url_params(MK_PARSER parser) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_parser_get_url_params.invokeExact(parser.getPointer());
+            result = (MemorySegment) mk_parser_get_url_params.invokeExact(parser.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_parser_get_url_params]: " + e.getMessage(), e);
         }
@@ -2198,7 +2197,7 @@ public final class ZLMApi {
     public static String mk_parser_get_tail(MK_PARSER parser) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_parser_get_tail.invokeExact(parser.getPointer());
+            result = (MemorySegment) mk_parser_get_tail.invokeExact(parser.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_parser_get_tail]: " + e.getMessage(), e);
         }
@@ -2212,7 +2211,7 @@ public final class ZLMApi {
         MemorySegment keySegment = writeCString(arena, key);
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_parser_get_url_param.invokeExact(parser.getPointer(), keySegment);
+            result = (MemorySegment) mk_parser_get_url_param.invokeExact(parser.getMemorySegment(), keySegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_parser_get_url_param]: " + e.getMessage(), e);
         }
@@ -2226,7 +2225,7 @@ public final class ZLMApi {
         MemorySegment keySegment = writeCString(arena, key);
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_parser_get_header.invokeExact(parser.getPointer(), keySegment);
+            result = (MemorySegment) mk_parser_get_header.invokeExact(parser.getMemorySegment(), keySegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_parser_get_header]: " + e.getMessage(), e);
         }
@@ -2239,7 +2238,7 @@ public final class ZLMApi {
     public static void mk_parser_headers_for_each(MK_PARSER parser, IMKParserHeaderCallBack callback, MemorySegment userData, Arena arena) {
         MemorySegment cbSegment = callback != null ? callback.toUpcall(arena) : MemorySegment.NULL;
         try {
-            mk_parser_headers_for_each.invokeExact(parser.getPointer(), cbSegment, userData);
+            mk_parser_headers_for_each.invokeExact(parser.getMemorySegment(), cbSegment, userData);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_parser_headers_for_each]: " + e.getMessage(), e);
         }
@@ -2250,7 +2249,7 @@ public final class ZLMApi {
      */
     public static MemorySegment mk_parser_get_content(MK_PARSER parser, MemorySegment lengthSegment) {
         try {
-            return (MemorySegment) mk_parser_get_content.invokeExact(parser.getPointer(), lengthSegment);
+            return (MemorySegment) mk_parser_get_content.invokeExact(parser.getMemorySegment(), lengthSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_parser_get_content]: " + e.getMessage(), e);
         }
@@ -2263,7 +2262,7 @@ public final class ZLMApi {
      */
     public static String mk_media_source_get_schema(MK_MEDIA_SOURCE source) {
         try {
-            MemorySegment result = (MemorySegment) mk_media_source_get_schema.invokeExact(source.getPointer());
+            MemorySegment result = (MemorySegment) mk_media_source_get_schema.invokeExact(source.getMemorySegment());
             return result == null ? null : readCString(result);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_schema]: " + e.getMessage(), e);
@@ -2275,7 +2274,7 @@ public final class ZLMApi {
      */
     public static String mk_media_source_get_vhost(MK_MEDIA_SOURCE source) {
         try {
-            MemorySegment result = (MemorySegment) mk_media_source_get_vhost.invokeExact(source.getPointer());
+            MemorySegment result = (MemorySegment) mk_media_source_get_vhost.invokeExact(source.getMemorySegment());
             return result == null ? null : readCString(result);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_vhost]: " + e.getMessage(), e);
@@ -2287,7 +2286,7 @@ public final class ZLMApi {
      */
     public static String mk_media_source_get_app(MK_MEDIA_SOURCE source) {
         try {
-            MemorySegment result = (MemorySegment) mk_media_source_get_app.invokeExact(source.getPointer());
+            MemorySegment result = (MemorySegment) mk_media_source_get_app.invokeExact(source.getMemorySegment());
             return result == null ? null : readCString(result);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_app]: " + e.getMessage(), e);
@@ -2299,7 +2298,7 @@ public final class ZLMApi {
      */
     public static String mk_media_source_get_stream(MK_MEDIA_SOURCE source) {
         try {
-            MemorySegment result = (MemorySegment) mk_media_source_get_stream.invokeExact(source.getPointer());
+            MemorySegment result = (MemorySegment) mk_media_source_get_stream.invokeExact(source.getMemorySegment());
             return result == null ? null : readCString(result);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_stream]: " + e.getMessage(), e);
@@ -2311,7 +2310,7 @@ public final class ZLMApi {
      */
     public static int mk_media_source_get_reader_count(MK_MEDIA_SOURCE source) {
         try {
-            return (int) mk_media_source_get_reader_count.invokeExact(source.getPointer());
+            return (int) mk_media_source_get_reader_count.invokeExact(source.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_reader_count]: " + e.getMessage(), e);
         }
@@ -2322,7 +2321,7 @@ public final class ZLMApi {
      */
     public static int mk_media_source_get_track_count(MK_MEDIA_SOURCE source) {
         try {
-            return (int) mk_media_source_get_track_count.invokeExact(source.getPointer());
+            return (int) mk_media_source_get_track_count.invokeExact(source.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_track_count]: " + e.getMessage(), e);
         }
@@ -2333,8 +2332,8 @@ public final class ZLMApi {
      */
     public static MK_TRACK mk_media_source_get_track(MK_MEDIA_SOURCE source, int index) {
         try {
-            MemorySegment trackPtr = (MemorySegment) mk_media_source_get_track.invokeExact(source.getPointer(), index);
-            return MK_TRACK.of(trackPtr);
+            MemorySegment trackPtr = (MemorySegment) mk_media_source_get_track.invokeExact(source.getMemorySegment(), index);
+            return new MK_TRACK(trackPtr);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_track]: " + e.getMessage(), e);
         }
@@ -2345,7 +2344,7 @@ public final class ZLMApi {
      */
     public static float mk_media_source_get_track_loss(MK_MEDIA_SOURCE source, MK_TRACK track) {
         try {
-            return (float) mk_media_source_get_track_loss.invokeExact(source.getPointer(), track.getPointer());
+            return (float) mk_media_source_get_track_loss.invokeExact(source.getMemorySegment(), track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_track_loss]: " + e.getMessage(), e);
         }
@@ -2357,7 +2356,7 @@ public final class ZLMApi {
     public static int mk_media_source_broadcast_msg(MK_MEDIA_SOURCE source, String msg, Arena arena) {
         try {
             MemorySegment msgSeg = writeCString(arena, msg);
-            return (int) mk_media_source_broadcast_msg.invokeExact(source.getPointer(), msgSeg, (long) msg.length());
+            return (int) mk_media_source_broadcast_msg.invokeExact(source.getMemorySegment(), msgSeg, (long) msg.length());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_broadcast_msg]: " + e.getMessage(), e);
         }
@@ -2368,7 +2367,7 @@ public final class ZLMApi {
      */
     public static String mk_media_source_get_origin_url(MK_MEDIA_SOURCE source) {
         try {
-            MemorySegment result = (MemorySegment) mk_media_source_get_origin_url.invokeExact(source.getPointer());
+            MemorySegment result = (MemorySegment) mk_media_source_get_origin_url.invokeExact(source.getMemorySegment());
             return result == null ? null : readCString(result);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_origin_url]: " + e.getMessage(), e);
@@ -2380,7 +2379,7 @@ public final class ZLMApi {
      */
     public static int mk_media_source_get_origin_type(MK_MEDIA_SOURCE source) {
         try {
-            return (int) mk_media_source_get_origin_type.invokeExact(source.getPointer());
+            return (int) mk_media_source_get_origin_type.invokeExact(source.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_origin_type]: " + e.getMessage(), e);
         }
@@ -2392,7 +2391,7 @@ public final class ZLMApi {
     public static String mk_media_source_get_origin_type_str(MK_MEDIA_SOURCE source) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_media_source_get_origin_type_str.invokeExact(source.getPointer());
+            result = (MemorySegment) mk_media_source_get_origin_type_str.invokeExact(source.getMemorySegment());
             if (result == null) return null;
             return readCString(result);
         } catch (Throwable e) {
@@ -2405,7 +2404,7 @@ public final class ZLMApi {
      */
     public static long mk_media_source_get_create_stamp(MK_MEDIA_SOURCE source) {
         try {
-            return (long) mk_media_source_get_create_stamp.invokeExact(source.getPointer());
+            return (long) mk_media_source_get_create_stamp.invokeExact(source.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_create_stamp]: " + e.getMessage(), e);
         }
@@ -2416,7 +2415,7 @@ public final class ZLMApi {
      */
     public static boolean mk_media_source_is_recording(MK_MEDIA_SOURCE source, int type) {
         try {
-            return (int) mk_media_source_is_recording.invokeExact(source.getPointer(), type) != 0;
+            return (int) mk_media_source_is_recording.invokeExact(source.getMemorySegment(), type) != 0;
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_is_recording]: " + e.getMessage(), e);
         }
@@ -2427,7 +2426,7 @@ public final class ZLMApi {
      */
     public static int mk_media_source_get_bytes_speed(MK_MEDIA_SOURCE source) {
         try {
-            return (int) mk_media_source_get_bytes_speed.invokeExact(source.getPointer());
+            return (int) mk_media_source_get_bytes_speed.invokeExact(source.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_bytes_speed]: " + e.getMessage(), e);
         }
@@ -2438,7 +2437,7 @@ public final class ZLMApi {
      */
     public static long mk_media_source_get_alive_second(MK_MEDIA_SOURCE source) {
         try {
-            return (long) mk_media_source_get_alive_second.invokeExact(source.getPointer());
+            return (long) mk_media_source_get_alive_second.invokeExact(source.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_get_alive_second]: " + e.getMessage(), e);
         }
@@ -2449,7 +2448,7 @@ public final class ZLMApi {
      */
     public static boolean mk_media_source_close(MK_MEDIA_SOURCE source, boolean force) {
         try {
-            return (int) mk_media_source_close.invokeExact(source.getPointer(), force ? 1 : 0) != 0;
+            return (int) mk_media_source_close.invokeExact(source.getMemorySegment(), force ? 1 : 0) != 0;
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_close]: " + e.getMessage(), e);
         }
@@ -2460,7 +2459,7 @@ public final class ZLMApi {
      */
     public static boolean mk_media_source_seek_to(MK_MEDIA_SOURCE source, int stamp) {
         try {
-            return (int) mk_media_source_seek_to.invokeExact(source.getPointer(), stamp) != 0;
+            return (int) mk_media_source_seek_to.invokeExact(source.getMemorySegment(), stamp) != 0;
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_seek_to]: " + e.getMessage(), e);
         }
@@ -2471,7 +2470,7 @@ public final class ZLMApi {
      */
     public static void mk_media_source_set_speed(MK_MEDIA_SOURCE source, float speed) {
         try {
-            mk_media_source_set_speed.invokeExact(source.getPointer(), speed);
+            mk_media_source_set_speed.invokeExact(source.getMemorySegment(), speed);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_set_speed]: " + e.getMessage(), e);
         }
@@ -2495,7 +2494,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_find]: " + e.getMessage(), e);
         }
-        return MK_MEDIA_SOURCE.of(result);
+        return new MK_MEDIA_SOURCE(result);
     }
 
     /**
@@ -2513,7 +2512,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_find2]: " + e.getMessage(), e);
         }
-        return MK_MEDIA_SOURCE.of(result);
+        return new MK_MEDIA_SOURCE(result);
     }
 
 
@@ -2524,7 +2523,7 @@ public final class ZLMApi {
     public static String mk_media_info_get_params(MK_MEDIA_INFO mediaInfo) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_media_info_get_params.invokeExact(mediaInfo.getPointer());
+            result = (MemorySegment) mk_media_info_get_params.invokeExact(mediaInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_info_get_params]: " + e.getMessage(), e);
         }
@@ -2537,7 +2536,7 @@ public final class ZLMApi {
     public static String mk_media_info_get_schema(MK_MEDIA_INFO mediaInfo) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_media_info_get_schema.invokeExact(mediaInfo.getPointer());
+            result = (MemorySegment) mk_media_info_get_schema.invokeExact(mediaInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_info_get_schema]: " + e.getMessage(), e);
         }
@@ -2550,7 +2549,7 @@ public final class ZLMApi {
     public static String mk_media_info_get_vhost(MK_MEDIA_INFO mediaInfo) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_media_info_get_vhost.invokeExact(mediaInfo.getPointer());
+            result = (MemorySegment) mk_media_info_get_vhost.invokeExact(mediaInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_info_get_vhost]: " + e.getMessage(), e);
         }
@@ -2563,7 +2562,7 @@ public final class ZLMApi {
     public static String mk_media_info_get_app(MK_MEDIA_INFO mediaInfo) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_media_info_get_app.invokeExact(mediaInfo.getPointer());
+            result = (MemorySegment) mk_media_info_get_app.invokeExact(mediaInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_info_get_app]: " + e.getMessage(), e);
         }
@@ -2576,7 +2575,7 @@ public final class ZLMApi {
     public static String mk_media_info_get_stream(MK_MEDIA_INFO mediaInfo) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_media_info_get_stream.invokeExact(mediaInfo.getPointer());
+            result = (MemorySegment) mk_media_info_get_stream.invokeExact(mediaInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_info_get_stream]: " + e.getMessage(), e);
         }
@@ -2589,7 +2588,7 @@ public final class ZLMApi {
     public static String mk_media_info_get_host(MK_MEDIA_INFO mediaInfo) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_media_info_get_host.invokeExact(mediaInfo.getPointer());
+            result = (MemorySegment) mk_media_info_get_host.invokeExact(mediaInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_info_get_host]: " + e.getMessage(), e);
         }
@@ -2601,7 +2600,7 @@ public final class ZLMApi {
      */
     public static short mk_media_info_get_port(MK_MEDIA_INFO mediaInfo) {
         try {
-            return (short) mk_media_info_get_port.invokeExact(mediaInfo.getPointer());
+            return (short) mk_media_info_get_port.invokeExact(mediaInfo.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_info_get_port]: " + e.getMessage(), e);
         }
@@ -2626,7 +2625,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_create]: " + e.getMessage(), e);
         }
-        return MK_MEDIA.of(result);
+        return new MK_MEDIA(result);
     }
 
     /**
@@ -2640,12 +2639,12 @@ public final class ZLMApi {
                     writeCString(arena, app),
                     writeCString(arena, stream),
                     duration,
-                    option.getPointer()
+                    option.getMemorySegment()
             );
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_create2]: " + e.getMessage(), e);
         }
-        return MK_MEDIA.of(result);
+        return new MK_MEDIA(result);
     }
 
     /**
@@ -2653,7 +2652,7 @@ public final class ZLMApi {
      */
     public static void mk_media_release(MK_MEDIA media) {
         try {
-            mk_media_release.invokeExact(media.getPointer());
+            mk_media_release.invokeExact(media.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_release]: " + e.getMessage(), e);
         }
@@ -2664,7 +2663,7 @@ public final class ZLMApi {
      */
     public static void mk_media_init_track(MK_MEDIA media, MK_TRACK track) {
         try {
-            mk_media_init_track.invokeExact(media.getPointer(), track.getPointer());
+            mk_media_init_track.invokeExact(media.getMemorySegment(), track.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_init_track]: " + e.getMessage(), e);
         }
@@ -2675,7 +2674,7 @@ public final class ZLMApi {
      */
     public static void mk_media_init_complete(MK_MEDIA media) {
         try {
-            mk_media_init_complete.invokeExact(media.getPointer());
+            mk_media_init_complete.invokeExact(media.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_init_complete]: " + e.getMessage(), e);
         }
@@ -2687,7 +2686,7 @@ public final class ZLMApi {
      */
     public static int mk_media_input_frame(MK_MEDIA media, MK_FRAME frame) {
         try {
-            return (int) mk_media_input_frame.invokeExact(media.getPointer(), frame.getPointer());
+            return (int) mk_media_input_frame.invokeExact(media.getMemorySegment(), frame.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_input_frame]: " + e.getMessage(), e);
         }
@@ -2699,7 +2698,7 @@ public final class ZLMApi {
      */
     public static int mk_media_input_frame3(MK_MEDIA media, MemorySegment frame) {
         try {
-            return (int) mk_media_input_frame.invokeExact(media.getPointer(), frame);
+            return (int) mk_media_input_frame.invokeExact(media.getMemorySegment(), frame);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_input_frame3]: " + e.getMessage(), e);
         }
@@ -2710,7 +2709,7 @@ public final class ZLMApi {
      */
     public static void mk_media_input_yuv(MK_MEDIA media, MemorySegment[] yuv, int[] linesize, long cts) {
         try {
-            mk_media_input_yuv.invokeExact(media.getPointer(), yuv, linesize, cts);
+            mk_media_input_yuv.invokeExact(media.getMemorySegment(), yuv, linesize, cts);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_input_yuv]: " + e.getMessage(), e);
         }
@@ -2721,7 +2720,7 @@ public final class ZLMApi {
      */
     public static void mk_media_set_on_close(MK_MEDIA media, IMKMediaCloseCallBack cb, MemorySegment userData) {
         try {
-            mk_media_set_on_close.invokeExact(media.getPointer(), cb, userData);
+            mk_media_set_on_close.invokeExact(media.getMemorySegment(), cb, userData);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_set_on_close]: " + e.getMessage(), e);
         }
@@ -2732,7 +2731,7 @@ public final class ZLMApi {
      */
     public static void mk_media_set_on_close2(MK_MEDIA media, IMKMediaCloseCallBack cb, MemorySegment userData, IMKFreeUserDataCallBack userDataFree) {
         try {
-            mk_media_set_on_close2.invokeExact(media.getPointer(), cb, userData, userDataFree);
+            mk_media_set_on_close2.invokeExact(media.getMemorySegment(), cb, userData, userDataFree);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_set_on_close2]: " + e.getMessage(), e);
         }
@@ -2743,7 +2742,7 @@ public final class ZLMApi {
      */
     public static void mk_media_set_on_seek(MK_MEDIA media, IMKSeekEventCallBack cb, MemorySegment userData) {
         try {
-            mk_media_set_on_seek.invokeExact(media.getPointer(), cb, userData);
+            mk_media_set_on_seek.invokeExact(media.getMemorySegment(), cb, userData);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_set_on_seek]: " + e.getMessage(), e);
         }
@@ -2754,7 +2753,7 @@ public final class ZLMApi {
      */
     public static void mk_media_set_on_seek2(MK_MEDIA media, IMKSeekEventCallBack cb, MemorySegment userData, IMKFreeUserDataCallBack userDataFree) {
         try {
-            mk_media_set_on_seek2.invokeExact(media.getPointer(), cb, userData, userDataFree);
+            mk_media_set_on_seek2.invokeExact(media.getMemorySegment(), cb, userData, userDataFree);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_set_on_seek2]: " + e.getMessage(), e);
         }
@@ -2765,7 +2764,7 @@ public final class ZLMApi {
      */
     public static void mk_media_set_on_pause(MK_MEDIA media, IMKPauseEventCallBack cb, MemorySegment userData) {
         try {
-            mk_media_set_on_pause.invokeExact(media.getPointer(), cb, userData);
+            mk_media_set_on_pause.invokeExact(media.getMemorySegment(), cb, userData);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_set_on_pause]: " + e.getMessage(), e);
         }
@@ -2776,7 +2775,7 @@ public final class ZLMApi {
      */
     public static void mk_media_set_on_pause2(MK_MEDIA media, IMKPauseEventCallBack cb, MemorySegment userData, IMKFreeUserDataCallBack userDataFree) {
         try {
-            mk_media_set_on_pause2.invokeExact(media.getPointer(), cb, userData, userDataFree);
+            mk_media_set_on_pause2.invokeExact(media.getMemorySegment(), cb, userData, userDataFree);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_set_on_pause2]: " + e.getMessage(), e);
         }
@@ -2787,7 +2786,7 @@ public final class ZLMApi {
      */
     public static void mk_media_set_on_speed(MK_MEDIA media, IMKSpeedEventCallBack cb, MemorySegment userData) {
         try {
-            mk_media_set_on_speed.invokeExact(media.getPointer(), cb, userData);
+            mk_media_set_on_speed.invokeExact(media.getMemorySegment(), cb, userData);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_set_on_speed]: " + e.getMessage(), e);
         }
@@ -2798,7 +2797,7 @@ public final class ZLMApi {
      */
     public static void mk_media_set_on_speed2(MK_MEDIA media, IMKSpeedEventCallBack cb, MemorySegment userData, IMKFreeUserDataCallBack userDataFree) {
         try {
-            mk_media_set_on_speed2.invokeExact(media.getPointer(), cb, userData, userDataFree);
+            mk_media_set_on_speed2.invokeExact(media.getMemorySegment(), cb, userData, userDataFree);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_set_on_speed2]: " + e.getMessage(), e);
         }
@@ -2809,7 +2808,7 @@ public final class ZLMApi {
      */
     public static int mk_media_total_reader_count(MK_MEDIA media) {
         try {
-            return (int) mk_media_total_reader_count.invokeExact(media.getPointer());
+            return (int) mk_media_total_reader_count.invokeExact(media.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_total_reader_count]: " + e.getMessage(), e);
         }
@@ -2820,7 +2819,7 @@ public final class ZLMApi {
      */
     public static void mk_media_set_on_regist(MK_MEDIA media, IMKSourceRegisterEventCallBack cb, MemorySegment userData) {
         try {
-            mk_media_set_on_regist.invokeExact(media.getPointer(), cb, userData);
+            mk_media_set_on_regist.invokeExact(media.getMemorySegment(), cb, userData);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_set_on_regist]: " + e.getMessage(), e);
         }
@@ -2831,7 +2830,7 @@ public final class ZLMApi {
      */
     public static void mk_media_set_on_regist2(MK_MEDIA media, IMKSourceRegisterEventCallBack cb, MemorySegment userData, IMKFreeUserDataCallBack userDataFree) {
         try {
-            mk_media_set_on_regist2.invokeExact(media.getPointer(), cb, userData, userDataFree);
+            mk_media_set_on_regist2.invokeExact(media.getMemorySegment(), cb, userData, userDataFree);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_set_on_regist2]: " + e.getMessage(), e);
         }
@@ -2843,7 +2842,7 @@ public final class ZLMApi {
     public static void mk_media_start_send_rtp(MK_MEDIA media, String dstUrl, short dstPort, String ssrc,
                                                int conType, IMKSourceSendRtpResultCallBack cb, MemorySegment userData, Arena arena) {
         try {
-            mk_media_start_send_rtp.invokeExact(media.getPointer(),
+            mk_media_start_send_rtp.invokeExact(media.getMemorySegment(),
                     writeCString(arena, dstUrl),
                     dstPort,
                     writeCString(arena, ssrc),
@@ -2862,7 +2861,7 @@ public final class ZLMApi {
                                                 int conType, IMKSourceSendRtpResultCallBack cb, MemorySegment userData,
                                                 IMKFreeUserDataCallBack userDataFree, Arena arena) {
         try {
-            mk_media_start_send_rtp2.invokeExact(media.getPointer(),
+            mk_media_start_send_rtp2.invokeExact(media.getMemorySegment(),
                     writeCString(arena, dstUrl),
                     dstPort,
                     writeCString(arena, ssrc),
@@ -2882,12 +2881,12 @@ public final class ZLMApi {
                                                 int conType, MK_INI options, IMKSourceSendRtpResultCallBack cb,
                                                 MemorySegment userData, Arena arena) {
         try {
-            mk_media_start_send_rtp3.invokeExact(media.getPointer(),
+            mk_media_start_send_rtp3.invokeExact(media.getMemorySegment(),
                     writeCString(arena, dstUrl),
                     dstPort,
                     writeCString(arena, ssrc),
                     conType,
-                    options.getPointer(),
+                    options.getMemorySegment(),
                     cb,
                     userData);
         } catch (Throwable e) {
@@ -2902,12 +2901,12 @@ public final class ZLMApi {
                                                 int conType, MK_INI options, IMKSourceSendRtpResultCallBack cb,
                                                 MemorySegment userData, IMKFreeUserDataCallBack userDataFree, Arena arena) {
         try {
-            mk_media_start_send_rtp4.invokeExact(media.getPointer(),
+            mk_media_start_send_rtp4.invokeExact(media.getMemorySegment(),
                     writeCString(arena, dstUrl),
                     dstPort,
                     writeCString(arena, ssrc),
                     conType,
-                    options.getPointer(),
+                    options.getMemorySegment(),
                     cb,
                     userData,
                     userDataFree);
@@ -2922,7 +2921,7 @@ public final class ZLMApi {
      */
     public static void mk_media_stop_send_rtp(MK_MEDIA media, String ssrc) {
         try {
-            mk_media_stop_send_rtp.invokeExact(media.getPointer(), ssrc != null ? ssrc : "");
+            mk_media_stop_send_rtp.invokeExact(media.getMemorySegment(), ssrc != null ? ssrc : "");
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_stop_send_rtp]: " + e.getMessage(), e);
         }
@@ -2934,11 +2933,11 @@ public final class ZLMApi {
     public static MK_THREAD mk_media_get_owner_thread(MK_MEDIA media) {
         MemorySegment threadPtr;
         try {
-            threadPtr = (MemorySegment) mk_media_get_owner_thread.invokeExact(media.getPointer());
+            threadPtr = (MemorySegment) mk_media_get_owner_thread.invokeExact(media.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_get_owner_thread]: " + e.getMessage(), e);
         }
-        return MK_THREAD.of(threadPtr);
+        return new MK_THREAD(threadPtr);
     }
 
 
@@ -2953,7 +2952,7 @@ public final class ZLMApi {
     public static void mk_auth_invoker_do(MK_AUTH_INVOKER invoker, String errMsg, Arena arena) {
         MemorySegment errMsgSegment = errMsg != null ? writeCString(arena, errMsg) : MemorySegment.NULL;
         try {
-            mk_auth_invoker_do.invokeExact(invoker.getPointer(), errMsgSegment);
+            mk_auth_invoker_do.invokeExact(invoker.getMemorySegment(), errMsgSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_auth_invoker_do]: " + e.getMessage(), e);
         }
@@ -2967,11 +2966,11 @@ public final class ZLMApi {
     public static MK_AUTH_INVOKER mk_auth_invoker_clone(MK_AUTH_INVOKER invoker) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_auth_invoker_clone.invokeExact(invoker.getPointer());
+            result = (MemorySegment) mk_auth_invoker_clone.invokeExact(invoker.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_auth_invoker_clone]: " + e.getMessage(), e);
         }
-        return MK_AUTH_INVOKER.of(result);
+        return new MK_AUTH_INVOKER(result);
     }
 
     /**
@@ -2980,7 +2979,7 @@ public final class ZLMApi {
      */
     public static void mk_auth_invoker_clone_release(MK_AUTH_INVOKER invoker) {
         try {
-            mk_auth_invoker_clone_release.invokeExact(invoker.getPointer());
+            mk_auth_invoker_clone_release.invokeExact(invoker.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_auth_invoker_clone_release]: " + e.getMessage(), e);
         }
@@ -3001,7 +3000,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_buffer_from_char]: " + e.getMessage(), e);
         }
-        return MK_BUFFER.of(result);
+        return new MK_BUFFER(result);
     }
 
     /**
@@ -3018,7 +3017,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_buffer_from_char_with_cb]: " + e.getMessage(), e);
         }
-        return MK_BUFFER.of(result);
+        return new MK_BUFFER(result);
     }
 
     /**
@@ -3027,11 +3026,11 @@ public final class ZLMApi {
     public static MK_BUFFER mk_buffer_ref(MK_BUFFER buffer) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_buffer_ref.invokeExact(buffer.getPointer());
+            result = (MemorySegment) mk_buffer_ref.invokeExact(buffer.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_buffer_ref]: " + e.getMessage(), e);
         }
-        return MK_BUFFER.of(result);
+        return new MK_BUFFER(result);
     }
 
     /**
@@ -3039,7 +3038,7 @@ public final class ZLMApi {
      */
     public static void mk_buffer_unref(MK_BUFFER buffer) {
         try {
-            mk_buffer_unref.invokeExact(buffer.getPointer());
+            mk_buffer_unref.invokeExact(buffer.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_buffer_unref]: " + e.getMessage(), e);
         }
@@ -3050,7 +3049,7 @@ public final class ZLMApi {
      */
     public static MemorySegment mk_buffer_get_data(MK_BUFFER buffer) {
         try {
-            return (MemorySegment) mk_buffer_get_data.invokeExact(buffer.getPointer());
+            return (MemorySegment) mk_buffer_get_data.invokeExact(buffer.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_buffer_get_data]: " + e.getMessage(), e);
         }
@@ -3061,7 +3060,7 @@ public final class ZLMApi {
      */
     public static long mk_buffer_get_size(MK_BUFFER buffer) {
         try {
-            return (long) mk_buffer_get_size.invokeExact(buffer.getPointer());
+            return (long) mk_buffer_get_size.invokeExact(buffer.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_buffer_get_size]: " + e.getMessage(), e);
         }
@@ -3080,7 +3079,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_flv_recorder_create]: " + e.getMessage(), e);
         }
-        return MK_FLV_RECORDER.of(result);
+        return new MK_FLV_RECORDER(result);
     }
 
     /**
@@ -3088,7 +3087,7 @@ public final class ZLMApi {
      */
     public static void mk_flv_recorder_release(MK_FLV_RECORDER recorder) {
         try {
-            mk_flv_recorder_release.invokeExact(recorder.getPointer());
+            mk_flv_recorder_release.invokeExact(recorder.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_flv_recorder_release]: " + e.getMessage(), e);
         }
@@ -3108,7 +3107,7 @@ public final class ZLMApi {
         MemorySegment streamSegment = stream != null ? writeCString(arena, stream) : MemorySegment.NULL;
         MemorySegment filePathSegment = filePath != null ? writeCString(arena, filePath) : MemorySegment.NULL;
         try {
-            return (int) mk_flv_recorder_start.invokeExact(recorder.getPointer(), vhostSegment, appSegment, streamSegment, filePathSegment);
+            return (int) mk_flv_recorder_start.invokeExact(recorder.getMemorySegment(), vhostSegment, appSegment, streamSegment, filePathSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_flv_recorder_start]: " + e.getMessage(), e);
         }
@@ -3127,7 +3126,7 @@ public final class ZLMApi {
         try {
             MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
             MemorySegment segment = userData == null ? MemorySegment.NULL : userData;
-            return MK_FRAME.of((MemorySegment) mk_frame_create.invokeExact(codecId, dts, pts, data, size, cbSegment, segment));
+            return new MK_FRAME((MemorySegment) mk_frame_create.invokeExact(codecId, dts, pts, data, size, cbSegment, segment));
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_create]: " + e.getMessage(), e);
         }
@@ -3150,7 +3149,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_create2]: " + e.getMessage(), e);
         }
-        return MK_FRAME.of(result);
+        return new MK_FRAME(result);
     }
 
     public static MemorySegment mk_frame_create3(int codecId, long dts, long pts,
@@ -3171,7 +3170,7 @@ public final class ZLMApi {
      */
     public static void mk_frame_unref(MK_FRAME frame) {
         try {
-            mk_frame_unref.invokeExact(frame.getPointer());
+            mk_frame_unref.invokeExact(frame.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_unref]: " + e.getMessage(), e);
         }
@@ -3203,11 +3202,11 @@ public final class ZLMApi {
     public static MK_FRAME mk_frame_ref(MK_FRAME frame) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_frame_ref.invokeExact(frame.getPointer());
+            result = (MemorySegment) mk_frame_ref.invokeExact(frame.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_ref]: " + e.getMessage(), e);
         }
-        return MK_FRAME.of(result);
+        return new MK_FRAME(result);
     }
 
     /**
@@ -3215,7 +3214,7 @@ public final class ZLMApi {
      */
     public static int mk_frame_codec_id(MK_FRAME frame) {
         try {
-            return (int) mk_frame_codec_id.invokeExact(frame.getPointer());
+            return (int) mk_frame_codec_id.invokeExact(frame.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_codec_id]: " + e.getMessage(), e);
         }
@@ -3227,7 +3226,7 @@ public final class ZLMApi {
     public static String mk_frame_codec_name(MK_FRAME frame) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_frame_codec_name.invokeExact(frame.getPointer());
+            result = (MemorySegment) mk_frame_codec_name.invokeExact(frame.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_codec_name]: " + e.getMessage(), e);
         }
@@ -3240,7 +3239,7 @@ public final class ZLMApi {
      */
     public static int mk_frame_is_video(MK_FRAME frame) {
         try {
-            return (int) mk_frame_is_video.invokeExact(frame.getPointer());
+            return (int) mk_frame_is_video.invokeExact(frame.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_is_video]: " + e.getMessage(), e);
         }
@@ -3251,7 +3250,7 @@ public final class ZLMApi {
      */
     public static MemorySegment mk_frame_get_data(MK_FRAME frame) {
         try {
-            return (MemorySegment) mk_frame_get_data.invokeExact(frame.getPointer());
+            return (MemorySegment) mk_frame_get_data.invokeExact(frame.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_get_data]: " + e.getMessage(), e);
         }
@@ -3262,7 +3261,7 @@ public final class ZLMApi {
      */
     public static long mk_frame_get_data_size(MK_FRAME frame) {
         try {
-            return (long) mk_frame_get_data_size.invokeExact(frame.getPointer());
+            return (long) mk_frame_get_data_size.invokeExact(frame.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_get_data_size]: " + e.getMessage(), e);
         }
@@ -3273,7 +3272,7 @@ public final class ZLMApi {
      */
     public static long mk_frame_get_data_prefix_size(MK_FRAME frame) {
         try {
-            return (long) mk_frame_get_data_prefix_size.invokeExact(frame.getPointer());
+            return (long) mk_frame_get_data_prefix_size.invokeExact(frame.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_get_data_prefix_size]: " + e.getMessage(), e);
         }
@@ -3284,7 +3283,7 @@ public final class ZLMApi {
      */
     public static long mk_frame_get_dts(MK_FRAME frame) {
         try {
-            return (long) mk_frame_get_dts.invokeExact(frame.getPointer());
+            return (long) mk_frame_get_dts.invokeExact(frame.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_get_dts]: " + e.getMessage(), e);
         }
@@ -3295,7 +3294,7 @@ public final class ZLMApi {
      */
     public static long mk_frame_get_pts(MK_FRAME frame) {
         try {
-            return (long) mk_frame_get_pts.invokeExact(frame.getPointer());
+            return (long) mk_frame_get_pts.invokeExact(frame.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_get_pts]: " + e.getMessage(), e);
         }
@@ -3306,7 +3305,7 @@ public final class ZLMApi {
      */
     public static int mk_frame_get_flags(MK_FRAME frame) {
         try {
-            return (int) mk_frame_get_flags.invokeExact(frame.getPointer());
+            return (int) mk_frame_get_flags.invokeExact(frame.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_get_flags]: " + e.getMessage(), e);
         }
@@ -3326,7 +3325,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_merger_create]: " + e.getMessage(), e);
         }
-        return MK_FRAME_MERGER.of(result);
+        return new MK_FRAME_MERGER(result);
     }
 
     /**
@@ -3334,7 +3333,7 @@ public final class ZLMApi {
      */
     public static void mk_frame_merger_release(MK_FRAME_MERGER merger) {
         try {
-            mk_frame_merger_release.invokeExact(merger.getPointer());
+            mk_frame_merger_release.invokeExact(merger.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_merger_release]: " + e.getMessage(), e);
         }
@@ -3345,7 +3344,7 @@ public final class ZLMApi {
      */
     public static void mk_frame_merger_clear(MK_FRAME_MERGER merger) {
         try {
-            mk_frame_merger_clear.invokeExact(merger.getPointer());
+            mk_frame_merger_clear.invokeExact(merger.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_merger_clear]: " + e.getMessage(), e);
         }
@@ -3360,7 +3359,7 @@ public final class ZLMApi {
     public static void mk_frame_merger_input(MK_FRAME_MERGER merger, MK_FRAME frame, IMKFrameMergerCallBack cb, MemorySegment userData, Arena arena) {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         try {
-            mk_frame_merger_input.invokeExact(merger.getPointer(), frame.getPointer(), cbSegment, userData);
+            mk_frame_merger_input.invokeExact(merger.getMemorySegment(), frame.getMemorySegment(), cbSegment, userData);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_merger_input]: " + e.getMessage(), e);
         }
@@ -3371,7 +3370,7 @@ public final class ZLMApi {
      */
     public static void mk_frame_merger_flush(MK_FRAME_MERGER merger) {
         try {
-            mk_frame_merger_flush.invokeExact(merger.getPointer());
+            mk_frame_merger_flush.invokeExact(merger.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_merger_flush]: " + e.getMessage(), e);
         }
@@ -3394,7 +3393,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_h264_splitter_create]: " + e.getMessage(), e);
         }
-        return MK_H264_SPLITTER.of(result);
+        return new MK_H264_SPLITTER(result);
     }
 
     /**
@@ -3416,7 +3415,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_h264_splitter_create2]: " + e.getMessage(), e);
         }
-        return MK_H264_SPLITTER.of(result);
+        return new MK_H264_SPLITTER(result);
     }
 
     /**
@@ -3424,7 +3423,7 @@ public final class ZLMApi {
      */
     public static void mk_h264_splitter_release(MK_H264_SPLITTER splitter) {
         try {
-            mk_h264_splitter_release.invokeExact(splitter.getPointer());
+            mk_h264_splitter_release.invokeExact(splitter.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_h264_splitter_release]: " + e.getMessage(), e);
         }
@@ -3437,7 +3436,7 @@ public final class ZLMApi {
      */
     public static void mk_h264_splitter_input_data(MK_H264_SPLITTER splitter, MemorySegment data, int size) {
         try {
-            mk_h264_splitter_input_data.invokeExact(splitter.getPointer(), data, size);
+            mk_h264_splitter_input_data.invokeExact(splitter.getMemorySegment(), data, size);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_h264_splitter_input_data]: " + e.getMessage(), e);
         }
@@ -3456,7 +3455,7 @@ public final class ZLMApi {
         MemorySegment errMsgSegment = writeCString(arena, errMsg);
         MemorySegment accessPathSegment = writeCString(arena, accessPath);
         try {
-            mk_http_access_path_invoker_do.invokeExact(invoker.getPointer(), errMsgSegment, accessPathSegment, cookieLifeSecond);
+            mk_http_access_path_invoker_do.invokeExact(invoker.getMemorySegment(), errMsgSegment, accessPathSegment, cookieLifeSecond);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_http_access_path_invoker_do]: " + e.getMessage(), e);
         }
@@ -3468,11 +3467,11 @@ public final class ZLMApi {
     public static MK_HTTP_ACCESS_PATH_INVOKER mk_http_access_path_invoker_clone(MK_HTTP_ACCESS_PATH_INVOKER invoker) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_http_access_path_invoker_clone.invokeExact(invoker.getPointer());
+            result = (MemorySegment) mk_http_access_path_invoker_clone.invokeExact(invoker.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_http_access_path_invoker_clone]: " + e.getMessage(), e);
         }
-        return MK_HTTP_ACCESS_PATH_INVOKER.of(result);
+        return new MK_HTTP_ACCESS_PATH_INVOKER(result);
     }
 
     /**
@@ -3480,7 +3479,7 @@ public final class ZLMApi {
      */
     public static void mk_http_access_path_invoker_clone_release(MK_HTTP_ACCESS_PATH_INVOKER invoker) {
         try {
-            mk_http_access_path_invoker_clone_release.invokeExact(invoker.getPointer());
+            mk_http_access_path_invoker_clone_release.invokeExact(invoker.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_http_access_path_invoker_clone_release]: " + e.getMessage(), e);
         }
@@ -3502,7 +3501,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_http_body_from_string]: " + e.getMessage(), e);
         }
-        return MK_HTTP_BODY.of(result);
+        return new MK_HTTP_BODY(result);
     }
 
     /**
@@ -3516,7 +3515,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_http_body_from_string_len]: " + e.getMessage(), e);
         }
-        return MK_HTTP_BODY.of(result);
+        return new MK_HTTP_BODY(result);
     }
 
     /**
@@ -3525,11 +3524,11 @@ public final class ZLMApi {
     public static MK_HTTP_BODY mk_http_body_from_buffer(MK_BUFFER buffer) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_http_body_from_buffer.invokeExact(buffer.getPointer());
+            result = (MemorySegment) mk_http_body_from_buffer.invokeExact(buffer.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_http_body_from_buffer]: " + e.getMessage(), e);
         }
-        return MK_HTTP_BODY.of(result);
+        return new MK_HTTP_BODY(result);
     }
 
     /**
@@ -3543,7 +3542,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_http_body_from_file]: " + e.getMessage(), e);
         }
-        return MK_HTTP_BODY.of(result);
+        return new MK_HTTP_BODY(result);
     }
 
     /**
@@ -3559,7 +3558,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_http_body_from_multi_form]: " + e.getMessage(), e);
         }
-        return MK_HTTP_BODY.of(result);
+        return new MK_HTTP_BODY(result);
     }
 
     /**
@@ -3567,7 +3566,7 @@ public final class ZLMApi {
      */
     public static void mk_http_body_release(MK_HTTP_BODY httpBody) {
         try {
-            mk_http_body_release.invokeExact(httpBody.getPointer());
+            mk_http_body_release.invokeExact(httpBody.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_http_body_release]: " + e.getMessage(), e);
         }
@@ -3584,9 +3583,9 @@ public final class ZLMApi {
      */
     public static void mk_http_response_invoker_do(MK_HTTP_RESPONSE_INVOKER invoker, int responseCode,
                                                    MemorySegment headerSegment, MK_HTTP_BODY responseBody) {
-        MemorySegment bodySegment = responseBody != null ? responseBody.getPointer() : MemorySegment.NULL;
+        MemorySegment bodySegment = responseBody != null ? responseBody.getMemorySegment() : MemorySegment.NULL;
         try {
-            mk_http_response_invoker_do.invokeExact(invoker.getPointer(), responseCode, headerSegment, bodySegment);
+            mk_http_response_invoker_do.invokeExact(invoker.getMemorySegment(), responseCode, headerSegment, bodySegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_http_response_invoker_do]: " + e.getMessage(), e);
         }
@@ -3599,7 +3598,7 @@ public final class ZLMApi {
                                                           MemorySegment headerSegment, String responseContent, Arena arena) {
         MemorySegment contentSegment = writeCString(arena, responseContent);
         try {
-            mk_http_response_invoker_do_string.invokeExact(invoker.getPointer(), responseCode, headerSegment, contentSegment);
+            mk_http_response_invoker_do_string.invokeExact(invoker.getMemorySegment(), responseCode, headerSegment, contentSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_http_response_invoker_do_string]: " + e.getMessage(), e);
         }
@@ -3611,9 +3610,9 @@ public final class ZLMApi {
     public static void mk_http_response_invoker_do_file(MK_HTTP_RESPONSE_INVOKER invoker, MK_PARSER requestParser,
                                                         MemorySegment headerSegment, String responseFilePath, Arena arena) {
         MemorySegment filePathSegment = writeCString(arena, responseFilePath);
-        MemorySegment parserSegment = requestParser != null ? requestParser.getPointer() : MemorySegment.NULL;
+        MemorySegment parserSegment = requestParser != null ? requestParser.getMemorySegment() : MemorySegment.NULL;
         try {
-            mk_http_response_invoker_do_file.invokeExact(invoker.getPointer(), parserSegment, headerSegment, filePathSegment);
+            mk_http_response_invoker_do_file.invokeExact(invoker.getMemorySegment(), parserSegment, headerSegment, filePathSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_http_response_invoker_do_file]: " + e.getMessage(), e);
         }
@@ -3625,11 +3624,11 @@ public final class ZLMApi {
     public static MK_HTTP_RESPONSE_INVOKER mk_http_response_invoker_clone(MK_HTTP_RESPONSE_INVOKER invoker) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_http_response_invoker_clone.invokeExact(invoker.getPointer());
+            result = (MemorySegment) mk_http_response_invoker_clone.invokeExact(invoker.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_http_response_invoker_clone]: " + e.getMessage(), e);
         }
-        return MK_HTTP_RESPONSE_INVOKER.of(result);
+        return new MK_HTTP_RESPONSE_INVOKER(result);
     }
 
     /**
@@ -3637,7 +3636,7 @@ public final class ZLMApi {
      */
     public static void mk_http_response_invoker_clone_release(MK_HTTP_RESPONSE_INVOKER invoker) {
         try {
-            mk_http_response_invoker_clone_release.invokeExact(invoker.getPointer());
+            mk_http_response_invoker_clone_release.invokeExact(invoker.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_http_response_invoker_clone_release]: " + e.getMessage(), e);
         }
@@ -3656,7 +3655,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_create]: " + e.getMessage(), e);
         }
-        return MK_INI.of(result);
+        return new MK_INI(result);
     }
 
     /**
@@ -3670,7 +3669,7 @@ public final class ZLMApi {
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_default]: " + e.getMessage(), e);
         }
-        return MK_INI.of(result);
+        return new MK_INI(result);
     }
 
     /**
@@ -3678,7 +3677,7 @@ public final class ZLMApi {
      */
     public static void mk_ini_release(MK_INI ini) {
         try {
-            mk_ini_release.invokeExact(ini.getPointer());
+            mk_ini_release.invokeExact(ini.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_release]: " + e.getMessage(), e);
         }
@@ -3691,7 +3690,7 @@ public final class ZLMApi {
 
         try {
             MemorySegment strSegment = writeCString(arena, str);
-            mk_ini_load_string.invokeExact(ini.getPointer(), strSegment);
+            mk_ini_load_string.invokeExact(ini.getMemorySegment(), strSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_load_string]: " + e.getMessage(), e);
         }
@@ -3703,7 +3702,7 @@ public final class ZLMApi {
     public static void mk_ini_load_file(MK_INI ini, String filePath,Arena arena) {
         try {
             MemorySegment fileSegment = writeCString(arena, filePath) ;
-            mk_ini_load_file.invokeExact(ini.getPointer(), fileSegment);
+            mk_ini_load_file.invokeExact(ini.getMemorySegment(), fileSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_load_file]: " + e.getMessage(), e);
         }
@@ -3714,7 +3713,7 @@ public final class ZLMApi {
      */
     public static void mk_ini_set_option(MK_INI ini, String key, String value,Arena arena) {
         try{
-            mk_ini_set_option.invokeExact(ini.getPointer(), writeCString(arena, key), writeCString(arena, value));
+            mk_ini_set_option.invokeExact(ini.getMemorySegment(), writeCString(arena, key), writeCString(arena, value));
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_set_option]: " + e.getMessage(), e);
         }
@@ -3726,7 +3725,7 @@ public final class ZLMApi {
     public static void mk_ini_set_option_int(MK_INI ini, String key, int value,Arena arena) {
         try {
             MemorySegment keySegment = writeCString(arena, key);
-            mk_ini_set_option_int.invokeExact(ini.getPointer(), keySegment, value);
+            mk_ini_set_option_int.invokeExact(ini.getMemorySegment(), keySegment, value);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_set_option_int]: " + e.getMessage(), e);
         }
@@ -3739,7 +3738,7 @@ public final class ZLMApi {
         MemorySegment result;
         try {
             MemorySegment keySegment = writeCString(arena, key);
-            result = (MemorySegment) mk_ini_get_option.invokeExact(ini.getPointer(), keySegment);
+            result = (MemorySegment) mk_ini_get_option.invokeExact(ini.getMemorySegment(), keySegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_get_option]: " + e.getMessage(), e);
         }
@@ -3754,7 +3753,7 @@ public final class ZLMApi {
         int result;
         try {
             MemorySegment keySegment = writeCString(arena, key);
-            result = (int) mk_ini_del_option.invokeExact(ini.getPointer(), keySegment);
+            result = (int) mk_ini_del_option.invokeExact(ini.getMemorySegment(), keySegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_del_option]: " + e.getMessage(), e);
         }
@@ -3767,7 +3766,7 @@ public final class ZLMApi {
     public static String mk_ini_dump_string(MK_INI ini) {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_ini_dump_string.invokeExact(ini.getPointer());
+            result = (MemorySegment) mk_ini_dump_string.invokeExact(ini.getMemorySegment());
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_dump_string]: " + e.getMessage(), e);
         }
@@ -3788,7 +3787,7 @@ public final class ZLMApi {
     public static void mk_ini_dump_file(MK_INI ini, String filePath,Arena arena) {
         try {
             MemorySegment fileSegment = writeCString(arena, filePath);
-            mk_ini_dump_file.invokeExact(ini.getPointer(), fileSegment);
+            mk_ini_dump_file.invokeExact(ini.getMemorySegment(), fileSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_dump_file]: " + e.getMessage(), e);
         }
@@ -3804,6 +3803,46 @@ public final class ZLMApi {
             throw new RuntimeException("[mk_free]: " + e.getMessage(), e);
         }
     }
+
+    // ==================== mk_webrtc.h ====================
+    /**
+     * webrtc交换sdp，根据offer sdp生成answer sdp
+     *  user_data 回调用户指针
+     *  cb 回调函数
+     *  type webrtc插件类型，支持echo,play,push
+     *  offer webrtc offer sdp
+     *  url rtc url, 例如 rtc://__defaultVhost/app/stream?key1=val1&key2=val2
+     */
+    public static void mk_webrtc_get_answer_sdp(MemorySegment user_data, IMKWebRtcGetAnwerSdpCallBack cb, String type, String offer, String url,Arena arena){
+        try {
+            mk_webrtc_get_answer_sdp.invoke(user_data,
+                        cb.toUpcall(arena),
+                        writeCString(arena, type),
+                        writeCString(arena, offer),
+                        writeCString(arena, url)) ;
+        } catch (Throwable e) {
+            throw new RuntimeException("[mk_webrtc_get_answer_sdp]:"+ e.getMessage(), e);
+        }
+
+
+    }
+
+    public static void mk_webrtc_get_answer_sdp2(MemorySegment user_data, IMKFreeUserDataCallBack user_data_free, IMKWebRtcGetAnwerSdpCallBack cb, String type, String offer, String url,Arena arena){
+        try {
+            mk_webrtc_get_answer_sdp2.invoke(user_data,
+                    user_data_free.toUpcall(arena),
+                    cb.toUpcall(arena),
+                    writeCString(arena, type),
+                    writeCString(arena, offer),
+                    writeCString(arena, url)) ;
+        } catch (Throwable e) {
+            throw new RuntimeException("[mk_webrtc_get_answer_sdp2]:"+ e.getMessage(), e);
+        }
+
+    }
+
+
+
     //=====================================================Server========================
     /**
      * 创建http[s]服务器
@@ -3955,5 +3994,7 @@ public final class ZLMApi {
             throw new RuntimeException("Failed to stop servers", e);
         }
     }
+
+
 
 }

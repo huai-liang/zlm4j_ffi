@@ -23,7 +23,7 @@ public interface IMKRtcSctpConnectedCallBack {
 
     static IMKRtcSctpConnectedCallBack of(AdapterFunction adapter) {
         return ( mkRtcTransport) ->
-                adapter.accept(MK_RTC_TRANSPORT.of(mkRtcTransport));
+                adapter.accept(new MK_RTC_TRANSPORT(mkRtcTransport));
     }
 
     @FunctionalInterface

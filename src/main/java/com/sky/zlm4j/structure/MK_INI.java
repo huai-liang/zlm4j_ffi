@@ -14,25 +14,15 @@ import static com.sky.zlm4j.core.ZLMediaKit.*;
  * INI 配置对象
  * 用于管理和操作配置项
  */
-public final class MK_INI  extends Struct<MK_INI> {
 
-    private MK_INI(MemorySegment ptr) {
-        super(ptr,null);
-    }
-    public static MK_INI of(MemorySegment ptr) {
-        return new MK_INI(ptr);
-    }
-    @Override
-    protected void freeNative() {
-
-    }
+public record MK_INI(MemorySegment segment) implements SegmentHolder {
 
     /**
      * 销毁 INI 配置对象
      */
     public  void mk_ini_release() {
         try {
-            mk_ini_release.invokeExact(ptr);
+            mk_ini_release.invokeExact(segment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_release]: " + e.getMessage(), e);
         }
@@ -44,7 +34,7 @@ public final class MK_INI  extends Struct<MK_INI> {
     public  void mk_ini_load_string( String str) {
         try (Arena arena=Arena.ofConfined()){
             MemorySegment strSegment = writeCString(arena, str);
-            mk_ini_load_string.invokeExact(ptr, strSegment);
+            mk_ini_load_string.invokeExact(segment, strSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_load_string]: " + e.getMessage(), e);
         }
@@ -56,7 +46,7 @@ public final class MK_INI  extends Struct<MK_INI> {
     public  void mk_ini_load_file(String filePath) {
         try (Arena arena=Arena.ofConfined()){
             MemorySegment fileSegment = writeCString(arena, filePath);
-            mk_ini_load_file.invokeExact(ptr, fileSegment);
+            mk_ini_load_file.invokeExact(segment, fileSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_load_file]: " + e.getMessage(), e);
         }
@@ -67,7 +57,7 @@ public final class MK_INI  extends Struct<MK_INI> {
      */
     public  void mk_ini_set_option( String key, String value) {
         try(Arena arena=Arena.ofConfined()) {
-            mk_ini_set_option.invokeExact(ptr, writeCString(arena, key), writeCString(arena, value));
+            mk_ini_set_option.invokeExact(segment, writeCString(arena, key), writeCString(arena, value));
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_set_option]: " + e.getMessage(), e);
         }
@@ -78,7 +68,7 @@ public final class MK_INI  extends Struct<MK_INI> {
      */
     public  void mk_ini_set_option_int( String key, int value) {
         try(Arena arena=Arena.ofConfined()) {
-            mk_ini_set_option_int.invokeExact(ptr, writeCString(arena, key), value);
+            mk_ini_set_option_int.invokeExact(segment, writeCString(arena, key), value);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_set_option_int]: " + e.getMessage(), e);
         }
@@ -91,7 +81,7 @@ public final class MK_INI  extends Struct<MK_INI> {
         MemorySegment result;
         try (Arena arena=Arena.ofConfined()){
             MemorySegment keySegment = writeCString(arena, key);
-            result = (MemorySegment) ZLMediaKit.mk_ini_get_option.invokeExact(ptr, keySegment);
+            result = (MemorySegment) ZLMediaKit.mk_ini_get_option.invokeExact(segment, keySegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_get_option]: " + e.getMessage(), e);
         }
@@ -106,7 +96,7 @@ public final class MK_INI  extends Struct<MK_INI> {
         int result;
         try (Arena arena=Arena.ofConfined()){
             MemorySegment keySegment = writeCString(arena, key);
-            result = (int) ZLMediaKit.mk_ini_del_option.invokeExact(ptr, keySegment);
+            result = (int) ZLMediaKit.mk_ini_del_option.invokeExact(segment, keySegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_del_option]: " + e.getMessage(), e);
         }
@@ -119,7 +109,7 @@ public final class MK_INI  extends Struct<MK_INI> {
     public  String mk_ini_dump_string() {
         MemorySegment result;
         try {
-            result = (MemorySegment) mk_ini_dump_string.invokeExact(ptr);
+            result = (MemorySegment) mk_ini_dump_string.invokeExact(segment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_dump_string]: " + e.getMessage(), e);
         }
@@ -140,12 +130,13 @@ public final class MK_INI  extends Struct<MK_INI> {
     public  void mk_ini_dump_file( String filePath) {
         try (Arena arena=Arena.ofConfined()){
             MemorySegment fileSegment = writeCString(arena, filePath);
-            mk_ini_dump_file.invokeExact(ptr, fileSegment);
+            mk_ini_dump_file.invokeExact(segment, fileSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_ini_dump_file]: " + e.getMessage(), e);
         }
     }
 
-
-   
 }
+
+
+
