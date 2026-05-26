@@ -2694,11 +2694,10 @@ public final class ZLMApi {
 
     /**
      * 输入frame对象
-     * @return 1成功，0失败
      */
-    public static int mk_media_input_frame3(MK_MEDIA media, MemorySegment frame) {
+    public static void mk_media_input_frame3(MK_MEDIA media, MemorySegment frame) {
         try {
-            return (int) mk_media_input_frame.invokeExact(media.getMemorySegment(), frame);
+            int _= (int) mk_media_input_frame.invokeExact(media.getMemorySegment(), frame);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_input_frame3]: " + e.getMessage(), e);
         }
@@ -3160,6 +3159,21 @@ public final class ZLMApi {
             MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
             MemorySegment segment = userData == null ? MemorySegment.NULL : userData;
             return (MemorySegment) mk_frame_create.invokeExact(codecId, dts, pts, data, size, cbSegment, segment);
+        } catch (Throwable e) {
+            throw new RuntimeException("[mk_frame_create]: " + e.getMessage(), e);
+        }
+    }
+
+    public static void mk_frame(MK_MEDIA mkMedia,int codecId, long dts, long pts,
+                                                 MemorySegment data, long size,
+                                                 IMKFrameDataReleaseCallBack cb, MemorySegment userData, Arena arena) {
+
+        try {
+            MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
+            MemorySegment segment = userData == null ? MemorySegment.NULL : userData;
+            MemorySegment memorySegment = (MemorySegment) mk_frame_create.invokeExact(codecId, dts, pts, data, size, cbSegment, segment);
+            int _= (int) mk_media_input_frame.invokeExact(mkMedia.getMemorySegment(), memorySegment);
+            mk_frame_unref3(memorySegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_frame_create]: " + e.getMessage(), e);
         }

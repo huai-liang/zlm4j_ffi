@@ -127,7 +127,7 @@ public class MK_CONFIG {
      *  ssl           ssl证书内容或路径，可以为NULL
      *  ssl_pwd       证书密码，可以为NULL
      */
-    public void mk_env_init(MK_CONFIG mk_config) {
+    public  void mk_env_init(MK_CONFIG mk_config) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment config = arena.allocate(MK_CONFIG);
             // 设置整数字段
