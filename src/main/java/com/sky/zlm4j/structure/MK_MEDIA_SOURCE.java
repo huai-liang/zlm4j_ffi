@@ -7,10 +7,12 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
 import static com.sky.zlm4j.Util.Util.readCString;
+import static com.sky.zlm4j.Util.Util.utf8Length;
 import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
 public record MK_MEDIA_SOURCE(MemorySegment segment) implements SegmentHolder {
+    private static final Arena CALLBACK_ARENA = Arena.ofShared();
     /**
      * 获取 MediaSource 的 schema
      */
@@ -107,10 +109,16 @@ public record MK_MEDIA_SOURCE(MemorySegment segment) implements SegmentHolder {
     /**
      * 广播消息
      */
-    public  int mk_media_source_broadcast_msg(String msg, Arena arena) {
+    public int mk_media_source_broadcast_msg(String msg) {
+        try (Arena arena = Arena.ofConfined()) {
+            return this.mk_media_source_broadcast_msg(msg, arena);
+        }
+    }
+
+      int mk_media_source_broadcast_msg(String msg, Arena arena) {
         try {
             MemorySegment msgSeg = writeCString(arena, msg);
-            return (int) mk_media_source_broadcast_msg.invokeExact(segment, msgSeg, (long) msg.length());
+            return (int) mk_media_source_broadcast_msg.invokeExact(segment, msgSeg, utf8Length(msg));
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_source_broadcast_msg]: " + e.getMessage(), e);
         }
@@ -233,7 +241,12 @@ public record MK_MEDIA_SOURCE(MemorySegment segment) implements SegmentHolder {
     /**
      * 查找 MediaSource（异步）
      */
-    public  MK_MEDIA_SOURCE mk_media_source_find(String schema, String vhost, String app, String stream,
+    public MK_MEDIA_SOURCE mk_media_source_find(String schema, String vhost, String app, String stream,
+                                                 int from_mp4, MemorySegment userData, IMKSourceFindCallBack cb) {
+        return this.mk_media_source_find(schema, vhost, app, stream, from_mp4, userData, cb, CALLBACK_ARENA);
+    }
+
+    MK_MEDIA_SOURCE mk_media_source_find(String schema, String vhost, String app, String stream,
                                                  int from_mp4, MemorySegment userData, IMKSourceFindCallBack cb, Arena arena) {
         MemorySegment segment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         MemorySegment result;
@@ -254,7 +267,13 @@ public record MK_MEDIA_SOURCE(MemorySegment segment) implements SegmentHolder {
     /**
      * 查找 MediaSource（同步）
      */
-    public  MK_MEDIA_SOURCE mk_media_source_find2(String schema, String vhost, String app, String stream, int from_mp4, Arena arena) {
+    public MK_MEDIA_SOURCE mk_media_source_find2(String schema, String vhost, String app, String stream, int from_mp4) {
+        try (Arena arena = Arena.ofConfined()) {
+            return this.mk_media_source_find2(schema, vhost, app, stream, from_mp4, arena);
+        }
+    }
+
+      MK_MEDIA_SOURCE mk_media_source_find2(String schema, String vhost, String app, String stream, int from_mp4, Arena arena) {
         MemorySegment result;
         try {
             result = (MemorySegment) ZLMediaKit.mk_media_source_find2.invokeExact(

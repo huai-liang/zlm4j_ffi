@@ -9,10 +9,18 @@ import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
 public record MK_PROXY_PLAYER(MemorySegment segment) implements SegmentHolder {
+    private static final Arena CALLBACK_ARENA = Arena.ofShared();
     /**
      * 创建代理播放器
      */
     public static MK_PROXY_PLAYER mk_proxy_player_create(String vhost, String app, String stream,
+                                                   int hls_enabled, int mp4_enabled) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_proxy_player_create(vhost, app, stream, hls_enabled, mp4_enabled, arena);
+        }
+    }
+
+    static MK_PROXY_PLAYER mk_proxy_player_create(String vhost, String app, String stream,
                                                    int hls_enabled, int mp4_enabled,Arena arena) {
         MemorySegment result;
         try {
@@ -32,7 +40,13 @@ public record MK_PROXY_PLAYER(MemorySegment segment) implements SegmentHolder {
     /**
      * 创建代理播放器（带配置）
      */
-    public static  MK_PROXY_PLAYER mk_proxy_player_create2(String vhost, String app, String stream, MK_INI option,Arena arena) {
+    public static MK_PROXY_PLAYER mk_proxy_player_create2(String vhost, String app, String stream, MK_INI option) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_proxy_player_create2(vhost, app, stream, option, arena);
+        }
+    }
+
+     static  MK_PROXY_PLAYER mk_proxy_player_create2(String vhost, String app, String stream, MK_INI option,Arena arena) {
         MemorySegment result;
         try {
             result = (MemorySegment) mk_proxy_player_create2.invokeExact(
@@ -51,6 +65,13 @@ public record MK_PROXY_PLAYER(MemorySegment segment) implements SegmentHolder {
      * 创建代理播放器（带重试次数）
      */
     public static MK_PROXY_PLAYER mk_proxy_player_create3(String vhost, String app, String stream,
+                                                    int hls_enabled, int mp4_enabled, int retry_count) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_proxy_player_create3(vhost, app, stream, hls_enabled, mp4_enabled, retry_count, arena);
+        }
+    }
+
+    static MK_PROXY_PLAYER mk_proxy_player_create3(String vhost, String app, String stream,
                                                     int hls_enabled, int mp4_enabled, int retry_count,Arena arena) {
         MemorySegment result;
         try {
@@ -72,6 +93,13 @@ public record MK_PROXY_PLAYER(MemorySegment segment) implements SegmentHolder {
      * 创建代理播放器（带配置和重试次数）
      */
     public static MK_PROXY_PLAYER mk_proxy_player_create4(String vhost, String app, String stream,
+                                                    MK_INI option, int retry_count) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_proxy_player_create4(vhost, app, stream, option, retry_count, arena);
+        }
+    }
+
+    static MK_PROXY_PLAYER mk_proxy_player_create4(String vhost, String app, String stream,
                                                     MK_INI option, int retry_count,Arena arena) {
         MemorySegment result;
         try {
@@ -91,7 +119,13 @@ public record MK_PROXY_PLAYER(MemorySegment segment) implements SegmentHolder {
     /**
      * 设置代理播放器选项
      */
-    public  void mk_proxy_player_set_option( String key, String val,Arena arena) {
+    public void mk_proxy_player_set_option( String key, String val) {
+        try (Arena arena = Arena.ofConfined()) {
+            this.mk_proxy_player_set_option(key, val, arena);
+        }
+    }
+
+      void mk_proxy_player_set_option( String key, String val,Arena arena) {
         try {
             mk_proxy_player_set_option.invokeExact(
                     segment,
@@ -106,7 +140,13 @@ public record MK_PROXY_PLAYER(MemorySegment segment) implements SegmentHolder {
     /**
      * 开始代理播放
      */
-    public  void mk_proxy_player_play( String url,Arena arena) {
+    public void mk_proxy_player_play( String url) {
+        try (Arena arena = Arena.ofConfined()) {
+            this.mk_proxy_player_play(url, arena);
+        }
+    }
+
+      void mk_proxy_player_play( String url,Arena arena) {
         try {
             mk_proxy_player_play.invokeExact(segment, writeCString(arena, url));
         } catch (Throwable e) {
@@ -117,7 +157,12 @@ public record MK_PROXY_PLAYER(MemorySegment segment) implements SegmentHolder {
     /**
      * 设置代理播放结果回调
      */
-    public  void mk_proxy_player_set_on_play_result( IMKProxyPlayerCallBack cb,
+    public void mk_proxy_player_set_on_play_result( IMKProxyPlayerCallBack cb,
+                                                     MemorySegment userData, IMKFreeUserDataCallBack userDataFree) {
+        this.mk_proxy_player_set_on_play_result(cb, userData, userDataFree, CALLBACK_ARENA);
+    }
+
+    void mk_proxy_player_set_on_play_result( IMKProxyPlayerCallBack cb,
                                                      MemorySegment userData, IMKFreeUserDataCallBack userDataFree,Arena arena) {
         MemorySegment cbStub = (cb == null) ? MemorySegment.NULL : cb.toUpcall(arena);
         MemorySegment segmentSeg = userDataFree == null ? MemorySegment.NULL : userDataFree.toUpcall(arena);
@@ -132,7 +177,11 @@ public record MK_PROXY_PLAYER(MemorySegment segment) implements SegmentHolder {
     /**
      * 设置代理播放器关闭回调
      */
-    public  void mk_proxy_player_set_on_close( IMKProxyPlayerCallBack cb, MemorySegment userData,Arena arena) {
+    public void mk_proxy_player_set_on_close( IMKProxyPlayerCallBack cb, MemorySegment userData) {
+        this.mk_proxy_player_set_on_close(cb, userData, CALLBACK_ARENA);
+    }
+
+      void mk_proxy_player_set_on_close( IMKProxyPlayerCallBack cb, MemorySegment userData,Arena arena) {
         MemorySegment proxyCallbackPtr = cb.toUpcall(arena);
         MemorySegment userDataSeg = userData == null ? MemorySegment.NULL : userData;
         try {
@@ -145,7 +194,12 @@ public record MK_PROXY_PLAYER(MemorySegment segment) implements SegmentHolder {
     /**
      * 设置代理播放器关闭回调（带释放回调）
      */
-    public  void mk_proxy_player_set_on_close2( IMKProxyPlayerCallBack cb,
+    public void mk_proxy_player_set_on_close2( IMKProxyPlayerCallBack cb,
+                                                MemorySegment userData, IMKFreeUserDataCallBack userDataFreeCb) {
+        this.mk_proxy_player_set_on_close2(cb, userData, userDataFreeCb, CALLBACK_ARENA);
+    }
+
+    void mk_proxy_player_set_on_close2( IMKProxyPlayerCallBack cb,
                                                 MemorySegment userData, IMKFreeUserDataCallBack userDataFreeCb,Arena arena) {
         MemorySegment proxyCallbackPtr = cb.toUpcall(arena);
         MemorySegment userDataSeg = userData == null ? MemorySegment.NULL : userData;

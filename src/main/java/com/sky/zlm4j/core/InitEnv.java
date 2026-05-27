@@ -7,6 +7,7 @@ import java.nio.file.*;
 public final class InitEnv {
 
     private static final String TEMP_FILE_PREFIX = "zlm4j_";
+    private static volatile boolean loaded;
     private static final String[] CONFIG_RESOURCE_PATHS = {
             "/conf.ini",
             "conf.ini",
@@ -22,6 +23,19 @@ public final class InitEnv {
      * 加载原生库
      */
     public static void loadLibrary() {
+        if (loaded) {
+            return;
+        }
+        synchronized (InitEnv.class) {
+            if (loaded) {
+                return;
+            }
+            doLoadLibrary();
+            loaded = true;
+        }
+    }
+
+    private static void doLoadLibrary() {
         try {
             //System.loadLibrary("mk_api");
             String os = getOsName();
@@ -82,15 +96,16 @@ public final class InitEnv {
      * 将库文件从资源复制到临时目录
      */
     private static Path extractLibraryToTemp(String resourcePath) throws IOException {
-        String libName = Paths.get(resourcePath).getFileName().toString();
         Path tempLib = Paths.get(System.getProperty("java.io.tmpdir"),
-                TEMP_FILE_PREFIX + System.currentTimeMillis() + "_" + libName);
+                TEMP_FILE_PREFIX + resourcePath.replace('/', '_').replace('\\', '_'));
 
         try (InputStream in = InitEnv.class.getResourceAsStream(resourcePath)) {
             if (in == null) {
                 throw new FileNotFoundException("Library not found in resources: " + resourcePath);
             }
-            Files.copy(in, tempLib, StandardCopyOption.REPLACE_EXISTING);
+            if (Files.notExists(tempLib) || Files.size(tempLib) != in.available()) {
+                Files.copy(in, tempLib, StandardCopyOption.REPLACE_EXISTING);
+            }
         }
 
         tempLib.toFile().deleteOnExit();

@@ -18,6 +18,13 @@ public interface BaseCallBack {
         }
     };
 
+    ClassValue<Class<?>> TARGET_INTERFACE_CACHE = new ClassValue<>() {
+        @Override
+        protected Class<?> computeValue(@NonNull Class<?> implementationClass) {
+            return resolveTargetInterface(implementationClass);
+        }
+    };
+
     record CachedMeta(FunctionDescriptor descriptor, MethodHandle rawHandle) {}
 
     /**
@@ -38,7 +45,7 @@ public interface BaseCallBack {
      * @return native 函数指针（MemorySegment）
      */
     default MemorySegment toUpcall(Arena arena) {
-        Class<?> targetInterface = resolveTargetInterface();
+        Class<?> targetInterface = TARGET_INTERFACE_CACHE.get(this.getClass());
         CachedMeta meta = CACHE.get(targetInterface);
         try {
             return LINKER.upcallStub(meta.rawHandle().bindTo(this), meta.descriptor(), arena);
@@ -51,8 +58,8 @@ public interface BaseCallBack {
      * 解析当前实例实际实现的回调接口类型
      * 查找实现了 BaseCallBack 且非 BaseCallBack 本身的直接接口
      */
-    private Class<?> resolveTargetInterface() {
-        Class<?> clazz = this.getClass();
+    private static Class<?> resolveTargetInterface(Class<?> implementationClass) {
+        Class<?> clazz = implementationClass;
         while (clazz != null) {
             for (Class<?> iface : clazz.getInterfaces()) {
                 if (BaseCallBack.class.isAssignableFrom(iface) && iface != BaseCallBack.class) {
@@ -61,7 +68,7 @@ public interface BaseCallBack {
             }
             clazz = clazz.getSuperclass();
         }
-        throw new IllegalStateException("无法确定回调接口类型: " + this.getClass());
+        throw new IllegalStateException("无法确定回调接口类型: " + implementationClass);
     }
 
     /**

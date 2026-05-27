@@ -1,6 +1,6 @@
 package com.sky.zlm4j.config;
 
-import lombok.Data;
+
 
 import java.lang.foreign.*;
 import java.nio.charset.StandardCharsets;
@@ -25,7 +25,7 @@ import static com.sky.zlm4j.core.ZLMediaKit.mk_env_init2;
  * - ssl: SSL证书内容或路径
  * - ssl_pwd: 证书密码
  */
-@Data
+
 public class MK_CONFIG {
     // 线程数
     private int thread_num;
@@ -47,6 +47,86 @@ public class MK_CONFIG {
     private String ssl;
     // 证书密码，可以为NULL
     private String ssl_pwd;
+
+    public int getThread_num() {
+        return thread_num;
+    }
+
+    public void setThread_num(int thread_num) {
+        this.thread_num = thread_num;
+    }
+
+    public int getLog_level() {
+        return log_level;
+    }
+
+    public void setLog_level(int log_level) {
+        this.log_level = log_level;
+    }
+
+    public int getLog_mask() {
+        return log_mask;
+    }
+
+    public void setLog_mask(int log_mask) {
+        this.log_mask = log_mask;
+    }
+
+    public String getLog_file_path() {
+        return log_file_path;
+    }
+
+    public void setLog_file_path(String log_file_path) {
+        this.log_file_path = log_file_path;
+    }
+
+    public int getLog_file_days() {
+        return log_file_days;
+    }
+
+    public void setLog_file_days(int log_file_days) {
+        this.log_file_days = log_file_days;
+    }
+
+    public int getIni_is_path() {
+        return ini_is_path;
+    }
+
+    public void setIni_is_path(int ini_is_path) {
+        this.ini_is_path = ini_is_path;
+    }
+
+    public String getIni() {
+        return ini;
+    }
+
+    public void setIni(String ini) {
+        this.ini = ini;
+    }
+
+    public int getSsl_is_path() {
+        return ssl_is_path;
+    }
+
+    public void setSsl_is_path(int ssl_is_path) {
+        this.ssl_is_path = ssl_is_path;
+    }
+
+    public String getSsl() {
+        return ssl;
+    }
+
+    public void setSsl(String ssl) {
+        this.ssl = ssl;
+    }
+
+    public String getSsl_pwd() {
+        return ssl_pwd;
+    }
+
+    public void setSsl_pwd(String ssl_pwd) {
+        this.ssl_pwd = ssl_pwd;
+    }
 
     // 结构体布局定义
     public static final StructLayout MK_CONFIG = MemoryLayout.structLayout(

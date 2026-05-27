@@ -8,7 +8,6 @@ import com.sky.zlm4j.core.ZLMApi;
 import com.sky.zlm4j.structure.*;
 
 import java.io.FileInputStream;
-import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.util.ArrayList;
 import java.util.List;
@@ -74,15 +73,14 @@ public class MK_FRAME_Test {
         option.mk_ini_set_option_int("enable_rtsp", 1);
         option.mk_ini_set_option_int("enable_hls", 1);
         option.mk_ini_set_option_int("auto_close", 0);
-        try(Arena arena=Arena.ofConfined()) {
-            MK_MEDIA media = ZLMApi.mk_media_create2(
-                    "__defaultVhost__", "live", "test_stream", 0, option,arena);
+             MK_MEDIA media = ZLMApi.mk_media_create2(
+                    "__defaultVhost__", "live", "test_stream", 0, option);
             option.mk_ini_release();
             // 8. 添加视频轨道，包含 extra data
             CodecArgs videoArgs = new CodecArgs.Builder()
                     .video(1920, 1080, 60)
                     .build();
-            MK_TRACK track = ZLMApi.mk_track_create(0, videoArgs,arena);
+            MK_TRACK track = ZLMApi.mk_track_create(0, videoArgs);
             media.mk_media_init_track(track);
             media.mk_media_init_complete();
             // 9. 推流循环
@@ -92,11 +90,7 @@ public class MK_FRAME_Test {
              for (byte[] frameData : nalUnits) {
 
                     // 直接发送 NAL 单元（不带起始码）
-                    MemorySegment dataSegment = arena.allocate(frameData.length);
-                    dataSegment.copyFrom(MemorySegment.ofArray(frameData));
-                    MK_FRAME mkFrame = mk_frame_create(0, dts, dts, dataSegment, frameData.length, null, null,Arena.ofConfined());
-
-                    int ret = media.mk_media_input_frame(mkFrame);
+                    int ret = mk_media_input_frame(media, 0, dts, dts, frameData);
 
                     if (ret != 1 && frameCount > 0) {
                         System.err.println("推流失败，帧索引: " + frameCount + ", ret=" + ret);
@@ -118,7 +112,6 @@ public class MK_FRAME_Test {
                 mk_stop_all_server();
                 System.out.println("程序退出");
             }
-        }
 
 
 

@@ -8,10 +8,13 @@ import com.sky.zlm4j.structure.*;
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import static com.sky.zlm4j.Util.Util.readCString;
+import static com.sky.zlm4j.Util.Util.utf8Length;
 import static com.sky.zlm4j.Util.Util.writeCString;
 import static com.sky.zlm4j.core.ZLMediaKit.*;
 
 public final class ZLMApi {
+
+    private static final Arena CALLBACK_ARENA = Arena.ofShared();
 
     //================================================MK_TRACK========================================
     /**
@@ -20,10 +23,20 @@ public final class ZLMApi {
      * @param args 视频或音频参数
      * @return track对象
      */
-    public static MK_TRACK mk_track_create(int codecId, CodecArgs args,Arena arena) {
+    public static MK_TRACK mk_track_create(int codecId, CodecArgs args) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_track_create(codecId, args, arena);
+        }
+    }
+
+    static MK_TRACK mk_track_create(int codecId, CodecArgs args,Arena arena) {
         MemorySegment result;
         try {
-            MemorySegment argsSegment = args != null ? args.getPointer(arena) : MemorySegment.NULL;
+            MemorySegment argsSegment = MemorySegment.NULL;
+            if (args != null) {
+                argsSegment = arena.allocate(CodecArgs.byteSize());
+                args.writeTo(argsSegment);
+            }
             result = (MemorySegment) mk_track_create.invokeExact(codecId, argsSegment);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_track_create]: " + e.getMessage(), e);
@@ -131,7 +144,11 @@ public final class ZLMApi {
      * @param userData 用户数据指针
      * @return tag，用于取消监听
      */
-    public static MemorySegment mk_track_add_delegate(MK_TRACK track, IMKFrameOutCallBack cb, MemorySegment userData, Arena arena) {
+    public static MemorySegment mk_track_add_delegate(MK_TRACK track, IMKFrameOutCallBack cb, MemorySegment userData) {
+        return mk_track_add_delegate(track, cb, userData, CALLBACK_ARENA);
+    }
+
+    static MemorySegment mk_track_add_delegate(MK_TRACK track, IMKFrameOutCallBack cb, MemorySegment userData, Arena arena) {
         try {
             return (MemorySegment) mk_track_add_delegate.invokeExact(track.getMemorySegment(), cb.toUpcall(arena), userData);
         } catch (Throwable e) {
@@ -296,7 +313,13 @@ public final class ZLMApi {
      * @param priority 线程优先级: 0=LOWEST, 1=LOW, 2=NORMAL, 3=HIGH, 4=HIGHEST
      * @return 线程池对象
      */
-    public static MK_THREAD_POOL mk_thread_pool_create(String name, long nThread, int priority, Arena arena) {
+    public static MK_THREAD_POOL mk_thread_pool_create(String name, long nThread, int priority) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_thread_pool_create(name, nThread, priority, arena);
+        }
+    }
+
+    static MK_THREAD_POOL mk_thread_pool_create(String name, long nThread, int priority, Arena arena) {
         MemorySegment nameSegment = writeCString(arena, name);
         MemorySegment result;
         try {
@@ -386,7 +409,11 @@ public final class ZLMApi {
      * @param cb 回调函数
      * @param userData 用户数据指针
      */
-    public static void mk_async_do(MK_THREAD mk_thread, IMKAsyncCallBack cb, MemorySegment userData, Arena arena) {
+    public static void mk_async_do(MK_THREAD mk_thread, IMKAsyncCallBack cb, MemorySegment userData) {
+        mk_async_do(mk_thread, cb, userData, CALLBACK_ARENA);
+    }
+
+    static void mk_async_do(MK_THREAD mk_thread, IMKAsyncCallBack cb, MemorySegment userData, Arena arena) {
         try {
             mk_async_do.invokeExact(mk_thread.getMemorySegment(), cb.toUpcall(arena), userData);
         } catch (Throwable e) {
@@ -400,7 +427,11 @@ public final class ZLMApi {
      * @param cb 回调函数
      * @param userData 用户数据指针
      */
-    public static void mk_async_do_delay(MK_THREAD mk_thread, long ms, IMKAsyncCallBack cb, MemorySegment userData, Arena arena) {
+    public static void mk_async_do_delay(MK_THREAD mk_thread, long ms, IMKAsyncCallBack cb, MemorySegment userData) {
+        mk_async_do_delay(mk_thread, ms, cb, userData, CALLBACK_ARENA);
+    }
+
+    static void mk_async_do_delay(MK_THREAD mk_thread, long ms, IMKAsyncCallBack cb, MemorySegment userData, Arena arena) {
         try {
             mk_async_do_delay.invokeExact(mk_thread.getMemorySegment(), ms, cb.toUpcall(arena), userData);
         } catch (Throwable e) {
@@ -413,7 +444,11 @@ public final class ZLMApi {
      * @param cb 回调函数
      * @param userData 用户数据指针
      */
-    public static void mk_sync_do(MK_THREAD mk_thread, IMKAsyncCallBack cb, MemorySegment userData, Arena arena) {
+    public static void mk_sync_do(MK_THREAD mk_thread, IMKAsyncCallBack cb, MemorySegment userData) {
+        mk_sync_do(mk_thread, cb, userData, CALLBACK_ARENA);
+    }
+
+    static void mk_sync_do(MK_THREAD mk_thread, IMKAsyncCallBack cb, MemorySegment userData, Arena arena) {
         try {
             mk_sync_do.invokeExact(mk_thread.getMemorySegment(), cb.toUpcall(arena), userData);
         } catch (Throwable e) {
@@ -428,7 +463,11 @@ public final class ZLMApi {
      * @param userData 用户数据指针
      * @return 定时器对象
      */
-    public static MK_TIMER mk_timer_create(MK_THREAD mk_thread, long delayMs, IMKTimerCallBack cb, MemorySegment userData, Arena arena) {
+    public static MK_TIMER mk_timer_create(MK_THREAD mk_thread, long delayMs, IMKTimerCallBack cb, MemorySegment userData) {
+        return mk_timer_create(mk_thread, delayMs, cb, userData, CALLBACK_ARENA);
+    }
+
+    static MK_TIMER mk_timer_create(MK_THREAD mk_thread, long delayMs, IMKTimerCallBack cb, MemorySegment userData, Arena arena) {
         MemorySegment result;
         try {
             result = (MemorySegment) mk_timer_create.invokeExact(
@@ -488,11 +527,17 @@ public final class ZLMApi {
      * @param buf 缓冲区
      * @return IP地址字符串
      */
-    public static String mk_sock_info_peer_ip(MK_SOCK_INFO sockInfo, char[] buf,Arena arena) {
+    public static String mk_sock_info_peer_ip(MK_SOCK_INFO sockInfo, char[] buf) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_sock_info_peer_ip(sockInfo, buf, arena);
+        }
+    }
+
+    static String mk_sock_info_peer_ip(MK_SOCK_INFO sockInfo, char[] buf,Arena arena) {
         if (buf == null) {
             return null;
         }
-        MemorySegment bufSegment = arena.allocateFrom(new String(buf));
+        MemorySegment bufSegment = arena.allocate(buf.length);
         MemorySegment result;
         try {
             result = (MemorySegment) mk_sock_info_peer_ip.invokeExact(sockInfo.getMemorySegment(), bufSegment);
@@ -508,11 +553,17 @@ public final class ZLMApi {
      * @param buf 缓冲区
      * @return IP地址字符串
      */
-    public static String mk_sock_info_local_ip(MK_SOCK_INFO sockInfo, char[] buf,Arena arena) {
+    public static String mk_sock_info_local_ip(MK_SOCK_INFO sockInfo, char[] buf) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_sock_info_local_ip(sockInfo, buf, arena);
+        }
+    }
+
+    static String mk_sock_info_local_ip(MK_SOCK_INFO sockInfo, char[] buf,Arena arena) {
         if (buf == null) {
             return null;
         }
-        MemorySegment bufSegment = arena.allocateFrom(new String(buf));
+        MemorySegment bufSegment = arena.allocate(buf.length);
         MemorySegment result;
         try {
             result = (MemorySegment) mk_sock_info_local_ip.invokeExact(sockInfo.getMemorySegment(), bufSegment);
@@ -562,7 +613,13 @@ public final class ZLMApi {
      * @param err 错误代码
      * @param errMsg 错误提示
      */
-    public static void mk_tcp_session_shutdown(MK_TCP_SESSION session, int err, String errMsg, Arena arena) {
+    public static void mk_tcp_session_shutdown(MK_TCP_SESSION session, int err, String errMsg) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_tcp_session_shutdown(session, err, errMsg, arena);
+        }
+    }
+
+    static void mk_tcp_session_shutdown(MK_TCP_SESSION session, int err, String errMsg, Arena arena) {
         MemorySegment errMsgSegment = writeCString(arena, errMsg);
         try {
             mk_tcp_session_shutdown.invokeExact(session.getMemorySegment(), err, errMsgSegment);
@@ -576,7 +633,13 @@ public final class ZLMApi {
      * @param data 数据
      * @param len 数据长度
      */
-    public static void mk_tcp_session_send(MK_TCP_SESSION session, String data, int len, Arena arena) {
+    public static void mk_tcp_session_send(MK_TCP_SESSION session, String data, int len) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_tcp_session_send(session, data, len, arena);
+        }
+    }
+
+    static void mk_tcp_session_send(MK_TCP_SESSION session, String data, int len, Arena arena) {
         MemorySegment dataSegment = writeCString(arena, data);
         try {
             mk_tcp_session_send.invokeExact(session.getMemorySegment(), dataSegment, len);
@@ -602,7 +665,13 @@ public final class ZLMApi {
      * @param data 数据
      * @param len 数据长度
      */
-    public static void mk_tcp_session_send_safe(MK_TCP_SESSION session, String data, int len, Arena arena) {
+    public static void mk_tcp_session_send_safe(MK_TCP_SESSION session, String data, int len) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_tcp_session_send_safe(session, data, len, arena);
+        }
+    }
+
+    static void mk_tcp_session_send_safe(MK_TCP_SESSION session, String data, int len, Arena arena) {
         MemorySegment dataSegment = writeCString(arena, data);
         try {
             mk_tcp_session_send_safe.invokeExact(session.getMemorySegment(), dataSegment, len);
@@ -640,7 +709,11 @@ public final class ZLMApi {
      * @param userData 用户数据指针
      * @param freeCb 释放回调
      */
-    public static void mk_tcp_session_set_user_data2(MK_TCP_SESSION session, MemorySegment userData, IMKFreeUserDataCallBack freeCb, Arena arena) {
+    public static void mk_tcp_session_set_user_data2(MK_TCP_SESSION session, MemorySegment userData, IMKFreeUserDataCallBack freeCb) {
+        mk_tcp_session_set_user_data2(session, userData, freeCb, CALLBACK_ARENA);
+    }
+
+    static void mk_tcp_session_set_user_data2(MK_TCP_SESSION session, MemorySegment userData, IMKFreeUserDataCallBack freeCb, Arena arena) {
         try {
             mk_tcp_session_set_user_data2.invokeExact(session.getMemorySegment(), userData, freeCb.toUpcall(arena));
         } catch (Throwable e) {
@@ -705,7 +778,13 @@ public final class ZLMApi {
      * @param port 服务器端口号
      * @param timeOutSec 超时时间（秒）
      */
-    public static void mk_tcp_client_connect(MK_TCP_CLIENT client, String host, short port, float timeOutSec, Arena arena) {
+    public static void mk_tcp_client_connect(MK_TCP_CLIENT client, String host, short port, float timeOutSec) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_tcp_client_connect(client, host, port, timeOutSec, arena);
+        }
+    }
+
+    static void mk_tcp_client_connect(MK_TCP_CLIENT client, String host, short port, float timeOutSec, Arena arena) {
         MemorySegment hostSegment = writeCString(arena, host);
         try {
             mk_tcp_client_connect.invokeExact(client.getMemorySegment(), hostSegment, port, timeOutSec);
@@ -719,7 +798,13 @@ public final class ZLMApi {
      * @param data 数据
      * @param len 数据长度，为0时内部通过strlen获取
      */
-    public static void mk_tcp_client_send(MK_TCP_CLIENT client, String data, int len, Arena arena) {
+    public static void mk_tcp_client_send(MK_TCP_CLIENT client, String data, int len) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_tcp_client_send(client, data, len, arena);
+        }
+    }
+
+    static void mk_tcp_client_send(MK_TCP_CLIENT client, String data, int len, Arena arena) {
         MemorySegment dataSegment = writeCString(arena, data);
         try {
             mk_tcp_client_send.invokeExact(client.getMemorySegment(), dataSegment, len);
@@ -745,7 +830,13 @@ public final class ZLMApi {
      * @param data 数据
      * @param len 数据长度
      */
-    public static void mk_tcp_client_send_safe(MK_TCP_CLIENT client, String data, int len, Arena arena) {
+    public static void mk_tcp_client_send_safe(MK_TCP_CLIENT client, String data, int len) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_tcp_client_send_safe(client, data, len, arena);
+        }
+    }
+
+    static void mk_tcp_client_send_safe(MK_TCP_CLIENT client, String data, int len, Arena arena) {
         MemorySegment dataSegment = writeCString(arena, data);
         try {
             mk_tcp_client_send_safe.invokeExact(client.getMemorySegment(), dataSegment, len);
@@ -783,7 +874,11 @@ public final class ZLMApi {
      * @param userData 用户数据指针
      * @param freeCb 释放回调
      */
-    public static void mk_tcp_client_set_user_data2(MK_TCP_CLIENT client, MemorySegment userData, IMKFreeUserDataCallBack freeCb, Arena arena) {
+    public static void mk_tcp_client_set_user_data2(MK_TCP_CLIENT client, MemorySegment userData, IMKFreeUserDataCallBack freeCb) {
+        mk_tcp_client_set_user_data2(client, userData, freeCb, CALLBACK_ARENA);
+    }
+
+    static void mk_tcp_client_set_user_data2(MK_TCP_CLIENT client, MemorySegment userData, IMKFreeUserDataCallBack freeCb, Arena arena) {
         try {
             mk_tcp_client_set_user_data2.invokeExact(client.getMemorySegment(), userData, freeCb.toUpcall(arena));
         } catch (Throwable e) {
@@ -808,7 +903,13 @@ public final class ZLMApi {
      * 获取对端IP地址（无缓冲区参数，内部自动分配）
      * @return 对端IP地址字符串
      */
-    public static String mk_sock_info_peer_ip_auto(MK_SOCK_INFO sockInfo,Arena arena) {
+    public static String mk_sock_info_peer_ip_auto(MK_SOCK_INFO sockInfo) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_sock_info_peer_ip_auto(sockInfo, arena);
+        }
+    }
+
+    static String mk_sock_info_peer_ip_auto(MK_SOCK_INFO sockInfo,Arena arena) {
         MemorySegment bufSegment = arena.allocate(64);
         MemorySegment result;
         try {
@@ -824,8 +925,14 @@ public final class ZLMApi {
      * @param buf 字符数组缓冲区
      * @return 对端IP地址字符串
      */
-    public static String mk_sock_info_peer_ip_with_buf(MK_SOCK_INFO sockInfo, char[] buf,Arena arena) {
-        MemorySegment bufSegment = arena.allocateFrom(new String(buf));
+    public static String mk_sock_info_peer_ip_with_buf(MK_SOCK_INFO sockInfo, char[] buf) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_sock_info_peer_ip_with_buf(sockInfo, buf, arena);
+        }
+    }
+
+    static String mk_sock_info_peer_ip_with_buf(MK_SOCK_INFO sockInfo, char[] buf,Arena arena) {
+        MemorySegment bufSegment = arena.allocate(buf.length);
         MemorySegment result;
         try {
             result = (MemorySegment) mk_sock_info_peer_ip.invokeExact(sockInfo.getMemorySegment(), bufSegment);
@@ -839,7 +946,13 @@ public final class ZLMApi {
      * 获取本地IP地址（无缓冲区参数，内部自动分配）
      * @return 本地IP地址字符串
      */
-    public static String mk_sock_info_local_ip_auto(MK_SOCK_INFO sockInfo,Arena arena) {
+    public static String mk_sock_info_local_ip_auto(MK_SOCK_INFO sockInfo) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_sock_info_local_ip_auto(sockInfo, arena);
+        }
+    }
+
+    static String mk_sock_info_local_ip_auto(MK_SOCK_INFO sockInfo,Arena arena) {
         MemorySegment bufSegment = arena.allocate(64);
         MemorySegment result;
         try {
@@ -855,8 +968,14 @@ public final class ZLMApi {
      * @param buf 字符数组缓冲区
      * @return 本地IP地址字符串
      */
-    public static String mk_sock_info_local_ip_with_buf(MK_SOCK_INFO sockInfo, char[] buf,Arena arena) {
-        MemorySegment bufSegment = arena.allocateFrom(new String(buf));
+    public static String mk_sock_info_local_ip_with_buf(MK_SOCK_INFO sockInfo, char[] buf) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_sock_info_local_ip_with_buf(sockInfo, buf, arena);
+        }
+    }
+
+    static String mk_sock_info_local_ip_with_buf(MK_SOCK_INFO sockInfo, char[] buf,Arena arena) {
+        MemorySegment bufSegment = arena.allocate(buf.length);
         MemorySegment result;
         try {
             result = (MemorySegment) mk_sock_info_local_ip.invokeExact(sockInfo.getMemorySegment(), bufSegment);
@@ -894,7 +1013,13 @@ public final class ZLMApi {
      * 执行RtspSession::onGetRealm
      * @param realm 该rtsp流是否需要开启rtsp专属鉴权，null或空字符串则不鉴权
      */
-    public static void mk_rtsp_get_realm_invoker_do(MK_RTSP_GET_REALM_INVOKER invoker, String realm, Arena arena) {
+    public static void mk_rtsp_get_realm_invoker_do(MK_RTSP_GET_REALM_INVOKER invoker, String realm) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_rtsp_get_realm_invoker_do(invoker, realm, arena);
+        }
+    }
+
+    static void mk_rtsp_get_realm_invoker_do(MK_RTSP_GET_REALM_INVOKER invoker, String realm, Arena arena) {
         MemorySegment realmSegment = writeCString(arena, realm);
         try {
             mk_rtsp_get_realm_invoker_do.invokeExact(invoker.getMemorySegment(), realmSegment);
@@ -935,7 +1060,13 @@ public final class ZLMApi {
      *                  在请求明文密码时如果提供md5密码则会导致认证失败
      * @param pwdOrMd5 明文密码或者md5加密的密码
      */
-    public static void mk_rtsp_auth_invoker_do(MK_RTSP_AUTH_INVOKER invoker, int encrypted, String pwdOrMd5, Arena arena) {
+    public static void mk_rtsp_auth_invoker_do(MK_RTSP_AUTH_INVOKER invoker, int encrypted, String pwdOrMd5) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_rtsp_auth_invoker_do(invoker, encrypted, pwdOrMd5, arena);
+        }
+    }
+
+    static void mk_rtsp_auth_invoker_do(MK_RTSP_AUTH_INVOKER invoker, int encrypted, String pwdOrMd5, Arena arena) {
         MemorySegment pwdSegment = writeCString(arena, pwdOrMd5);
         try {
             mk_rtsp_auth_invoker_do.invokeExact(invoker.getMemorySegment(), encrypted, pwdSegment);
@@ -977,7 +1108,13 @@ public final class ZLMApi {
      * @param streamId 该端口绑定的流id
      * @return RTP服务器对象
      */
-    public static MK_RTP_SERVER mk_rtp_server_create(int port, int tcpMode, String streamId, Arena arena) {
+    public static MK_RTP_SERVER mk_rtp_server_create(int port, int tcpMode, String streamId) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_rtp_server_create(port, tcpMode, streamId, arena);
+        }
+    }
+
+    static MK_RTP_SERVER mk_rtp_server_create(int port, int tcpMode, String streamId, Arena arena) {
         MemorySegment streamIdSegment = writeCString(arena, streamId);
         MemorySegment result;
         try {
@@ -997,7 +1134,13 @@ public final class ZLMApi {
      * @param streamId 流id
      * @return RTP服务器对象
      */
-    public static MK_RTP_SERVER mk_rtp_server_create2(int port, int tcpMode, String vhost, String app, String streamId, Arena arena) {
+    public static MK_RTP_SERVER mk_rtp_server_create2(int port, int tcpMode, String vhost, String app, String streamId) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_rtp_server_create2(port, tcpMode, vhost, app, streamId, arena);
+        }
+    }
+
+    static MK_RTP_SERVER mk_rtp_server_create2(int port, int tcpMode, String vhost, String app, String streamId, Arena arena) {
         MemorySegment vhostSegment = writeCString(arena, vhost);
         MemorySegment appSegment = writeCString(arena, app);
         MemorySegment streamIdSegment = writeCString(arena, streamId);
@@ -1020,7 +1163,13 @@ public final class ZLMApi {
      * @param multiplex 多路复用RTP服务器: 1=开启, 0=不开启
      * @return RTP服务器对象
      */
-    public static MK_RTP_SERVER mk_rtp_server_create3(int port, int tcpMode, String vhost, String app, String streamId, int multiplex, Arena arena) {
+    public static MK_RTP_SERVER mk_rtp_server_create3(int port, int tcpMode, String vhost, String app, String streamId, int multiplex) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_rtp_server_create3(port, tcpMode, vhost, app, streamId, multiplex, arena);
+        }
+    }
+
+    static MK_RTP_SERVER mk_rtp_server_create3(int port, int tcpMode, String vhost, String app, String streamId, int multiplex, Arena arena) {
         MemorySegment vhostSegment = writeCString(arena, vhost);
         MemorySegment appSegment = writeCString(arena, app);
         MemorySegment streamIdSegment = writeCString(arena, streamId);
@@ -1040,7 +1189,11 @@ public final class ZLMApi {
      * @param cb 连接到服务器是否成功的回调
      * @param userData 用户数据指针
      */
-    public static void mk_rtp_server_connect(MK_RTP_SERVER server, String dstUrl, int dstPort, IMKRtpServerConnectedCallBack cb, MemorySegment userData, Arena arena) {
+    public static void mk_rtp_server_connect(MK_RTP_SERVER server, String dstUrl, int dstPort, IMKRtpServerConnectedCallBack cb, MemorySegment userData) {
+        mk_rtp_server_connect(server, dstUrl, dstPort, cb, userData, CALLBACK_ARENA);
+    }
+
+    static void mk_rtp_server_connect(MK_RTP_SERVER server, String dstUrl, int dstPort, IMKRtpServerConnectedCallBack cb, MemorySegment userData, Arena arena) {
         MemorySegment dstUrlSegment = writeCString(arena, dstUrl);
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         try {
@@ -1059,6 +1212,11 @@ public final class ZLMApi {
      * @param userDataFree 用户数据释放回调
      */
     public static void mk_rtp_server_connect2(MK_RTP_SERVER server, String dstUrl, int dstPort, IMKRtpServerConnectedCallBack cb,
+                                              MemorySegment userData, IMKFreeUserDataCallBack userDataFree) {
+        mk_rtp_server_connect2(server, dstUrl, dstPort, cb, userData, userDataFree, CALLBACK_ARENA);
+    }
+
+    static void mk_rtp_server_connect2(MK_RTP_SERVER server, String dstUrl, int dstPort, IMKRtpServerConnectedCallBack cb,
                                               MemorySegment userData, IMKFreeUserDataCallBack userDataFree, Arena arena) {
         MemorySegment dstUrlSegment = writeCString(arena, dstUrl);
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
@@ -1098,7 +1256,11 @@ public final class ZLMApi {
      * @param cb 回调函数
      * @param userData 回调函数用户数据指针
      */
-    public static void mk_rtp_server_set_on_detach(MK_RTP_SERVER server, IMKRtpServerDetachCallBack cb, MemorySegment userData, Arena arena) {
+    public static void mk_rtp_server_set_on_detach(MK_RTP_SERVER server, IMKRtpServerDetachCallBack cb, MemorySegment userData) {
+        mk_rtp_server_set_on_detach(server, cb, userData, CALLBACK_ARENA);
+    }
+
+    static void mk_rtp_server_set_on_detach(MK_RTP_SERVER server, IMKRtpServerDetachCallBack cb, MemorySegment userData, Arena arena) {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         try {
             mk_rtp_server_set_on_detach.invokeExact(server.getMemorySegment(), cbSegment, userData);
@@ -1113,7 +1275,11 @@ public final class ZLMApi {
      * @param userData 回调函数用户数据指针
      * @param userDataFree 用户数据释放回调
      */
-    public static void mk_rtp_server_set_on_detach2(MK_RTP_SERVER server, IMKRtpServerDetachCallBack cb, MemorySegment userData, IMKFreeUserDataCallBack userDataFree, Arena arena) {
+    public static void mk_rtp_server_set_on_detach2(MK_RTP_SERVER server, IMKRtpServerDetachCallBack cb, MemorySegment userData, IMKFreeUserDataCallBack userDataFree) {
+        mk_rtp_server_set_on_detach2(server, cb, userData, userDataFree, CALLBACK_ARENA);
+    }
+
+    static void mk_rtp_server_set_on_detach2(MK_RTP_SERVER server, IMKRtpServerDetachCallBack cb, MemorySegment userData, IMKFreeUserDataCallBack userDataFree, Arena arena) {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         MemorySegment freeSegment = userDataFree != null ? userDataFree.toUpcall(arena) : MemorySegment.NULL;
         try {
@@ -1141,7 +1307,11 @@ public final class ZLMApi {
      * @param stream 流id
      * @param cb RTP信息获取回调
      */
-    public static void mk_rtp_get_info(String app, String stream, IMKRtpGetInfoCallBack cb, Arena arena) {
+    public static void mk_rtp_get_info(String app, String stream, IMKRtpGetInfoCallBack cb) {
+        mk_rtp_get_info(app, stream, cb, CALLBACK_ARENA);
+    }
+
+    static void mk_rtp_get_info(String app, String stream, IMKRtpGetInfoCallBack cb, Arena arena) {
         MemorySegment appSegment = writeCString(arena, app);
         MemorySegment streamSegment = writeCString(arena, stream);
         try {
@@ -1156,7 +1326,13 @@ public final class ZLMApi {
      * @param app 应用名
      * @param stream 流id
      */
-    public static void mk_rtp_pause_check(String app, String stream, Arena arena) {
+    public static void mk_rtp_pause_check(String app, String stream) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_rtp_pause_check(app, stream, arena);
+        }
+    }
+
+    static void mk_rtp_pause_check(String app, String stream, Arena arena) {
         MemorySegment appSegment = writeCString(arena, app);
         MemorySegment streamSegment = writeCString(arena, stream);
         try {
@@ -1171,7 +1347,13 @@ public final class ZLMApi {
      * @param app 应用名
      * @param stream 流id
      */
-    public static void mk_rtp_resume_check(String app, String stream, Arena arena) {
+    public static void mk_rtp_resume_check(String app, String stream) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_rtp_resume_check(app, stream, arena);
+        }
+    }
+
+    static void mk_rtp_resume_check(String app, String stream, Arena arena) {
         MemorySegment appSegment = writeCString(arena, app);
         MemorySegment streamSegment = writeCString(arena, stream);
         try {
@@ -1205,7 +1387,13 @@ public final class ZLMApi {
      * @param streamId 流 ID
      * @param text 文本内容
      */
-    public static void mk_rtc_send_text(MK_RTC_TRANSPORT transport, int streamId, String text, Arena arena) {
+    public static void mk_rtc_send_text(MK_RTC_TRANSPORT transport, int streamId, String text) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_rtc_send_text(transport, streamId, text, arena);
+        }
+    }
+
+    static void mk_rtc_send_text(MK_RTC_TRANSPORT transport, int streamId, String text, Arena arena) {
         MemorySegment textSegment = writeCString(arena, text);
         long len = text != null ? text.length() : 0;
         try {
@@ -1234,7 +1422,13 @@ public final class ZLMApi {
      * @param streamId 流 ID
      * @param json JSON 字符串
      */
-    public static void mk_rtc_send_json(MK_RTC_TRANSPORT transport, int streamId, String json, Arena arena) {
+    public static void mk_rtc_send_json(MK_RTC_TRANSPORT transport, int streamId, String json) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_rtc_send_json(transport, streamId, json, arena);
+        }
+    }
+
+    static void mk_rtc_send_json(MK_RTC_TRANSPORT transport, int streamId, String json, Arena arena) {
         MemorySegment jsonSegment = writeCString(arena, json);
         long len = json != null ? json.length() : 0;
         try {
@@ -1261,7 +1455,13 @@ public final class ZLMApi {
      * @param stream 流id
      * @return 录制状态, 0:未录制, 1:正在录制
      */
-    public static int mk_recorder_is_recording(int type, String vhost, String app, String stream, Arena arena) {
+    public static int mk_recorder_is_recording(int type, String vhost, String app, String stream) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_recorder_is_recording(type, vhost, app, stream, arena);
+        }
+    }
+
+    static int mk_recorder_is_recording(int type, String vhost, String app, String stream, Arena arena) {
         MemorySegment vhostSegment = writeCString(arena, vhost);
         MemorySegment appSegment = writeCString(arena, app);
         MemorySegment streamSegment = writeCString(arena, stream);
@@ -1283,6 +1483,13 @@ public final class ZLMApi {
      * @return 1代表成功，0代表失败
      */
     public static int mk_recorder_start(int type, String vhost, String app, String stream,
+                                        String customizedPath, long maxSecond) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_recorder_start(type, vhost, app, stream, customizedPath, maxSecond, arena);
+        }
+    }
+
+    static int mk_recorder_start(int type, String vhost, String app, String stream,
                                         String customizedPath, long maxSecond, Arena arena) {
         MemorySegment vhostSegment = writeCString(arena, vhost);
         MemorySegment appSegment = writeCString(arena, app);
@@ -1303,7 +1510,13 @@ public final class ZLMApi {
      * @param stream 流id
      * @return 1:成功，0：失败
      */
-    public static int mk_recorder_stop(int type, String vhost, String app, String stream, Arena arena) {
+    public static int mk_recorder_stop(int type, String vhost, String app, String stream) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_recorder_stop(type, vhost, app, stream, arena);
+        }
+    }
+
+    static int mk_recorder_stop(int type, String vhost, String app, String stream, Arena arena) {
         MemorySegment vhostSegment = writeCString(arena, vhost);
         MemorySegment appSegment = writeCString(arena, app);
         MemorySegment streamSegment = writeCString(arena, stream);
@@ -1326,6 +1539,13 @@ public final class ZLMApi {
      * @return 1:成功，0：失败
      */
     public static int mk_recorder_start_task(String vhost, String app, String stream,
+                                             String path, long backMs, long forwardMs) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_recorder_start_task(vhost, app, stream, path, backMs, forwardMs, arena);
+        }
+    }
+
+    static int mk_recorder_start_task(String vhost, String app, String stream,
                                              String path, long backMs, long forwardMs, Arena arena) {
         MemorySegment vhostSegment = writeCString(arena, vhost);
         MemorySegment appSegment = writeCString(arena, app);
@@ -1348,6 +1568,13 @@ public final class ZLMApi {
      * @param fileRepeat 循环解复用（1:循环，0:不循环）
      */
     public static void mk_load_mp4_file(String vhost, String app, String stream,
+                                        String filePath, int fileRepeat) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_load_mp4_file(vhost, app, stream, filePath, fileRepeat, arena);
+        }
+    }
+
+    static void mk_load_mp4_file(String vhost, String app, String stream,
                                         String filePath, int fileRepeat, Arena arena) {
         MemorySegment vhostSegment = writeCString(arena, vhost);
         MemorySegment appSegment = writeCString(arena, app);
@@ -1370,6 +1597,13 @@ public final class ZLMApi {
      * @param ini 配置对象
      */
     public static void mk_load_mp4_file2(String vhost, String app, String stream,
+                                         String filePath, int fileRepeat, MK_INI ini) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_load_mp4_file2(vhost, app, stream, filePath, fileRepeat, ini, arena);
+        }
+    }
+
+    static void mk_load_mp4_file2(String vhost, String app, String stream,
                                          String filePath, int fileRepeat, MK_INI ini, Arena arena) {
         MemorySegment vhostSegment = writeCString(arena, vhost);
         MemorySegment appSegment = writeCString(arena, app);
@@ -1529,7 +1763,13 @@ public final class ZLMApi {
      * @param stream 流ID
      * @return 推流器对象
      */
-    public static MK_PUSHER mk_pusher_create(String schema, String vhost, String app, String stream, Arena arena) {
+    public static MK_PUSHER mk_pusher_create(String schema, String vhost, String app, String stream) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_pusher_create(schema, vhost, app, stream, arena);
+        }
+    }
+
+    static MK_PUSHER mk_pusher_create(String schema, String vhost, String app, String stream, Arena arena) {
         MemorySegment schemaSegment = writeCString(arena, schema);
         MemorySegment vhostSegment = writeCString(arena, vhost);
         MemorySegment appSegment = writeCString(arena, app);
@@ -1564,7 +1804,13 @@ public final class ZLMApi {
      * @param key 配置项键
      * @param val 配置项值
      */
-    public static void mk_pusher_set_option(MK_PUSHER pusher, String key, String val, Arena arena) {
+    public static void mk_pusher_set_option(MK_PUSHER pusher, String key, String val) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_pusher_set_option(pusher, key, val, arena);
+        }
+    }
+
+    static void mk_pusher_set_option(MK_PUSHER pusher, String key, String val, Arena arena) {
         MemorySegment keySegment = writeCString(arena, key);
         MemorySegment valSegment = writeCString(arena, val);
         try {
@@ -1579,7 +1825,13 @@ public final class ZLMApi {
      * @param pusher 推流器对象
      * @param url 推流地址，支持 rtsp:// 或 rtmp://
      */
-    public static void mk_pusher_publish(MK_PUSHER pusher, String url, Arena arena) {
+    public static void mk_pusher_publish(MK_PUSHER pusher, String url) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_pusher_publish(pusher, url, arena);
+        }
+    }
+
+    static void mk_pusher_publish(MK_PUSHER pusher, String url, Arena arena) {
         MemorySegment urlSegment = writeCString(arena, url);
         try {
             mk_pusher_publish.invokeExact(pusher.getMemorySegment(), urlSegment);
@@ -1605,7 +1857,11 @@ public final class ZLMApi {
      * @param cb 回调函数（推流成功或失败时调用）
      * @param userData 用户数据指针
      */
-    public static void mk_pusher_set_on_result(MK_PUSHER pusher, IMKPublishCallBack cb, MemorySegment userData, Arena arena) {
+    public static void mk_pusher_set_on_result(MK_PUSHER pusher, IMKPublishCallBack cb, MemorySegment userData) {
+        mk_pusher_set_on_result(pusher, cb, userData, CALLBACK_ARENA);
+    }
+
+    static void mk_pusher_set_on_result(MK_PUSHER pusher, IMKPublishCallBack cb, MemorySegment userData, Arena arena) {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         try {
             mk_pusher_set_on_result.invokeExact(pusher.getMemorySegment(), cbSegment, userData);
@@ -1622,6 +1878,11 @@ public final class ZLMApi {
      * @param userDataFree 用户数据释放回调
      */
     public static void mk_pusher_set_on_result2(MK_PUSHER pusher, IMKPublishCallBack cb, MemorySegment userData,
+                                                IMKFreeUserDataCallBack userDataFree) {
+        mk_pusher_set_on_result2(pusher, cb, userData, userDataFree, CALLBACK_ARENA);
+    }
+
+    static void mk_pusher_set_on_result2(MK_PUSHER pusher, IMKPublishCallBack cb, MemorySegment userData,
                                                 IMKFreeUserDataCallBack userDataFree, Arena arena) {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         MemorySegment freeSegment = userDataFree != null ? userDataFree.toUpcall(arena) : MemorySegment.NULL;
@@ -1638,7 +1899,11 @@ public final class ZLMApi {
      * @param cb 回调函数
      * @param userData 用户数据指针
      */
-    public static void mk_pusher_set_on_shutdown(MK_PUSHER pusher, IMKPublishCallBack cb, MemorySegment userData, Arena arena) {
+    public static void mk_pusher_set_on_shutdown(MK_PUSHER pusher, IMKPublishCallBack cb, MemorySegment userData) {
+        mk_pusher_set_on_shutdown(pusher, cb, userData, CALLBACK_ARENA);
+    }
+
+    static void mk_pusher_set_on_shutdown(MK_PUSHER pusher, IMKPublishCallBack cb, MemorySegment userData, Arena arena) {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         try {
             mk_pusher_set_on_shutdown.invokeExact(pusher.getMemorySegment(), cbSegment, userData);
@@ -1655,6 +1920,11 @@ public final class ZLMApi {
      * @param userDataFree 用户数据释放回调
      */
     public static void mk_pusher_set_on_shutdown2(MK_PUSHER pusher, IMKPublishCallBack cb, MemorySegment userData,
+                                                  IMKFreeUserDataCallBack userDataFree) {
+        mk_pusher_set_on_shutdown2(pusher, cb, userData, userDataFree, CALLBACK_ARENA);
+    }
+
+    static void mk_pusher_set_on_shutdown2(MK_PUSHER pusher, IMKPublishCallBack cb, MemorySegment userData,
                                                   IMKFreeUserDataCallBack userDataFree, Arena arena) {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         MemorySegment freeSegment = userDataFree != null ? userDataFree.toUpcall(arena) : MemorySegment.NULL;
@@ -1674,7 +1944,13 @@ public final class ZLMApi {
      * @param enableHls 是否允许转换hls（1:允许，0:禁止）
      * @param enableMp4 是否允许MP4录制（1:允许，0:禁止）
      */
-    public static void mk_publish_auth_invoker_do(MK_PUBLISH_AUTH_INVOKER invoker, String errMsg, int enableHls, int enableMp4, Arena arena) {
+    public static void mk_publish_auth_invoker_do(MK_PUBLISH_AUTH_INVOKER invoker, String errMsg, int enableHls, int enableMp4) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_publish_auth_invoker_do(invoker, errMsg, enableHls, enableMp4, arena);
+        }
+    }
+
+    static void mk_publish_auth_invoker_do(MK_PUBLISH_AUTH_INVOKER invoker, String errMsg, int enableHls, int enableMp4, Arena arena) {
         MemorySegment errMsgSegment = errMsg != null ? writeCString(arena, errMsg) : MemorySegment.NULL;
         try {
             mk_publish_auth_invoker_do.invokeExact(invoker.getMemorySegment(), errMsgSegment, enableHls, enableMp4);
@@ -1689,7 +1965,13 @@ public final class ZLMApi {
      * @param errMsg 为空或null则代表鉴权成功，否则为错误提示
      * @param option ProtocolOption相关配置
      */
-    public static void mk_publish_auth_invoker_do2(MK_PUBLISH_AUTH_INVOKER invoker, String errMsg, MK_INI option, Arena arena) {
+    public static void mk_publish_auth_invoker_do2(MK_PUBLISH_AUTH_INVOKER invoker, String errMsg, MK_INI option) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_publish_auth_invoker_do2(invoker, errMsg, option, arena);
+        }
+    }
+
+    static void mk_publish_auth_invoker_do2(MK_PUBLISH_AUTH_INVOKER invoker, String errMsg, MK_INI option, Arena arena) {
         MemorySegment errMsgSegment = errMsg != null ? writeCString(arena, errMsg) : MemorySegment.NULL;
         MemorySegment optionSegment = option != null ? option.getMemorySegment() : MemorySegment.NULL;
         try {
@@ -1736,6 +2018,11 @@ public final class ZLMApi {
      * @return PS 解析器对象
      */
     public static MK_PS_DECODER mk_ps_decoder_create(IMKPsDecoderStreamCallBack scb, IMKPsDecoderFrameCallBack dcb,
+                                                     MemorySegment userData) {
+        return mk_ps_decoder_create(scb, dcb, userData, CALLBACK_ARENA);
+    }
+
+    static MK_PS_DECODER mk_ps_decoder_create(IMKPsDecoderStreamCallBack scb, IMKPsDecoderFrameCallBack dcb,
                                                      MemorySegment userData, Arena arena) {
         MemorySegment scbSegment = scb != null ? scb.toUpcall(arena) : MemorySegment.NULL;
         MemorySegment dcbSegment = dcb != null ? dcb.toUpcall(arena) : MemorySegment.NULL;
@@ -1780,6 +2067,13 @@ public final class ZLMApi {
      * 创建代理播放器
      */
     public static MK_PROXY_PLAYER mk_proxy_player_create(String vhost, String app, String stream,
+                                                         int hls_enabled, int mp4_enabled) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_proxy_player_create(vhost, app, stream, hls_enabled, mp4_enabled, arena);
+        }
+    }
+
+    static MK_PROXY_PLAYER mk_proxy_player_create(String vhost, String app, String stream,
                                                          int hls_enabled, int mp4_enabled, Arena arena) {
         MemorySegment result;
         try {
@@ -1799,7 +2093,13 @@ public final class ZLMApi {
     /**
      * 创建代理播放器（带配置）
      */
-    public static MK_PROXY_PLAYER mk_proxy_player_create2(String vhost, String app, String stream, MK_INI option, Arena arena) {
+    public static MK_PROXY_PLAYER mk_proxy_player_create2(String vhost, String app, String stream, MK_INI option) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_proxy_player_create2(vhost, app, stream, option, arena);
+        }
+    }
+
+    static MK_PROXY_PLAYER mk_proxy_player_create2(String vhost, String app, String stream, MK_INI option, Arena arena) {
         MemorySegment result;
         try{
             result = (MemorySegment) mk_proxy_player_create2.invokeExact(
@@ -1818,6 +2118,13 @@ public final class ZLMApi {
      * 创建代理播放器（带重试次数）
      */
     public static MK_PROXY_PLAYER mk_proxy_player_create3(String vhost, String app, String stream,
+                                                          int hls_enabled, int mp4_enabled, int retry_count) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_proxy_player_create3(vhost, app, stream, hls_enabled, mp4_enabled, retry_count, arena);
+        }
+    }
+
+    static MK_PROXY_PLAYER mk_proxy_player_create3(String vhost, String app, String stream,
                                                           int hls_enabled, int mp4_enabled, int retry_count, Arena arena) {
         MemorySegment result;
         try {
@@ -1839,6 +2146,13 @@ public final class ZLMApi {
      * 创建代理播放器（带配置和重试次数）
      */
     public static MK_PROXY_PLAYER mk_proxy_player_create4(String vhost, String app, String stream,
+                                                          MK_INI option, int retry_count) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_proxy_player_create4(vhost, app, stream, option, retry_count, arena);
+        }
+    }
+
+    static MK_PROXY_PLAYER mk_proxy_player_create4(String vhost, String app, String stream,
                                                           MK_INI option, int retry_count, Arena arena) {
         MemorySegment result;
         try {
@@ -1858,7 +2172,13 @@ public final class ZLMApi {
     /**
      * 设置代理播放器选项
      */
-    public static void mk_proxy_player_set_option(MK_PROXY_PLAYER player, String key, String val, Arena arena) {
+    public static void mk_proxy_player_set_option(MK_PROXY_PLAYER player, String key, String val) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_proxy_player_set_option(player, key, val, arena);
+        }
+    }
+
+    static void mk_proxy_player_set_option(MK_PROXY_PLAYER player, String key, String val, Arena arena) {
         try {
             mk_proxy_player_set_option.invokeExact(
                     player.getMemorySegment(),
@@ -1873,7 +2193,13 @@ public final class ZLMApi {
     /**
      * 开始代理播放
      */
-    public static void mk_proxy_player_play(MK_PROXY_PLAYER player, String url, Arena arena) {
+    public static void mk_proxy_player_play(MK_PROXY_PLAYER player, String url) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_proxy_player_play(player, url, arena);
+        }
+    }
+
+    static void mk_proxy_player_play(MK_PROXY_PLAYER player, String url, Arena arena) {
         try {
             mk_proxy_player_play.invokeExact(player.getMemorySegment(), writeCString(arena, url));
         } catch (Throwable e) {
@@ -1885,6 +2211,11 @@ public final class ZLMApi {
      * 设置代理播放结果回调
      */
     public static void mk_proxy_player_set_on_play_result(MK_PROXY_PLAYER player, IMKProxyPlayerCallBack cb,
+                                                          MemorySegment userData, IMKFreeUserDataCallBack userDataFree) {
+        mk_proxy_player_set_on_play_result(player, cb, userData, userDataFree, CALLBACK_ARENA);
+    }
+
+    static void mk_proxy_player_set_on_play_result(MK_PROXY_PLAYER player, IMKProxyPlayerCallBack cb,
                                                           MemorySegment userData, IMKFreeUserDataCallBack userDataFree, Arena arena) {
         MemorySegment segment = userDataFree == null ? MemorySegment.NULL : userDataFree.toUpcall(arena);
         MemorySegment userDataSeg = userData == null ? MemorySegment.NULL : userData;
@@ -1898,7 +2229,11 @@ public final class ZLMApi {
     /**
      * 设置代理播放器关闭回调
      */
-    public static void mk_proxy_player_set_on_close(MK_PROXY_PLAYER player, IMKProxyPlayerCallBack cb, MemorySegment userData, Arena arena) {
+    public static void mk_proxy_player_set_on_close(MK_PROXY_PLAYER player, IMKProxyPlayerCallBack cb, MemorySegment userData) {
+        mk_proxy_player_set_on_close(player, cb, userData, CALLBACK_ARENA);
+    }
+
+    static void mk_proxy_player_set_on_close(MK_PROXY_PLAYER player, IMKProxyPlayerCallBack cb, MemorySegment userData, Arena arena) {
         MemorySegment proxyCallbackPtr = cb.toUpcall(arena);
         MemorySegment userDataSeg = userData == null ? MemorySegment.NULL : userData;
         try {
@@ -1912,6 +2247,11 @@ public final class ZLMApi {
      * 设置代理播放器关闭回调（带释放回调）
      */
     public static void mk_proxy_player_set_on_close2(MK_PROXY_PLAYER player, IMKProxyPlayerCallBack cb,
+                                                     MemorySegment userData, IMKFreeUserDataCallBack userDataFreeCb) {
+        mk_proxy_player_set_on_close2(player, cb, userData, userDataFreeCb, CALLBACK_ARENA);
+    }
+
+    static void mk_proxy_player_set_on_close2(MK_PROXY_PLAYER player, IMKProxyPlayerCallBack cb,
                                                      MemorySegment userData, IMKFreeUserDataCallBack userDataFreeCb, Arena arena) {
         MemorySegment proxyCallbackPtr = cb.toUpcall(arena);
         MemorySegment userDataSeg = userData == null ? MemorySegment.NULL : userData;
@@ -1964,7 +2304,13 @@ public final class ZLMApi {
     /**
      * 设置播放器选项
      */
-    public static void mk_player_set_option(MK_PLAYER player, String key, String value, Arena arena) {
+    public static void mk_player_set_option(MK_PLAYER player, String key, String value) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_player_set_option(player, key, value, arena);
+        }
+    }
+
+    static void mk_player_set_option(MK_PLAYER player, String key, String value, Arena arena) {
         try {
             mk_player_set_option.invokeExact(player.getMemorySegment(),
                     writeCString(arena, key),
@@ -1977,7 +2323,13 @@ public final class ZLMApi {
     /**
      * 开始播放指定 URL
      */
-    public static void mk_player_play(MK_PLAYER player, String url, Arena arena) {
+    public static void mk_player_play(MK_PLAYER player, String url) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_player_play(player, url, arena);
+        }
+    }
+
+    static void mk_player_play(MK_PLAYER player, String url, Arena arena) {
         try {
             mk_player_play.invokeExact(player.getMemorySegment(), writeCString(arena, url));
         } catch (Throwable e) {
@@ -2091,7 +2443,11 @@ public final class ZLMApi {
      * @param isPs 是否是PS（false则为TS）
      * @return 打包器对象
      */
-    public static MK_MPEG_MUXER mk_mpeg_muxer_create(IMKMpegMuxerFrameCallBack cb, MemorySegment userData, int isPs, Arena arena) {
+    public static MK_MPEG_MUXER mk_mpeg_muxer_create(IMKMpegMuxerFrameCallBack cb, MemorySegment userData, int isPs) {
+        return mk_mpeg_muxer_create(cb, userData, isPs, CALLBACK_ARENA);
+    }
+
+    static MK_MPEG_MUXER mk_mpeg_muxer_create(IMKMpegMuxerFrameCallBack cb, MemorySegment userData, int isPs, Arena arena) {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         MemorySegment result;
         try {
@@ -2207,7 +2563,13 @@ public final class ZLMApi {
     /**
      * 获取 URL 参数中指定 key 的值
      */
-    public static String mk_parser_get_url_param(MK_PARSER parser, String key, Arena arena) {
+    public static String mk_parser_get_url_param(MK_PARSER parser, String key) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_parser_get_url_param(parser, key, arena);
+        }
+    }
+
+    static String mk_parser_get_url_param(MK_PARSER parser, String key, Arena arena) {
         MemorySegment keySegment = writeCString(arena, key);
         MemorySegment result;
         try {
@@ -2221,7 +2583,13 @@ public final class ZLMApi {
     /**
      * 获取指定 HTTP 头字段的值
      */
-    public static String mk_parser_get_header(MK_PARSER parser, String key, Arena arena) {
+    public static String mk_parser_get_header(MK_PARSER parser, String key) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_parser_get_header(parser, key, arena);
+        }
+    }
+
+    static String mk_parser_get_header(MK_PARSER parser, String key, Arena arena) {
         MemorySegment keySegment = writeCString(arena, key);
         MemorySegment result;
         try {
@@ -2235,7 +2603,11 @@ public final class ZLMApi {
     /**
      * 遍历所有 HTTP 头
      */
-    public static void mk_parser_headers_for_each(MK_PARSER parser, IMKParserHeaderCallBack callback, MemorySegment userData, Arena arena) {
+    public static void mk_parser_headers_for_each(MK_PARSER parser, IMKParserHeaderCallBack callback, MemorySegment userData) {
+        mk_parser_headers_for_each(parser, callback, userData, CALLBACK_ARENA);
+    }
+
+    static void mk_parser_headers_for_each(MK_PARSER parser, IMKParserHeaderCallBack callback, MemorySegment userData, Arena arena) {
         MemorySegment cbSegment = callback != null ? callback.toUpcall(arena) : MemorySegment.NULL;
         try {
             mk_parser_headers_for_each.invokeExact(parser.getMemorySegment(), cbSegment, userData);
@@ -2353,7 +2725,13 @@ public final class ZLMApi {
     /**
      * 广播消息
      */
-    public static int mk_media_source_broadcast_msg(MK_MEDIA_SOURCE source, String msg, Arena arena) {
+    public static int mk_media_source_broadcast_msg(MK_MEDIA_SOURCE source, String msg) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_media_source_broadcast_msg(source, msg, arena);
+        }
+    }
+
+    static int mk_media_source_broadcast_msg(MK_MEDIA_SOURCE source, String msg, Arena arena) {
         try {
             MemorySegment msgSeg = writeCString(arena, msg);
             return (int) mk_media_source_broadcast_msg.invokeExact(source.getMemorySegment(), msgSeg, (long) msg.length());
@@ -2480,6 +2858,11 @@ public final class ZLMApi {
      * 查找 MediaSource（异步）
      */
     public static MK_MEDIA_SOURCE mk_media_source_find(String schema, String vhost, String app, String stream,
+                                                       int from_mp4, MemorySegment userData, IMKSourceFindCallBack cb) {
+        return mk_media_source_find(schema, vhost, app, stream, from_mp4, userData, cb, CALLBACK_ARENA);
+    }
+
+    static MK_MEDIA_SOURCE mk_media_source_find(String schema, String vhost, String app, String stream,
                                                        int from_mp4, MemorySegment userData, IMKSourceFindCallBack cb, Arena arena) {
         MemorySegment segment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         MemorySegment result;
@@ -2500,7 +2883,13 @@ public final class ZLMApi {
     /**
      * 查找 MediaSource（同步）
      */
-    public static MK_MEDIA_SOURCE mk_media_source_find2(String schema, String vhost, String app, String stream, int from_mp4, Arena arena) {
+    public static MK_MEDIA_SOURCE mk_media_source_find2(String schema, String vhost, String app, String stream, int from_mp4) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_media_source_find2(schema, vhost, app, stream, from_mp4, arena);
+        }
+    }
+
+    static MK_MEDIA_SOURCE mk_media_source_find2(String schema, String vhost, String app, String stream, int from_mp4, Arena arena) {
         MemorySegment result;
         try {
             result = (MemorySegment) mk_media_source_find2.invokeExact(
@@ -2611,7 +3000,13 @@ public final class ZLMApi {
     /**
      * 创建一个媒体源
      */
-    public static MK_MEDIA mk_media_create(String vhost, String app, String stream, float duration, int hls_enabled, int mp4_enabled, Arena arena) {
+    public static MK_MEDIA mk_media_create(String vhost, String app, String stream, float duration, int hls_enabled, int mp4_enabled) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_media_create(vhost, app, stream, duration, hls_enabled, mp4_enabled, arena);
+        }
+    }
+
+    static MK_MEDIA mk_media_create(String vhost, String app, String stream, float duration, int hls_enabled, int mp4_enabled, Arena arena) {
         MemorySegment result;
         try {
             result = (MemorySegment) mk_media_create.invokeExact(
@@ -2631,7 +3026,13 @@ public final class ZLMApi {
     /**
      * 创建一个媒体源（带配置）
      */
-    public static MK_MEDIA mk_media_create2(String vhost, String app, String stream, float duration, MK_INI option,Arena arena) {
+    public static MK_MEDIA mk_media_create2(String vhost, String app, String stream, float duration, MK_INI option) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_media_create2(vhost, app, stream, duration, option, arena);
+        }
+    }
+
+    static MK_MEDIA mk_media_create2(String vhost, String app, String stream, float duration, MK_INI option,Arena arena) {
         MemorySegment result;
         try {
             result = (MemorySegment) mk_media_create2.invokeExact(
@@ -2695,9 +3096,9 @@ public final class ZLMApi {
     /**
      * 输入frame对象
      */
-    public static void mk_media_input_frame3(MK_MEDIA media, MemorySegment frame) {
+    public static int mk_media_input_frame3(MK_MEDIA media, MemorySegment frame) {
         try {
-            int _= (int) mk_media_input_frame.invokeExact(media.getMemorySegment(), frame);
+            return (int) mk_media_input_frame.invokeExact(media.getMemorySegment(), frame);
         } catch (Throwable e) {
             throw new RuntimeException("[mk_media_input_frame3]: " + e.getMessage(), e);
         }
@@ -2839,6 +3240,11 @@ public final class ZLMApi {
      * 开始发送一路ps-rtp流
      */
     public static void mk_media_start_send_rtp(MK_MEDIA media, String dstUrl, short dstPort, String ssrc,
+                                               int conType, IMKSourceSendRtpResultCallBack cb, MemorySegment userData) {
+        mk_media_start_send_rtp(media, dstUrl, dstPort, ssrc, conType, cb, userData, CALLBACK_ARENA);
+    }
+
+    static void mk_media_start_send_rtp(MK_MEDIA media, String dstUrl, short dstPort, String ssrc,
                                                int conType, IMKSourceSendRtpResultCallBack cb, MemorySegment userData, Arena arena) {
         try {
             mk_media_start_send_rtp.invokeExact(media.getMemorySegment(),
@@ -2857,6 +3263,12 @@ public final class ZLMApi {
      * 开始发送一路ps-rtp流（带释放回调）
      */
     public static void mk_media_start_send_rtp2(MK_MEDIA media, String dstUrl, short dstPort, String ssrc,
+                                                int conType, IMKSourceSendRtpResultCallBack cb, MemorySegment userData,
+                                                IMKFreeUserDataCallBack userDataFree) {
+        mk_media_start_send_rtp2(media, dstUrl, dstPort, ssrc, conType, cb, userData, userDataFree, CALLBACK_ARENA);
+    }
+
+    static void mk_media_start_send_rtp2(MK_MEDIA media, String dstUrl, short dstPort, String ssrc,
                                                 int conType, IMKSourceSendRtpResultCallBack cb, MemorySegment userData,
                                                 IMKFreeUserDataCallBack userDataFree, Arena arena) {
         try {
@@ -2878,6 +3290,12 @@ public final class ZLMApi {
      */
     public static void mk_media_start_send_rtp3(MK_MEDIA media, String dstUrl, short dstPort, String ssrc,
                                                 int conType, MK_INI options, IMKSourceSendRtpResultCallBack cb,
+                                                MemorySegment userData) {
+        mk_media_start_send_rtp3(media, dstUrl, dstPort, ssrc, conType, options, cb, userData, CALLBACK_ARENA);
+    }
+
+    static void mk_media_start_send_rtp3(MK_MEDIA media, String dstUrl, short dstPort, String ssrc,
+                                                int conType, MK_INI options, IMKSourceSendRtpResultCallBack cb,
                                                 MemorySegment userData, Arena arena) {
         try {
             mk_media_start_send_rtp3.invokeExact(media.getMemorySegment(),
@@ -2897,6 +3315,12 @@ public final class ZLMApi {
      * 开始发送一路ps-rtp流（带配置和释放回调）
      */
     public static void mk_media_start_send_rtp4(MK_MEDIA media, String dstUrl, short dstPort, String ssrc,
+                                                int conType, MK_INI options, IMKSourceSendRtpResultCallBack cb,
+                                                MemorySegment userData, IMKFreeUserDataCallBack userDataFree) {
+        mk_media_start_send_rtp4(media, dstUrl, dstPort, ssrc, conType, options, cb, userData, userDataFree, CALLBACK_ARENA);
+    }
+
+    static void mk_media_start_send_rtp4(MK_MEDIA media, String dstUrl, short dstPort, String ssrc,
                                                 int conType, MK_INI options, IMKSourceSendRtpResultCallBack cb,
                                                 MemorySegment userData, IMKFreeUserDataCallBack userDataFree, Arena arena) {
         try {
@@ -2948,7 +3372,13 @@ public final class ZLMApi {
      * @param invoker 鉴权调用器对象
      * @param errMsg 为空或null则代表鉴权成功，否则为错误提示
      */
-    public static void mk_auth_invoker_do(MK_AUTH_INVOKER invoker, String errMsg, Arena arena) {
+    public static void mk_auth_invoker_do(MK_AUTH_INVOKER invoker, String errMsg) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_auth_invoker_do(invoker, errMsg, arena);
+        }
+    }
+
+    static void mk_auth_invoker_do(MK_AUTH_INVOKER invoker, String errMsg, Arena arena) {
         MemorySegment errMsgSegment = errMsg != null ? writeCString(arena, errMsg) : MemorySegment.NULL;
         try {
             mk_auth_invoker_do.invokeExact(invoker.getMemorySegment(), errMsgSegment);
@@ -2991,7 +3421,13 @@ public final class ZLMApi {
      * @param data 数据
      * @return buffer对象
      */
-    public static MK_BUFFER mk_buffer_from_char(String data, Arena arena) {
+    public static MK_BUFFER mk_buffer_from_char(String data) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_buffer_from_char(data, arena);
+        }
+    }
+
+    static MK_BUFFER mk_buffer_from_char(String data, Arena arena) {
         MemorySegment dataSegment = writeCString(arena, data);
         MemorySegment result;
         try {
@@ -3009,7 +3445,11 @@ public final class ZLMApi {
      * @param freeCb 释放回调
      * @param userData 用户数据
      */
-    public static MK_BUFFER mk_buffer_from_char_with_cb(MemorySegment data, long len, IMKBufferFreeCallBack freeCb, MemorySegment userData, Arena arena) {
+    public static MK_BUFFER mk_buffer_from_char_with_cb(MemorySegment data, long len, IMKBufferFreeCallBack freeCb, MemorySegment userData) {
+        return mk_buffer_from_char_with_cb(data, len, freeCb, userData, CALLBACK_ARENA);
+    }
+
+    static MK_BUFFER mk_buffer_from_char_with_cb(MemorySegment data, long len, IMKBufferFreeCallBack freeCb, MemorySegment userData, Arena arena) {
         MemorySegment result;
         try {
             result = (MemorySegment) mk_buffer_from_char.invokeExact(data, len, freeCb.toUpcall(arena), userData);
@@ -3100,7 +3540,13 @@ public final class ZLMApi {
      * @param filePath 文件存放地址
      * @return 0:开始成功，-1:失败
      */
-    public static int mk_flv_recorder_start(MK_FLV_RECORDER recorder, String vhost, String app, String stream, String filePath, Arena arena) {
+    public static int mk_flv_recorder_start(MK_FLV_RECORDER recorder, String vhost, String app, String stream, String filePath) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_flv_recorder_start(recorder, vhost, app, stream, filePath, arena);
+        }
+    }
+
+    static int mk_flv_recorder_start(MK_FLV_RECORDER recorder, String vhost, String app, String stream, String filePath, Arena arena) {
         MemorySegment vhostSegment = vhost != null ? writeCString(arena, vhost) : MemorySegment.NULL;
         MemorySegment appSegment = app != null ? writeCString(arena, app) : MemorySegment.NULL;
         MemorySegment streamSegment = stream != null ? writeCString(arena, stream) : MemorySegment.NULL;
@@ -3118,7 +3564,21 @@ public final class ZLMApi {
     /**
      * 创建frame对象
      */
+    public static MK_FRAME mk_frame_create(int codecId, long dts, long pts, byte[] data) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment dataSegment = arena.allocate(data.length);
+            dataSegment.copyFrom(MemorySegment.ofArray(data));
+            return mk_frame_create(codecId, dts, pts, dataSegment, data.length, null, null, arena);
+        }
+    }
+
     public static MK_FRAME mk_frame_create(int codecId, long dts, long pts,
+                                                MemorySegment data, long size,
+                                                IMKFrameDataReleaseCallBack cb, MemorySegment userData) {
+        return mk_frame_create(codecId, dts, pts, data, size, cb, userData, CALLBACK_ARENA);
+    }
+
+    static MK_FRAME mk_frame_create(int codecId, long dts, long pts,
                                                 MemorySegment data, long size,
                                                 IMKFrameDataReleaseCallBack cb, MemorySegment userData,Arena arena) {
 
@@ -3139,6 +3599,13 @@ public final class ZLMApi {
     public static MK_FRAME mk_frame_create2(int codecId, long dts, long pts,
                                             MemorySegment data, long size,
                                             IMKFrameDataReleaseCallBack cb, MemorySegment userData,
+                                            IMKFreeUserDataCallBack userDataFree) {
+        return mk_frame_create2(codecId, dts, pts, data, size, cb, userData, userDataFree, CALLBACK_ARENA);
+    }
+
+    static MK_FRAME mk_frame_create2(int codecId, long dts, long pts,
+                                            MemorySegment data, long size,
+                                            IMKFrameDataReleaseCallBack cb, MemorySegment userData,
                                             IMKFreeUserDataCallBack userDataFree, Arena arena) {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         MemorySegment freeSegment = userDataFree != null ? userDataFree.toUpcall(arena) : MemorySegment.NULL;
@@ -3153,6 +3620,12 @@ public final class ZLMApi {
 
     public static MemorySegment mk_frame_create3(int codecId, long dts, long pts,
                                                  MemorySegment data, long size,
+                                                 IMKFrameDataReleaseCallBack cb, MemorySegment userData) {
+        return mk_frame_create3(codecId, dts, pts, data, size, cb, userData, CALLBACK_ARENA);
+    }
+
+    static MemorySegment mk_frame_create3(int codecId, long dts, long pts,
+                                                 MemorySegment data, long size,
                                                  IMKFrameDataReleaseCallBack cb, MemorySegment userData, Arena arena) {
 
         try {
@@ -3164,18 +3637,57 @@ public final class ZLMApi {
         }
     }
 
-    public static void mk_frame(MK_MEDIA mkMedia,int codecId, long dts, long pts,
-                                                 MemorySegment data, long size,
-                                                 IMKFrameDataReleaseCallBack cb, MemorySegment userData, Arena arena) {
+    /**
+     * 高频推流入口：创建 frame、输入媒体源，并在 finally 中释放 frame 引用。
+     *
+     * <p>该方法不接管 data 的生命周期；cb 为 null 时 ZLMediaKit 内部会复制帧数据。
+     * 极限性能场景建议复用 native MemorySegment，避免每帧分配和 byte[] 拷贝。</p>
+     *
+     * @return mk_media_input_frame 的返回值，1 表示成功。
+     */
+    public static int mk_media_input_frame(MK_MEDIA media, int codecId, long dts, long pts,
+                                           MemorySegment data, long size) {
+        return mk_media_input_frame(media, codecId, dts, pts, data, size, null, null, CALLBACK_ARENA);
+    }
 
+    /**
+     * 便捷推流入口：从 byte[] 创建 frame、输入媒体源，并自动释放 frame 引用。
+     *
+     * <p>该方法每帧会分配临时 native 内存并复制 byte[]。性能敏感场景优先使用
+     * {@link #mk_media_input_frame(MK_MEDIA, int, long, long, MemorySegment, long)}。</p>
+     *
+     * @return mk_media_input_frame 的返回值，1 表示成功。
+     */
+    public static int mk_media_input_frame(MK_MEDIA media, int codecId, long dts, long pts, byte[] data) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment dataSegment = arena.allocate(data.length);
+            dataSegment.copyFrom(MemorySegment.ofArray(data));
+            return mk_media_input_frame(media, codecId, dts, pts, dataSegment, data.length, null, null, arena);
+        }
+    }
+
+    public static int mk_frame(MK_MEDIA mkMedia,int codecId, long dts, long pts,
+                               MemorySegment data, long size,
+                               IMKFrameDataReleaseCallBack cb, MemorySegment userData) {
+        return mk_media_input_frame(mkMedia, codecId, dts, pts, data, size, cb, userData, CALLBACK_ARENA);
+    }
+
+    static int mk_media_input_frame(MK_MEDIA mkMedia,int codecId, long dts, long pts,
+                                    MemorySegment data, long size,
+                                    IMKFrameDataReleaseCallBack cb, MemorySegment userData, Arena arena) {
+
+        MemorySegment frame = MemorySegment.NULL;
         try {
             MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
             MemorySegment segment = userData == null ? MemorySegment.NULL : userData;
-            MemorySegment memorySegment = (MemorySegment) mk_frame_create.invokeExact(codecId, dts, pts, data, size, cbSegment, segment);
-            int _= (int) mk_media_input_frame.invokeExact(mkMedia.getMemorySegment(), memorySegment);
-            mk_frame_unref3(memorySegment);
+            frame = (MemorySegment) mk_frame_create.invokeExact(codecId, dts, pts, data, size, cbSegment, segment);
+            return (int) mk_media_input_frame.invokeExact(mkMedia.getMemorySegment(), frame);
         } catch (Throwable e) {
-            throw new RuntimeException("[mk_frame_create]: " + e.getMessage(), e);
+            throw new RuntimeException("[mk_media_input_frame]: " + e.getMessage(), e);
+        } finally {
+            if (frame != MemorySegment.NULL) {
+                mk_frame_unref3(frame);
+            }
         }
     }
 
@@ -3370,7 +3882,11 @@ public final class ZLMApi {
      * @param cb 帧合并回调函数
      * @param userData 帧合并回调函数用户数据指针
      */
-    public static void mk_frame_merger_input(MK_FRAME_MERGER merger, MK_FRAME frame, IMKFrameMergerCallBack cb, MemorySegment userData, Arena arena) {
+    public static void mk_frame_merger_input(MK_FRAME_MERGER merger, MK_FRAME frame, IMKFrameMergerCallBack cb, MemorySegment userData) {
+        mk_frame_merger_input(merger, frame, cb, userData, CALLBACK_ARENA);
+    }
+
+    static void mk_frame_merger_input(MK_FRAME_MERGER merger, MK_FRAME frame, IMKFrameMergerCallBack cb, MemorySegment userData, Arena arena) {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         try {
             mk_frame_merger_input.invokeExact(merger.getMemorySegment(), frame.getMemorySegment(), cbSegment, userData);
@@ -3399,7 +3915,11 @@ public final class ZLMApi {
      * @param isH265 是否是H265（1: H265, 0: H264）
      * @return 分帧器对象
      */
-    public static MK_H264_SPLITTER mk_h264_splitter_create(IMKH264SplitterFrameCallBack cb, MemorySegment userData, int isH265, Arena arena) {
+    public static MK_H264_SPLITTER mk_h264_splitter_create(IMKH264SplitterFrameCallBack cb, MemorySegment userData, int isH265) {
+        return mk_h264_splitter_create(cb, userData, isH265, CALLBACK_ARENA);
+    }
+
+    static MK_H264_SPLITTER mk_h264_splitter_create(IMKH264SplitterFrameCallBack cb, MemorySegment userData, int isH265, Arena arena) {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         MemorySegment result;
         try {
@@ -3419,6 +3939,11 @@ public final class ZLMApi {
      * @return 分帧器对象
      */
     public static MK_H264_SPLITTER mk_h264_splitter_create2(IMKH264SplitterFrameCallBack cb, MemorySegment userData,
+                                                            IMKFreeUserDataCallBack userDataFree, int isH265) {
+        return mk_h264_splitter_create2(cb, userData, userDataFree, isH265, CALLBACK_ARENA);
+    }
+
+    static MK_H264_SPLITTER mk_h264_splitter_create2(IMKH264SplitterFrameCallBack cb, MemorySegment userData,
                                                             IMKFreeUserDataCallBack userDataFree, int isH265, Arena arena) {
         MemorySegment cbSegment = cb != null ? cb.toUpcall(arena) : MemorySegment.NULL;
         MemorySegment segment = userData == null ? MemorySegment.NULL : userData;
@@ -3465,7 +3990,13 @@ public final class ZLMApi {
      * @param accessPath 允许或禁止访问的根目录
      * @param cookieLifeSecond 鉴权cookie有效期（秒）
      */
-    public static void mk_http_access_path_invoker_do(MK_HTTP_ACCESS_PATH_INVOKER invoker, String errMsg, String accessPath, int cookieLifeSecond, Arena arena) {
+    public static void mk_http_access_path_invoker_do(MK_HTTP_ACCESS_PATH_INVOKER invoker, String errMsg, String accessPath, int cookieLifeSecond) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_http_access_path_invoker_do(invoker, errMsg, accessPath, cookieLifeSecond, arena);
+        }
+    }
+
+    static void mk_http_access_path_invoker_do(MK_HTTP_ACCESS_PATH_INVOKER invoker, String errMsg, String accessPath, int cookieLifeSecond, Arena arena) {
         MemorySegment errMsgSegment = writeCString(arena, errMsg);
         MemorySegment accessPathSegment = writeCString(arena, accessPath);
         try {
@@ -3506,9 +4037,15 @@ public final class ZLMApi {
      * @param str 字符串内容
      * @return HttpBody 对象
      */
-    public static MK_HTTP_BODY mk_http_body_from_string(String str, Arena arena) {
+    public static MK_HTTP_BODY mk_http_body_from_string(String str) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_http_body_from_string(str, arena);
+        }
+    }
+
+    static MK_HTTP_BODY mk_http_body_from_string(String str, Arena arena) {
         MemorySegment strSegment = writeCString(arena, str);
-        long len = str != null ? str.length() : 0;
+        long len = utf8Length(str);
         MemorySegment result;
         try {
             result = (MemorySegment) mk_http_body_from_string.invokeExact(strSegment, len);
@@ -3521,7 +4058,13 @@ public final class ZLMApi {
     /**
      * 从字符串创建 HttpBody（指定长度）
      */
-    public static MK_HTTP_BODY mk_http_body_from_string_len(String str, long len, Arena arena) {
+    public static MK_HTTP_BODY mk_http_body_from_string_len(String str, long len) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_http_body_from_string_len(str, len, arena);
+        }
+    }
+
+    static MK_HTTP_BODY mk_http_body_from_string_len(String str, long len, Arena arena) {
         MemorySegment strSegment = writeCString(arena, str);
         MemorySegment result;
         try {
@@ -3548,7 +4091,13 @@ public final class ZLMApi {
     /**
      * 从文件创建 HttpBody
      */
-    public static MK_HTTP_BODY mk_http_body_from_file(String filePath, Arena arena) {
+    public static MK_HTTP_BODY mk_http_body_from_file(String filePath) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_http_body_from_file(filePath, arena);
+        }
+    }
+
+    static MK_HTTP_BODY mk_http_body_from_file(String filePath, Arena arena) {
         MemorySegment filePathSegment = writeCString(arena, filePath);
         MemorySegment result;
         try {
@@ -3564,7 +4113,13 @@ public final class ZLMApi {
      * @param keyValSegment 参数 key-value 数组，以 NULL 结尾
      * @param filePath 文件完整路径
      */
-    public static MK_HTTP_BODY mk_http_body_from_multi_form(MemorySegment keyValSegment, String filePath, Arena arena) {
+    public static MK_HTTP_BODY mk_http_body_from_multi_form(MemorySegment keyValSegment, String filePath) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_http_body_from_multi_form(keyValSegment, filePath, arena);
+        }
+    }
+
+    static MK_HTTP_BODY mk_http_body_from_multi_form(MemorySegment keyValSegment, String filePath, Arena arena) {
         MemorySegment filePathSegment = writeCString(arena, filePath);
         MemorySegment result;
         try {
@@ -3609,6 +4164,13 @@ public final class ZLMApi {
      * 发送 HTTP 响应（使用字符串响应体）
      */
     public static void mk_http_response_invoker_do_string(MK_HTTP_RESPONSE_INVOKER invoker, int responseCode,
+                                                          MemorySegment headerSegment, String responseContent) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_http_response_invoker_do_string(invoker, responseCode, headerSegment, responseContent, arena);
+        }
+    }
+
+    static void mk_http_response_invoker_do_string(MK_HTTP_RESPONSE_INVOKER invoker, int responseCode,
                                                           MemorySegment headerSegment, String responseContent, Arena arena) {
         MemorySegment contentSegment = writeCString(arena, responseContent);
         try {
@@ -3622,6 +4184,13 @@ public final class ZLMApi {
      * 发送文件作为响应（支持 Range 请求）
      */
     public static void mk_http_response_invoker_do_file(MK_HTTP_RESPONSE_INVOKER invoker, MK_PARSER requestParser,
+                                                        MemorySegment headerSegment, String responseFilePath) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_http_response_invoker_do_file(invoker, requestParser, headerSegment, responseFilePath, arena);
+        }
+    }
+
+    static void mk_http_response_invoker_do_file(MK_HTTP_RESPONSE_INVOKER invoker, MK_PARSER requestParser,
                                                         MemorySegment headerSegment, String responseFilePath, Arena arena) {
         MemorySegment filePathSegment = writeCString(arena, responseFilePath);
         MemorySegment parserSegment = requestParser != null ? requestParser.getMemorySegment() : MemorySegment.NULL;
@@ -3700,7 +4269,13 @@ public final class ZLMApi {
     /**
      * 从字符串加载配置内容
      */
-    public static void mk_ini_load_string(MK_INI ini, String str,Arena arena) {
+    public static void mk_ini_load_string(MK_INI ini, String str) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_ini_load_string(ini, str, arena);
+        }
+    }
+
+    static void mk_ini_load_string(MK_INI ini, String str,Arena arena) {
 
         try {
             MemorySegment strSegment = writeCString(arena, str);
@@ -3713,7 +4288,13 @@ public final class ZLMApi {
     /**
      * 从文件加载配置
      */
-    public static void mk_ini_load_file(MK_INI ini, String filePath,Arena arena) {
+    public static void mk_ini_load_file(MK_INI ini, String filePath) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_ini_load_file(ini, filePath, arena);
+        }
+    }
+
+    static void mk_ini_load_file(MK_INI ini, String filePath,Arena arena) {
         try {
             MemorySegment fileSegment = writeCString(arena, filePath) ;
             mk_ini_load_file.invokeExact(ini.getMemorySegment(), fileSegment);
@@ -3725,7 +4306,13 @@ public final class ZLMApi {
     /**
      * 添加或覆盖配置项（字符串）
      */
-    public static void mk_ini_set_option(MK_INI ini, String key, String value,Arena arena) {
+    public static void mk_ini_set_option(MK_INI ini, String key, String value) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_ini_set_option(ini, key, value, arena);
+        }
+    }
+
+    static void mk_ini_set_option(MK_INI ini, String key, String value,Arena arena) {
         try{
             mk_ini_set_option.invokeExact(ini.getMemorySegment(), writeCString(arena, key), writeCString(arena, value));
         } catch (Throwable e) {
@@ -3736,7 +4323,13 @@ public final class ZLMApi {
     /**
      * 添加或覆盖配置项（整型）
      */
-    public static void mk_ini_set_option_int(MK_INI ini, String key, int value,Arena arena) {
+    public static void mk_ini_set_option_int(MK_INI ini, String key, int value) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_ini_set_option_int(ini, key, value, arena);
+        }
+    }
+
+    static void mk_ini_set_option_int(MK_INI ini, String key, int value,Arena arena) {
         try {
             MemorySegment keySegment = writeCString(arena, key);
             mk_ini_set_option_int.invokeExact(ini.getMemorySegment(), keySegment, value);
@@ -3748,7 +4341,13 @@ public final class ZLMApi {
     /**
      * 获取配置项
      */
-    public static String mk_ini_get_option(MK_INI ini, String key,Arena arena) {
+    public static String mk_ini_get_option(MK_INI ini, String key) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_ini_get_option(ini, key, arena);
+        }
+    }
+
+    static String mk_ini_get_option(MK_INI ini, String key,Arena arena) {
         MemorySegment result;
         try {
             MemorySegment keySegment = writeCString(arena, key);
@@ -3763,7 +4362,13 @@ public final class ZLMApi {
      * 删除配置项
      * @return true 表示成功，false 表示该配置不存在
      */
-    public static boolean mk_ini_del_option(MK_INI ini, String key,Arena arena) {
+    public static boolean mk_ini_del_option(MK_INI ini, String key) {
+        try (Arena arena = Arena.ofConfined()) {
+            return mk_ini_del_option(ini, key, arena);
+        }
+    }
+
+    static boolean mk_ini_del_option(MK_INI ini, String key,Arena arena) {
         int result;
         try {
             MemorySegment keySegment = writeCString(arena, key);
@@ -3798,7 +4403,13 @@ public final class ZLMApi {
     /**
      * 导出配置文件到文件
      */
-    public static void mk_ini_dump_file(MK_INI ini, String filePath,Arena arena) {
+    public static void mk_ini_dump_file(MK_INI ini, String filePath) {
+        try (Arena arena = Arena.ofConfined()) {
+            mk_ini_dump_file(ini, filePath, arena);
+        }
+    }
+
+    static void mk_ini_dump_file(MK_INI ini, String filePath,Arena arena) {
         try {
             MemorySegment fileSegment = writeCString(arena, filePath);
             mk_ini_dump_file.invokeExact(ini.getMemorySegment(), fileSegment);
@@ -3827,9 +4438,13 @@ public final class ZLMApi {
      *  offer webrtc offer sdp
      *  url rtc url, 例如 rtc://__defaultVhost/app/stream?key1=val1&key2=val2
      */
-    public static void mk_webrtc_get_answer_sdp(MemorySegment user_data, IMKWebRtcGetAnwerSdpCallBack cb, String type, String offer, String url,Arena arena){
+    public static void mk_webrtc_get_answer_sdp(MemorySegment user_data, IMKWebRtcGetAnwerSdpCallBack cb, String type, String offer, String url) {
+        mk_webrtc_get_answer_sdp(user_data, cb, type, offer, url, CALLBACK_ARENA);
+    }
+
+    public static void mk_webrtc_get_answer_sdp(MemorySegment user_data, IMKWebRtcGetAnwerSdpCallBack cb, String type, String offer, String url, Arena arena){
         try {
-            mk_webrtc_get_answer_sdp.invoke(user_data,
+            mk_webrtc_get_answer_sdp.invokeExact(user_data,
                         cb.toUpcall(arena),
                         writeCString(arena, type),
                         writeCString(arena, offer),
@@ -3841,9 +4456,13 @@ public final class ZLMApi {
 
     }
 
-    public static void mk_webrtc_get_answer_sdp2(MemorySegment user_data, IMKFreeUserDataCallBack user_data_free, IMKWebRtcGetAnwerSdpCallBack cb, String type, String offer, String url,Arena arena){
+    public static void mk_webrtc_get_answer_sdp2(MemorySegment user_data, IMKFreeUserDataCallBack user_data_free, IMKWebRtcGetAnwerSdpCallBack cb, String type, String offer, String url) {
+        mk_webrtc_get_answer_sdp2(user_data, user_data_free, cb, type, offer, url, CALLBACK_ARENA);
+    }
+
+    static void mk_webrtc_get_answer_sdp2(MemorySegment user_data, IMKFreeUserDataCallBack user_data_free, IMKWebRtcGetAnwerSdpCallBack cb, String type, String offer, String url,Arena arena){
         try {
-            mk_webrtc_get_answer_sdp2.invoke(user_data,
+            mk_webrtc_get_answer_sdp2.invokeExact(user_data,
                     user_data_free.toUpcall(arena),
                     cb.toUpcall(arena),
                     writeCString(arena, type),
@@ -3867,7 +4486,7 @@ public final class ZLMApi {
      */
     public static int mk_http_server_start(int port, boolean ssl) {
         try {
-            return ((short) mk_http_server_start.invoke((short) port, ssl ? 1 : 0)) & 0xFFFF;
+            return ((short) mk_http_server_start.invokeExact((short) port, ssl ? 1 : 0)) & 0xFFFF;
         } catch (Throwable e) {
             throw new RuntimeException("Failed to start HTTP server", e);
         }
@@ -3881,7 +4500,7 @@ public final class ZLMApi {
      */
     public static int mk_rtsp_server_start(int port, boolean ssl) {
         try {
-            return ((short) mk_rtsp_server_start.invoke((short) port, ssl ? 1 : 0)) & 0xFFFF;
+            return ((short) mk_rtsp_server_start.invokeExact((short) port, ssl ? 1 : 0)) & 0xFFFF;
         } catch (Throwable e) {
             throw new RuntimeException("Failed to start RTSP server", e);
         }
@@ -3896,7 +4515,7 @@ public final class ZLMApi {
      */
     public static int mk_rtmp_server_start(int port, boolean ssl) {
         try {
-            return ((short) mk_rtmp_server_start.invoke((short) port, ssl ? 1 : 0)) & 0xFFFF;
+            return ((short) mk_rtmp_server_start.invokeExact((short) port, ssl ? 1 : 0)) & 0xFFFF;
         } catch (Throwable e) {
             throw new RuntimeException("Failed to start RTMP server", e);
         }
@@ -3909,7 +4528,7 @@ public final class ZLMApi {
      */
     public static int mk_rtp_server_start(int port, boolean ssl) {
         try {
-            return ((short) mk_rtp_server_start.invoke((short) port, ssl ? 1 : 0)) & 0xFFFF;
+            return ((short) mk_rtp_server_start.invokeExact((short) port)) & 0xFFFF;
         } catch (Throwable e) {
             throw new RuntimeException("Failed to start RTMP server", e);
         }
@@ -3922,7 +4541,7 @@ public final class ZLMApi {
      */
     public static int mk_rtp_server_start(int port) {
         try {
-            return ((short) mk_rtp_server_start.invoke((short) port)) & 0xFFFF;
+            return ((short) mk_rtp_server_start.invokeExact((short) port)) & 0xFFFF;
         } catch (Throwable e) {
             throw new RuntimeException("Failed to start RTP server", e);
         }
@@ -3936,7 +4555,7 @@ public final class ZLMApi {
      */
     public static int mk_rtc_server_start(int port) {
         try {
-            return ((short) mk_rtc_server_start.invoke((short) port)) & 0xFFFF;
+            return ((short) mk_rtc_server_start.invokeExact((short) port)) & 0xFFFF;
         } catch (Throwable e) {
             throw new RuntimeException("Failed to start RTC server", e);
         }
@@ -3950,7 +4569,7 @@ public final class ZLMApi {
      */
     public static int mk_signaling_server_start(int port) {
         try {
-            return ((short) mk_signaling_server_start.invoke((short) port)) & 0xFFFF;
+            return ((short) mk_signaling_server_start.invokeExact((short) port, 0)) & 0xFFFF;
         } catch (Throwable e) {
             throw new RuntimeException("Failed to start Signaling server", e);
         }
@@ -3964,7 +4583,7 @@ public final class ZLMApi {
      */
     public static int mk_ice_server_start(int port) {
         try {
-            return ((short) mk_ice_server_start.invoke((short) port)) & 0xFFFF;
+            return ((short) mk_ice_server_start.invokeExact((short) port)) & 0xFFFF;
         } catch (Throwable e) {
             throw new RuntimeException("Failed to start ICE server", e);
         }
@@ -3978,7 +4597,7 @@ public final class ZLMApi {
      */
     public static int mk_srt_server_start(int port) {
         try {
-            return ((short) mk_srt_server_start.invoke((short) port)) & 0xFFFF;
+            return ((short) mk_srt_server_start.invokeExact((short) port)) & 0xFFFF;
         } catch (Throwable e) {
             throw new RuntimeException("Failed to start SRT server", e);
         }
@@ -3992,7 +4611,7 @@ public final class ZLMApi {
      */
     public static int mk_shell_server_start(int port) {
         try {
-            return ((short) mk_shell_server_start.invoke((short) port)) & 0xFFFF;
+            return ((short) mk_shell_server_start.invokeExact((short) port)) & 0xFFFF;
         } catch (Throwable e) {
             throw new RuntimeException("Failed to start Shell server", e);
         }
@@ -4002,7 +4621,7 @@ public final class ZLMApi {
      */
     public static void mk_stop_all_server() {
         try {
-            mk_stop_all_server.invoke();
+            mk_stop_all_server.invokeExact();
             System.out.println("All servers stopped");
         } catch (Throwable e) {
             throw new RuntimeException("Failed to stop servers", e);

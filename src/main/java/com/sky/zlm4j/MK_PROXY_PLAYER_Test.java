@@ -9,7 +9,6 @@ import com.sky.zlm4j.core.ZLMApi;
 import com.sky.zlm4j.structure.MK_INI;
 import com.sky.zlm4j.structure.*;
 
-import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import static com.sky.zlm4j.core.ZLMApi.*;
 
@@ -20,7 +19,6 @@ public class MK_PROXY_PLAYER_Test {
 
     public static void main(String[] args) {
         // 使用一个全局 Arena，整个程序生命周期
-       try(Arena arena=Arena.ofConfined()) {
            // 1. 初始化环境
            MK_CONFIG mk_config = new MK_CONFIG(8, 1, 1, null, 0, 0, null, 0, null, null);
            mk_config.mk_env_init(mk_config);
@@ -89,7 +87,7 @@ public class MK_PROXY_PLAYER_Test {
 
            // 6. 创建代理播放器 - 使用全局 Arena
            System.out.println("创建代理播放器...");
-           MK_PROXY_PLAYER proxy = ZLMApi.mk_proxy_player_create2("__defaultVhost__", "live", "test_stream", option, arena);
+           MK_PROXY_PLAYER proxy = ZLMApi.mk_proxy_player_create2("__defaultVhost__", "live", "test_stream", option);
            option.mk_ini_release();
            if (proxy == null) {
                System.err.println("代理播放器创建失败！");
@@ -104,7 +102,7 @@ public class MK_PROXY_PLAYER_Test {
                    System.out.println("❌ 播放失败: " + what);
                }
            };
-           proxy.mk_proxy_player_set_on_play_result(onPlayResult, MemorySegment.NULL, null,arena);
+           proxy.mk_proxy_player_set_on_play_result(onPlayResult, MemorySegment.NULL, null);
 
            // 8. 设置关闭回调 - 注意不要立即释放
            IMKProxyPlayerCallBack onClose = (pUser, err, what, sys_err) -> {
@@ -115,12 +113,12 @@ public class MK_PROXY_PLAYER_Test {
 
 
            };
-           proxy.mk_proxy_player_set_on_close(onClose, MemorySegment.NULL,arena);
+           proxy.mk_proxy_player_set_on_close(onClose, MemorySegment.NULL);
 
            // 9. 开始播放 - 使用全局 Arena
            String sourceUrl = "rtmp://liteavapp.qcloud.com/live/liteavdemoplayerstreamid";
            System.out.println("开始拉流: " + sourceUrl);
-           proxy.mk_proxy_player_play(sourceUrl,arena);
+           proxy.mk_proxy_player_play(sourceUrl);
            // 11. 查询读者数量（这个调用是安全的）
            int readerCount = proxy.mk_proxy_player_total_reader_count();
            System.out.println("当前读者数量: " + readerCount);
@@ -134,9 +132,6 @@ public class MK_PROXY_PLAYER_Test {
 
            // 14. 清理
            mk_stop_all_server();
-       }
-
-
     }
 
 

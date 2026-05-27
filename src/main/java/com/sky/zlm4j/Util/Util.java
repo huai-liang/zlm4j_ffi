@@ -2,7 +2,6 @@ package com.sky.zlm4j.Util;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandle;
 import java.nio.charset.StandardCharsets;
 
 public class Util {
@@ -11,7 +10,11 @@ public class Util {
         if (str == null) {
             return MemorySegment.NULL;
         }
-        return arena.allocateFrom(str);
+        return arena.allocateFrom(str, StandardCharsets.UTF_8);
+    }
+
+    public static long utf8Length(String str) {
+        return str == null ? 0 : str.getBytes(StandardCharsets.UTF_8).length;
     }
 
     private static final long DEFAULT_MAX = 4096;   // 默认 4KB
