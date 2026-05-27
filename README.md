@@ -1,8 +1,4 @@
 
-
-
-让我基于提供的CODE MAP信息来优化这份README。我注意到原始README已经相当完整，我将对一些细节进行调整和补充。
-
 # zlm4j_FFI
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
