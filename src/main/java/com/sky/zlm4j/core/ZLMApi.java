@@ -3618,9 +3618,27 @@ public final class ZLMApi {
         return new MK_FRAME(result);
     }
 
+    /**
+     * 极速路径：无回调（数据由 Native 内部拷贝），零分配，无分支
+     */
+    private static MemorySegment mk_frame_create_fast(int codecId, long dts, long pts,
+                                                      MemorySegment data, long size) {
+        try {
+            // 直接调用 Native，传入 NULL 回调表示内部拷贝
+            return (MemorySegment) mk_frame_create.invokeExact(codecId, dts, pts, data, size,
+                    MemorySegment.NULL, MemorySegment.NULL);
+        } catch (Throwable e) {
+            throw new RuntimeException("[mk_frame_create_fast]" + e.getMessage(), e);
+        }
+    }
+
     public static MemorySegment mk_frame_create3(int codecId, long dts, long pts,
                                                  MemorySegment data, long size,
                                                  IMKFrameDataReleaseCallBack cb, MemorySegment userData) {
+        // 分支预测：如果不需要回调，走极速路径，避免 toUpcall 和分支跳转
+        if (cb == null && userData == null) {
+            return mk_frame_create_fast(codecId, dts, pts, data, size);
+        }
         return mk_frame_create3(codecId, dts, pts, data, size, cb, userData, CALLBACK_ARENA);
     }
 
